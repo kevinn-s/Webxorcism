@@ -1,0 +1,13 @@
+{
+  "name": "@webxorcism/story",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The one story file (Core Req 14.6): constants, malware catalog and event-log generator shared by the apps and the game layer",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "*.js"
+  ]
+}

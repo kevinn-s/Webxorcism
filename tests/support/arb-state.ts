@@ -2,6 +2,7 @@
 import fc from 'fast-check';
 import { BACKDROP_KEYS } from '../../src/core/backdrop';
 import { INSPECT_TABS, TAGS, defaultGameState, type GameState, type StageState } from '../../src/core/game-state';
+import type { SimAction } from '../../src/core/sim/actions';
 
 const idChar = fc.constantFrom(...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._:-');
 export const arbId = fc
@@ -61,6 +62,42 @@ export const arbStage: fc.Arbitrary<StageState> = fc.record({
   }),
 });
 
+const arbName = fc.constantFrom('wdog.exe', 'NetCheck', 'svc_sys', 'ApacheHelperSvc', 'NetInterfaceCheck', 'Apache2', 'nope');
+const arbBinPath = fc.constantFrom(
+  'C:/WINDOWS/Temp/upd_check.bat',
+  'C:/WINDOWS/Temp/msupd32.exe',
+  'C:/WINDOWS/Temp/wdog.exe',
+  'C:/WINDOWS/system32/apache_helper.exe',
+  'C:/nope.exe',
+);
+const arbBool = fc.boolean();
+
+/** Valid sim actions, any of the named types (stage 2 design: the vocabulary of `simStep`). */
+export const arbSimAction: fc.Arbitrary<SimAction> = fc.oneof(
+  fc.constantFrom<SimAction>({ t: 'power/on' }, { t: 'power/off' }, { t: 'repair/sfc' }, { t: 'repair/chkdsk' }, { t: 'repair/bootrec' }),
+  fc.constantFrom<'normal' | 'safe'>('normal', 'safe').map((mode): SimAction => ({ t: 'boot', mode })),
+  arbBool.map((plugged): SimAction => ({ t: 'net/set-lan', plugged })),
+  arbBool.map((enabled): SimAction => ({ t: 'net/set-adapter', enabled })),
+  fc.record({ on: arbBool, blockAllExceptions: arbBool }).map((r): SimAction => ({ t: 'fw/set', ...r })),
+  fc.tuple(fc.constantFrom('backdoor-1337', 'backdoor-4444', 'builtin-http', 'nope'), arbBool).map(([id, enabled]): SimAction => ({ t: 'fw/set-rule-enabled', id, enabled })),
+  fc.constantFrom('backdoor-1337', 'backdoor-4444', 'builtin-http', 'nope').map((id): SimAction => ({ t: 'fw/delete-rule', id })),
+  fc.tuple(fc.constantFrom(4, 28, 32, 100, 9999), fc.constantFrom<'gui' | 'kill'>('gui', 'kill')).map(([pid, by]): SimAction => ({ t: 'proc/end', pid, by })),
+  arbName.map((name): SimAction => ({ t: 'service/delete', name })),
+  arbName.map((name): SimAction => ({ t: 'service/stop', name })),
+  arbName.map((name): SimAction => ({ t: 'task/delete', name })),
+  arbName.map((name): SimAction => ({ t: 'account/delete', name })),
+  fc.constantFrom<SimAction>(
+    { t: 'reg/delete-value', key: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run', name: 'NetCheck' },
+    { t: 'reg/delete-entry', key: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager', name: 'BootExecute', entry: 'autocheck apache_helper' },
+  ),
+  fc.string({ maxLength: 60 }).map((text): SimAction => ({ t: 'hosts/set-from-text', text })),
+  fc.constantFrom('C', 'D', 'E', 'Z').map((letter): SimAction => ({ t: 'drive/mount', letter })),
+  fc.tuple(arbBinPath, arbBool, arbBool).map(([path, readonly, system]): SimAction => ({ t: 'binary/attrib', path, readonly, system })),
+  arbBinPath.map((path): SimAction => ({ t: 'binary/delete', path })),
+  arbBinPath.map((path): SimAction => ({ t: 'sample/keep', path })),
+  fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/unlock-dir', path })),
+);
+
 export const arbGameState: fc.Arbitrary<GameState> = fc
   .record({
     cwd: arbPath,
@@ -74,6 +111,7 @@ export const arbGameState: fc.Arbitrary<GameState> = fc
       { maxKeys: 5 },
     ),
     game: arbStage,
+    simLog: fc.array(arbSimAction, { maxLength: 8 }),
   })
   .map((r) => ({
     ...defaultGameState(),
@@ -82,4 +120,5 @@ export const arbGameState: fc.Arbitrary<GameState> = fc
     scene: { backdrop: r.backdrop },
     flags: r.flags,
     game: r.game,
+    simLog: r.simLog,
   }));

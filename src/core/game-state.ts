@@ -11,6 +11,8 @@
  * Every validator here is total: it never throws and returns a valid value (the default) for invalid input.
  */
 import { DEFAULT_BACKDROP, isBackdropKey, type BackdropKey } from './backdrop';
+import { decodeSimLog, type SimAction } from './sim/actions';
+import { emptySim, type SimState } from './sim/model';
 
 export type FlagValue = boolean | number | string;
 export type ViewMode = 'monitor' | 'fourThree';
@@ -86,9 +88,13 @@ export interface GameState {
   readonly scene: { readonly backdrop: BackdropKey };
   readonly flags: Readonly<Record<string, FlagValue>>;
   readonly game: StageState;
+  /** The simulated system (Core Req 14.4). Rebuilt on load from the story seed and `simLog`; not saved itself. */
+  readonly sim: SimState;
+  /** Every sim action that changed the sim, in order. This is what the save keeps. */
+  readonly simLog: readonly SimAction[];
 }
 
-export type PersistedState = Pick<GameState, 'session' | 'settings' | 'scene' | 'flags' | 'game'>;
+export type PersistedState = Pick<GameState, 'session' | 'settings' | 'scene' | 'flags' | 'game' | 'simLog'>;
 
 export const HOME = '/home/op';
 
@@ -112,6 +118,8 @@ export function defaultGameState(): GameState {
     scene: { backdrop: DEFAULT_BACKDROP },
     flags: {},
     game: defaultStageState(),
+    sim: emptySim(),
+    simLog: [],
   };
 }
 
@@ -243,11 +251,12 @@ export function decodePersisted(x: unknown): PersistedState {
     scene: { backdrop: isBackdropKey(sc.backdrop) ? sc.backdrop : DEFAULT_BACKDROP },
     flags,
     game: decodeStage(o.game),
+    simLog: decodeSimLog(o.simLog),
   };
 }
 
 export function persistedOf(s: GameState): PersistedState {
-  return { session: s.session, settings: s.settings, scene: s.scene, flags: s.flags, game: s.game };
+  return { session: s.session, settings: s.settings, scene: s.scene, flags: s.flags, game: s.game, simLog: s.simLog };
 }
 
 export function withPersisted(s: GameState, p: PersistedState): GameState {

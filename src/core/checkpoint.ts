@@ -9,6 +9,9 @@
 import { DEFAULT_BACKDROP, isBackdropKey, type BackdropKey } from './backdrop';
 import { FLAG_KEY_RE, HOME, defaultStageState, isCanonicalPath, type FlagValue, type GameState } from './game-state';
 import { err, ok, type Result } from './result';
+import { parseSimAction, type SimAction } from './sim/actions';
+import { emptySim, type SimState } from './sim/model';
+import { replaySim, type SimRule } from './sim/step';
 
 export type CheckpointId = string;
 export const CHECKPOINT_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -29,6 +32,8 @@ export interface CheckpointDef {
   readonly flags?: Readonly<Record<string, FlagValue>>;
   readonly files?: Readonly<Record<string, string>>;
   readonly open?: readonly OpenWindow[];
+  /** Sim actions applied, in order, after the story baseline. Deltas fold like flags (core rule 4). */
+  readonly sim?: readonly SimAction[];
 }
 
 export interface ResolvedCheckpoint {
@@ -39,10 +44,12 @@ export interface ResolvedCheckpoint {
   readonly flags: Readonly<Record<string, FlagValue>>;
   readonly files: Readonly<Record<string, string>>;
   readonly open: readonly OpenWindow[];
+  /** Every sim action of every checkpoint up to this one, in order. */
+  readonly sim: readonly SimAction[];
 }
 
 export type CheckpointError =
-  | { code: 'bad-id' | 'duplicate-id' | 'order' | 'bad-flag' | 'bad-path' | 'bad-backdrop' | 'bad-open' | 'bad-text'; checkpoint: string; detail: string }
+  | { code: 'bad-id' | 'duplicate-id' | 'order' | 'bad-flag' | 'bad-path' | 'bad-backdrop' | 'bad-open' | 'bad-text' | 'bad-sim'; checkpoint: string; detail: string }
   | { code: 'unknown-id'; checkpoint: string; detail: string }
   | { code: 'malformed-id'; checkpoint: string; detail: string };
 
@@ -73,6 +80,10 @@ export function validateCheckpoints(list: readonly CheckpointDef[]): Result<void
     for (const p of Object.keys(cp.files ?? {})) if (!isCanonicalPath(p) || p === '/') add('bad-path', `file ${p}`);
     if (cp.backdrop !== undefined && !isBackdropKey(cp.backdrop)) add('bad-backdrop', `backdrop ${String(cp.backdrop)}`);
     for (const w of cp.open ?? []) if (typeof w.appId !== 'string' || !w.appId) add('bad-open', 'appId must be non-empty');
+    for (const a of cp.sim ?? []) {
+      const parsed = parseSimAction(a);
+      if (!parsed.ok) add('bad-sim', parsed.reason);
+    }
   }
   return errors.length ? err(errors) : ok(undefined);
 }
@@ -85,25 +96,47 @@ export function resolveCheckpoint(list: readonly CheckpointDef[], id: Checkpoint
   let cwd = HOME;
   let flags: Record<string, FlagValue> = {};
   let files: Record<string, string> = {};
+  const sim: SimAction[] = [];
   for (const cp of list.slice(0, index + 1)) {
     if (cp.backdrop !== undefined) backdrop = cp.backdrop;
     if (cp.cwd !== undefined) cwd = cp.cwd;
     flags = { ...flags, ...cp.flags };
     files = { ...files, ...cp.files };
+    sim.push(...(cp.sim ?? []));
   }
   const last = list[index]!;
   flags[CHECKPOINT_FLAG] = last.id;
-  return ok({ id: last.id, title: last.title, backdrop, cwd, flags, files, open: last.open ?? [] });
+  return ok({ id: last.id, title: last.title, backdrop, cwd, flags, files, open: last.open ?? [], sim });
 }
 
-/** Stage jump: replace flags, backdrop and cwd, and reset the game slice (Core Property 51, rule 1). */
-export function applyCheckpoint(state: GameState, cp: ResolvedCheckpoint): GameState {
+/** The story baseline a checkpoint's sim actions are applied to, and the rules that handle them. */
+export interface SimBase {
+  readonly baseline: SimState;
+  readonly rules: readonly SimRule[];
+}
+const EMPTY_BASE: SimBase = { baseline: emptySim(), rules: [] };
+
+/**
+ * Stage jump: replace flags, backdrop and cwd, reset the game slice, and rebuild the sim from the baseline plus
+ * the checkpoint's sim actions (Core Property 51, rule 1). Actions the sim refuses or that change nothing are
+ * left out of the log, so the saved log replays to exactly the same state.
+ */
+export function applyCheckpoint(state: GameState, cp: ResolvedCheckpoint, base: SimBase = EMPTY_BASE): GameState {
+  const simLog: SimAction[] = [];
+  let sim = base.baseline;
+  for (const action of cp.sim) {
+    const next = replaySim(sim, [action], base.rules);
+    if (next !== sim) simLog.push(action);
+    sim = next;
+  }
   return {
     ...state,
     flags: { ...cp.flags },
     scene: { ...state.scene, backdrop: cp.backdrop },
     session: { ...state.session, cwd: cp.cwd },
     game: defaultStageState(),
+    sim,
+    simLog,
   };
 }
 

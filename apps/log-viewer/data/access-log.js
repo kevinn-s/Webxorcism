@@ -19,20 +19,22 @@
  * - Visitors from 07:20: most pages now 404, the home page and two others serve the injected content.
  */
 
+import { NETWORK, SITE, TIMEZONE, WEB_ATTACK } from '../../story/index.js';
+
 export const LOG_PATH = '/var/log/apache2/access.log';
 
-/** Story constants other fixtures should share. */
+/** Story constants other fixtures share. The shared story file owns the values (Core Req 14.6). */
 export const STORY = Object.freeze({
-  date: '21/Nov/2003',
-  timezone: '+0700',
-  site: 'http://www.serasoft.local',
-  attackerIp: '10.10.162.57',
-  scannerIp: '10.10.87.141',
-  rogueAdminIp: '10.10.201.9',
+  date: WEB_ATTACK.date,
+  timezone: TIMEZONE,
+  site: SITE,
+  attackerIp: NETWORK.attackerIp,
+  scannerIp: NETWORK.scannerIp,
+  rogueAdminIp: NETWORK.rogueAdminIp,
   /** The LFI read of wp-config.php (base64), the response-size anomaly of step 5. */
-  wpConfigBytes: 3412,
-  lastAttackerRequest: '02:41:58',
-  rogueLogin: '02:57:31'
+  wpConfigBytes: WEB_ATTACK.wpConfigBytes,
+  lastAttackerRequest: WEB_ATTACK.lastAttackerRequest,
+  rogueLogin: WEB_ATTACK.rogueLogin
 });
 
 const UA = {

@@ -15,6 +15,8 @@ export default defineConfig({
         { mount: 'packages/forensics', source: 'apps/forensics' },
         { mount: 'packages/event-viewer', source: 'apps/event-viewer' },
         { mount: 'packages/netpanel', source: 'apps/netpanel' },
+        // The one story file: a library shared by the apps above and by the game layer (not a registered app).
+        { mount: 'packages/story', source: 'apps/story' },
         { mount: 'packages/terminal', source: 'apps/terminal' },
       ],
     }),

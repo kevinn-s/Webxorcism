@@ -1,10 +1,10 @@
 /**
- * The Stage 2 story file (stage2 Req 13.3). Increment 4 folds the `STORY` constants of the four Build apps
- * into this module and generates their fixtures from it. Until then it holds only what the core runtime needs.
+ * Typed access to the one story file. The data lives in `apps/story/` (plain JavaScript, so the apps inside the
+ * desktop iframe can import it too, Core Req 14.6). Game code imports from here.
  *
- * TEMPORARY DUPLICATE: `examiner` equals `STORY.examiner` in apps/forensics/data/evidence.js. Increment 4
- * removes the copy in the app (tasks.md 4.4).
+ * `STORY.examiner` is kept for the bridge; the Forensic Viewer's own `STORY` is now built from the same file.
  */
-export const STORY = Object.freeze({
-  examiner: 'A. Reyes (IR analyst)',
-});
+import { EXAMINER } from '../../../apps/story/index.js';
+
+export * from '../../../apps/story/index.js';
+export const STORY = Object.freeze({ examiner: EXAMINER });

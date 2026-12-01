@@ -10,6 +10,10 @@ export interface SeraEvents extends BusErrorEvents {
   'game:action': { action: GameAction; result: ActionResult };
   'game:action-refused': { reason: string };
   'sys:storage-error': { message: string };
+  /** The sim changed through `simStep` (Core Req 14.3). */
+  'sim:changed': { type: string };
+  /** `simStep` refused an action. `reason` is the text an app shows, for example "Access is denied." */
+  'sim:denied': { type: string; reason: string; code?: string };
   /** A stage jump finished: state applied, files written, windows opened (Core design rule 4, last step). */
   'checkpoint:applied': { id: string; problems: string[] };
 }

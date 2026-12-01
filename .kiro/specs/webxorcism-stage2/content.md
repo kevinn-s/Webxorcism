@@ -27,6 +27,45 @@ Conventions:
 
 Changes from the draft table (see design open items 2 and 4): `s2-timeline` owns all six timeline slots; `s2-origin` is about the stager and the payload files; the repair steps move into `s2-restore`.
 
+## Story facts (approved names; implemented in `apps/story/`)
+
+All times are +0700 on 21 Nov 2003. Every install time falls inside the attack window 02:10:00 to 03:10:00 (a test checks it).
+
+**The chain.** The reverse shell opens at 02:41:58 (last request in `access.log`). Then `httpd.exe` spawns a shell (`cmd.exe`) at 02:42:01, which runs `C:\WINDOWS\Temp\upd_check.bat`, which downloads and starts `C:\WINDOWS\Temp\msupd32.exe`. The payload is a separate file with its own hash. It drops `wdog.exe` and `apache_helper.exe` and installs the persistence items. `access.log` never shows any of it.
+
+| Item | Detail | Installed |
+|---|---|---|
+| `upd_check.bat` (stager) | `C:\WINDOWS\Temp\upd_check.bat`, script text | 02:42:40 |
+| `msupd32.exe` (payload) | `C:\WINDOWS\Temp\msupd32.exe`, MZ | 02:43:05 |
+| `wdog.exe` | `C:\WINDOWS\Temp\wdog.exe`, MZ, read-only, system, hidden | 02:43:31 |
+| `apache_helper.exe` | `C:\WINDOWS\system32\apache_helper.exe`, MZ, read-only, system, hidden | 02:43:33 |
+| Service `ApacheHelperSvc` | binary `apache_helper.exe`, auto start, event 7045 | 02:44:12 |
+| Service `NetIfMonSvc` "Network Interface Monitor" | binary `wdog.exe`, auto start, event 7045 | 02:44:40 |
+| Task `NetInterfaceCheck` | at startup, runs `wdog.exe`, as SYSTEM | 02:45:20 |
+| Task `DiskCacheCleanup` | every 10 minutes, runs `apache_helper.exe`, as SYSTEM | 02:45:24 |
+| Task `WinTimeSyncCheck` | at logon, runs `wdog.exe`, as SYSTEM | 02:45:28 |
+| Run value `NetCheck` | `C:\WINDOWS\Temp\wdog.exe` | 02:46:02 |
+| IFEO `taskmgr.exe` `Debugger` | `C:\WINDOWS\Temp\wdog.exe` | 02:46:09 |
+| Boot Execute entry | `autocheck apache_helper` (added after `autocheck autochk *`) | 02:46:15 |
+| Account `svc_sys` | events 624 (02:47:30) and 636 (02:47:34, added to Administrators) | 02:47:30 |
+| `hosts` poisoned | antivirus update domains to `127.0.0.1` | 02:48:50 |
+| Event 7036 | antivirus service stopped (02:50:05), firewall service stopped (02:50:09) | 02:50:05 |
+| Firewall rules | TCP 1337 inbound and TCP 4444 outbound | 02:51:12 and 02:51:15 |
+| Event 592 `vssadmin.exe` | shadow copy deletion, interrupted | 02:52:30 |
+
+**Timeline slot accepted records** (ids in `apps/story/events.js`):
+
+| Slot | Accepted |
+|---|---|
+| Initial Access | `ev-sec-528-attacker` at 02:29:31, after six 529 failures from `10.10.162.57` |
+| Execution | `ev-sec-592-payload` (`msupd32.exe`, parent `upd_check.bat`) |
+| Persistence | `ev-sys-7045-apachehelper` or `ev-sys-7045-netifmon` |
+| Account Creation | `ev-sec-624-svcsys` or `ev-sec-636-svcsys` |
+| Defense Evasion | `ev-sys-7036-av-stopped`, `ev-sys-7036-fw-stopped` or `ev-sec-592-vssadmin` |
+| Wiper / Shutdown | `ev-sys-6008-unexpected` (logged at the next start, 15:41:12; the description names the power pull at 14:52:07) |
+
+Decoys, with the same event ids, live outside the window or come from unrelated sources: `ev-sec-528-staff-*`, `ev-sec-529-*`, `ev-sec-592-cmd` (the shell), `ev-sec-592-net-*`, `ev-sys-7045-av-update`, `ev-sys-7036-timesvc-*`, `ev-sec-624-helpdesk`, `ev-sys-6008-old`. Background noise (staff logons, a nightly backup job, service state changes) is generated from the seed.
+
 ---
 
 ## s2-isolate (Phase 1, logic and unit tests only)
@@ -118,9 +157,9 @@ All items are discoveries. A discovery is recorded when a command's output lists
 | Item | Goal | Kind | Done when | Dependency |
 |---|---|---|---|---|
 | pe-1 | Confirm no rogue process survived the boot | discovery | `discoveries['scan:processes']` | none |
-| pe-2 | Find the scheduled tasks that restart the malware | set, bark | a discovery exists for every task in `story.tasks.malicious` (2 to 3). Discoveries are recorded only for listed items, so a legitimate task never counts | none |
-| pe-3 | Find the fake services | set, bark | discoveries for both services in `story.services.malicious` | none |
-| pe-4 | Find the registry autostarts and hijacks | set, bark | discoveries for the Run value, the IFEO hijack of `taskmgr.exe` and the Boot Execute value | none |
+| pe-2 | Find the scheduled tasks that restart the malware | set, bark | a discovery exists for each of `task:NetInterfaceCheck`, `task:DiskCacheCleanup` and `task:WinTimeSyncCheck`. Discoveries are recorded only for listed items, so a legitimate task never counts | none |
+| pe-3 | Find the fake services | set, bark | discoveries `service:ApacheHelperSvc` and `service:NetIfMonSvc` | none |
+| pe-4 | Find the registry autostarts and hijacks | set, bark | discoveries `reg:run-netcheck`, `reg:ifeo-taskmgr` and `reg:bootexecute-apache-helper` | none |
 | pe-5 | Find the account the attacker created | discovery | `discoveries['account:svc_sys']` | none |
 | pe-6 | Find what the poisoned hosts file blocks | discovery | `discoveries['hosts:poisoned']` | none |
 | pe-7 | Find the backdoor ports | set, bark | discoveries `port:1337` and `port:4444` | none |
@@ -130,9 +169,9 @@ Hints:
 | Item | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
 | pe-1 | "The Terminal can list what is running." | "A list that also shows which service each process hosts. Anything unknown?" | "List processes with their services. In Safe Mode nothing malicious is running." |
-| pe-2 | "Things that run on a timer or at startup." | "Look at the details of every scheduled task: the program it starts and when." | "Query scheduled tasks in verbose mode. `NetInterfaceCheck` starts `C:\WINDOWS\Temp\wdog.exe` at startup. Find the others the same way." |
-| pe-3 | "Services that start with the machine." | "Check the configuration of services whose names mimic the web server. Look at the program path." | "Query the configuration of `ApacheHelperSvc`: it points at `apache_helper.exe` under `system32`. There is a second one." |
-| pe-4 | "The registry holds three places that run code early or replace a tool." | "Startup values, a debugger set on a system program, and a program that runs before the logon screen." | "Query the Run key, the Image File Execution Options key for `taskmgr.exe`, and the Boot Execute value." |
+| pe-2 | "Things that run on a timer, at startup or at logon." | "Look at the details of every scheduled task: the program it starts and when. Three of them do not belong." | "Query scheduled tasks in verbose mode. `NetInterfaceCheck` (startup) and `WinTimeSyncCheck` (at logon) start `C:\WINDOWS\Temp\wdog.exe`. `DiskCacheCleanup` (every 10 minutes) starts `apache_helper.exe`." |
+| pe-3 | "Services that start with the machine." | "Check the configuration of services with a harmless-sounding name. Look at the program path." | "Query the configuration of `ApacheHelperSvc` (`apache_helper.exe`) and of `NetIfMonSvc`, \"Network Interface Monitor\" (`wdog.exe`)." |
+| pe-4 | "The registry holds three places that run code early or replace a tool." | "Startup values, a debugger set on a system program, and a program that runs before the logon screen." | "Query the Run key (`NetCheck`), the Image File Execution Options key for `taskmgr.exe` (a Debugger value), and the Boot Execute value (`autocheck apache_helper`)." |
 | pe-5 | "Administrator rights are a list of names." | "A name you do not recognise in the Administrators group." | "List the members of the Administrators group. `svc_sys` is not staff." |
 | pe-6 | "Name lookups can be rewritten by a file." | "Read the hosts file. Look for update servers pointing at the machine itself." | "The hosts file sends the antivirus update domains to `127.0.0.1`." |
 | pe-7 | "The firewall and the open ports." | "A port in the firewall exceptions that no service of ours uses, and listening ports you cannot name." | "Ports 1337 and 4444 are open. Open the rule properties, or list the connections." |
@@ -142,8 +181,13 @@ Barks (action `discover`): R when the command's output surfaced a real item, W f
 | Discovery | R | W |
 |---|---|---|
 | task:NetInterfaceCheck | "Okay, this is weird. A network check that launches a program out of the temp folder. Strange..." | |
+| task:DiskCacheCleanup | "Okay, this is weird. A cache cleanup every ten minutes, and it runs the web server's helper. Strange..." | |
+| task:WinTimeSyncCheck | "Okay, this is weird. A time sync that starts the same program as the network check. Strange..." | |
 | service:ApacheHelperSvc | "Okay, this is weird. A helper service the web server never needed. Strange..." | |
+| service:NetIfMonSvc | "Okay, this is weird. A monitor for a network card that nobody asked for. Strange..." | |
+| reg:run-netcheck | "Okay, this is weird. Another way for that same program to start at logon. Strange..." | |
 | reg:ifeo-taskmgr | "Okay, this is weird. Something is standing between me and Task Manager. Strange..." | |
+| reg:bootexecute-apache-helper | "Okay, this is weird. Something runs before the system even finishes booting. Strange..." | |
 | account:svc_sys | "Okay, this is weird. No one on the team uses this name. That is not a normal request." | |
 | hosts:poisoned | "Okay, this is weird. The antivirus can't update because its own address points back at us. Strange..." | |
 | port:1337 / port:4444 | "Okay, this is weird. Two doors nobody opened on purpose. Strange..." | |
@@ -162,7 +206,7 @@ Narration: "Nothing gets deleted until the last nine days of work are out and th
 | sa-3 | Set aside every file the attacker planted | set, bark | every file in `story.evidence.required` is tagged `evidence` or `quarantine`, a custody record exists for each, and no legitimate file is tagged `quarantine` | sa-1 |
 | sa-4 | Recover the clean versions of the overwritten photos | set, bark | every file in `story.salvage.photosOverwritten` is in `stagedClean` | sa-1 |
 
-`story.salvage.required` is the legitimate files modified 13 to 21 Nov and the attacker-deleted business files. It includes both macro documents, `doc-q4` (`Q4_Financial_Report.doc`) and `doc-invoice-batch` (`Invoice Batch Approval.doc`), as deliberate traps: they look legitimate and are caught in `s2-eradicate` (decision 16). `forbiddenRestore` holds the planted files: `header_bg.png`, `avatar.jpg.php`, `IMG_0735.JPG`, `Structural Safety Audit.doc`, the stager and the payload. `photosOverwritten` holds `IMG_0733.JPG` and `IMG_0784.JPG`.
+`story.salvage.required` is the legitimate files modified 13 to 21 Nov and the attacker-deleted business files. It includes both macro documents, `doc-q4` (`Q4_Financial_Report.doc`) and `doc-invoice-batch` (`Invoice Batch Approval.doc`), as deliberate traps: they look legitimate and are caught in `s2-eradicate` (decision 16). `forbiddenRestore` holds the planted files: `header_bg.png`, `avatar.jpg.php`, `IMG_0735.JPG`, `Structural Safety Audit.doc`, and the four malware files (`upd_check.bat`, `msupd32.exe`, `wdog.exe`, `apache_helper.exe`). `story.evidence.required` holds the same set. `photosOverwritten` holds `IMG_0733.JPG` and `IMG_0784.JPG`.
 
 Hints:
 
@@ -170,7 +214,7 @@ Hints:
 |---|---|---|---|
 | sa-1 | "The toolkit disc has a viewer. The tree starts empty." | "Add a data source." | "Add Data Source, choose Local Disk (C:) [Read-Only]." |
 | sa-2 | "The viewer can filter by date and show deleted files." | "Files touched in the last nine days belong to the business. The attacker deleted some of them too." | "Use the date range 13 to 21 Nov and the Deleted Files view. Tag documents, photos and recordings you need as Restore. Keep the planted files out." |
-| sa-3 | "Not everything on the disk is what it claims." | "A name or date can lie. Check the first bytes, double extensions, and file sizes that do not fit." | "Planted: `header_bg.png`, `avatar.jpg.php`, `IMG_0735.JPG`, `Structural Safety Audit.doc` and the stager and payload. Tag them Evidence or Quarantine, one at a time." |
+| sa-3 | "Not everything on the disk is what it claims." | "A name or date can lie. Check the first bytes, double extensions, and file sizes that do not fit." | "Planted: `header_bg.png`, `avatar.jpg.php`, `IMG_0735.JPG`, `Structural Safety Audit.doc`, and the four malware files under `WINDOWS`: `upd_check.bat`, `msupd32.exe`, `wdog.exe`, `apache_helper.exe`. Tag them Evidence or Quarantine, one at a time." |
 | sa-4 | "Some photos show something that should not be there." | "Look at the Previous Versions tab of a photo that looks damaged." | "`IMG_0733.JPG` and `IMG_0784.JPG`: open Previous Versions and stage the clean version." |
 
 Barks (action `tag` and `stage-clean`):
@@ -196,31 +240,33 @@ Narration: "Everything I need is safe. Now it all goes. One survivor rebuilds th
 
 | Item | Goal | Kind | Done when | Dependency |
 |---|---|---|---|---|
-| er-1 | Keep a defanged copy of the malware for the record | set | the Triage folder holds `.malsample` copies of the stager and payload (`watch`) | none |
-| er-2 | Remove the live malware programs | set | the original stager, payload, `wdog.exe` and `apache_helper.exe` no longer exist (`watch`) | er-1 |
-| er-3 | Remove the scheduled tasks | set | every task in `story.tasks.malicious` is absent from the sim | none |
-| er-4 | Remove the fake services | set | both malicious services are absent | none |
-| er-5 | Remove the registry autostarts and hijacks | set | the Run value, the IFEO value and the Boot Execute value are restored or absent | none |
-| er-6 | Remove the account the attacker created | single | `svc_sys` absent from accounts | none |
-| er-7 | Clean the hosts file | single | no entry for an antivirus update domain points to `127.0.0.1` | none |
-| er-8 | Shut the backdoor | single | `firewall.on` and `isTrafficAllowed` false for ports 1337 and 4444 (Core "Stage 2" network goal) | none |
-| er-9 | Take the poisoned documents out of the clean set | set | `doc-q4` and `doc-invoice-batch` are both tagged `quarantine`, each has a custody record, and each clean version is in `stagedClean` | none |
+| er-1 | Keep a defanged copy of the dropper and the payload for the record | set | the Triage folder holds a `.malsample` copy of `upd_check.bat` and of `msupd32.exe` (`watch`, sim `samples`) | none |
+| er-2 | Remove the dropper and the payload | set | `upd_check.bat` and `msupd32.exe` no longer exist (`watch`, sim `binaries`) | er-1 |
+| er-3 | Remove the programs the malware installed | set | `wdog.exe` and `apache_helper.exe` no longer exist (`watch`, sim `binaries`). Both are read-only, system and hidden until the player clears those flags | er-2 |
+| er-4 | Remove the scheduled tasks | set | `NetInterfaceCheck`, `DiskCacheCleanup` and `WinTimeSyncCheck` are absent from the sim | none |
+| er-5 | Remove the fake services | set | `ApacheHelperSvc` and `NetIfMonSvc` are absent | none |
+| er-6 | Remove the registry autostarts and hijacks | set | the Run value `NetCheck`, the IFEO `Debugger` of `taskmgr.exe` and the Boot Execute entry `autocheck apache_helper` are absent | none |
+| er-7 | Remove the account the attacker created | single | `svc_sys` absent from accounts | none |
+| er-8 | Clean the hosts file | single | no entry for an antivirus update domain points to `127.0.0.1` | none |
+| er-9 | Shut the backdoor | single | `firewall.on` and `isTrafficAllowed` false for ports 1337 and 4444 (Core "Stage 2" network goal) | none |
+| er-10 | Take the poisoned documents out of the clean set | set | `doc-q4` and `doc-invoice-batch` are both tagged `quarantine`, each has a custody record, and each clean version is in `stagedClean` | none |
 
 Hints:
 
 | Item | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
-| er-1 | "Copy before you delete. A Triage folder is waiting." | "Copy both files there and rename them so they cannot run." | "Copy the stager and payload into the Triage folder and rename them to `.malsample`." |
-| er-2 | "Only after the copies exist." | "The programs the tasks and services pointed at. Some are read-only and hidden." | "Clear the read-only, system and hidden flags, then delete `wdog.exe`, `apache_helper.exe`, the stager and the payload." |
-| er-3 | "The Terminal can remove scheduled tasks." | "Use the list you built in the audit." | "Delete each task you found, without the confirmation prompt." |
-| er-4 | "The same list, the other kind of entry." | "Services are removed by name." | "Delete `ApacheHelperSvc` and the second fake service." |
-| er-5 | "The registry values from the audit." | "Delete the values. For IFEO, the whole hijack goes." | "Delete the Run value, the IFEO entry for `taskmgr.exe` and the Boot Execute value." |
-| er-6 | "A user account you do not recognise." | "Accounts are removed with the net command." | "Delete `svc_sys`." |
-| er-7 | "A text file that rewrites names." | "Open it in Notepad. Remove what the attacker added, keep the standard lines." | "Remove the lines that send the antivirus update domains to `127.0.0.1`." |
-| er-8 | "The firewall panel." | "Switch it on, then deal with the two exceptions." | "Turn the firewall on and delete or uncheck the 1337 and 4444 rules." |
-| er-9 | "Some of the documents you set aside have changed since the snapshot." | "Compare each Restore document with its Previous Version. Look at what was added, and when." | "Two documents modified after 02:10 carry a macro: `Q4_Financial_Report.doc` and `Invoice Batch Approval.doc`. Tag both Quarantine and stage the clean version of each." |
+| er-1 | "Copy before you delete. A Triage folder is waiting." | "Two files started the chain. Copy them there and rename the copies so they cannot run." | "Copy `upd_check.bat` and `msupd32.exe` from `C:\WINDOWS\Temp` into the Triage folder and rename the copies to `.malsample`." |
+| er-2 | "Only after the copies exist." | "The files that started it all. They sit where the Security log said they ran." | "Delete the live `upd_check.bat` and `msupd32.exe` from `C:\WINDOWS\Temp`." |
+| er-3 | "The programs the payload dropped. They protect themselves." | "Read-only, system and hidden flags stand in the way. Clear them first." | "Clear the read-only, system and hidden flags on `wdog.exe` and `apache_helper.exe`, then delete them." |
+| er-4 | "The Terminal can remove scheduled tasks." | "Use the list you built in the audit. There are three." | "Delete `NetInterfaceCheck`, `DiskCacheCleanup` and `WinTimeSyncCheck`, without the confirmation prompt." |
+| er-5 | "The same list, the other kind of entry." | "Services are removed by name." | "Delete `ApacheHelperSvc` and `NetIfMonSvc`." |
+| er-6 | "The registry values from the audit." | "Delete the values. For IFEO, the Debugger value goes." | "Delete the Run value `NetCheck`, the Debugger value under `taskmgr.exe`, and the `autocheck apache_helper` Boot Execute entry." |
+| er-7 | "A user account you do not recognise." | "Accounts are removed with the net command." | "Delete `svc_sys`." |
+| er-8 | "A text file that rewrites names." | "Open it in Notepad. Remove what the attacker added, keep the standard lines." | "Remove the lines that send the antivirus update domains to `127.0.0.1`." |
+| er-9 | "The firewall panel." | "Switch it on, then deal with the two exceptions." | "Turn the firewall on and delete or uncheck the 1337 and 4444 rules." |
+| er-10 | "Some of the documents you set aside have changed since the snapshot." | "Compare each Restore document with its Previous Version. Look at what was added, and when." | "Two documents modified after 02:10 carry a macro: `Q4_Financial_Report.doc` and `Invoice Batch Approval.doc`. Tag both Quarantine and stage the clean version of each." |
 
-Barks: er-9 tag Quarantine R, `doc-q4`: "Okay, this is weird. The snapshot is clean. This one has extra code in it. Strange..."; `doc-invoice-batch`: "Okay, this is weird. Another one. Same trick, different folder. Strange..." Deleting a protected binary before a sample exists is denied with the Terminal text `Access is denied.` and the bark W "Not yet. I want a copy first."
+Barks: er-10 tag Quarantine R, `doc-q4`: "Okay, this is weird. The snapshot is clean. This one has extra code in it. Strange..."; `doc-invoice-batch`: "Okay, this is weird. Another one. Same trick, different folder. Strange..." Deleting the dropper or the payload before its sample exists is denied with the Terminal text `Access is denied.` and the bark W "Not yet. I want a copy first." Deleting `wdog.exe` or `apache_helper.exe` while the read-only or system flag is set is denied with `Access is denied.` and the bark W "It won't let go. Something is protecting it."
 
 ---
 

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
 import { BACKDROP_KEYS } from '../../src/core/backdrop';
 import {
   CHECKPOINT_FLAG,
@@ -10,8 +10,8 @@ import {
   validateCheckpoints,
   type CheckpointDef,
 } from '../../src/core/checkpoint';
-import { decodeSave, encodeSave } from '../../src/core/save';
 import { persistedOf } from '../../src/core/game-state';
+import { decodeSave, encodeSave } from '../../src/core/save';
 import { CHECKPOINTS } from '../../src/game/checkpoints';
 import { arbGameState, arbPath } from '../support/arb-state';
 import { fcOpts } from '../support/fc';
@@ -64,9 +64,10 @@ describe('checkpoints', () => {
       'stage1:malware-planted': true,
       'stage1:rogue-wp-admin': true,
       'stage1:backup-db-account': true,
-      'stage2:lan-at-power-on': 'unplugged',
-      'stage2:boot-mode': 'safe',
     });
+    // The LAN and boot facts moved from flags into the sim (increment 4): see tests/game/stage2-story.test.ts.
+    expect(start.ok && 'stage2:boot-mode' in start.value.flags).toBe(false);
+    expect(start.ok && start.value.sim.map((a) => a.t)).toEqual(['net/set-lan', 'power/on', 'power/off', 'power/on', 'boot']);
     // Stage 2 order values start at 100 (stage2 Req 12.3).
     expect(CHECKPOINTS.filter((c) => c.id.startsWith('s2-')).every((c) => c.order >= 100)).toBe(true);
   });

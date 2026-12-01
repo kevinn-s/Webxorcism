@@ -23,6 +23,8 @@ const cases = [
   ['/desktop/packages/centaury-sentinel/styles.css', 200, 'css'],
   ['/desktop/packages/centaury-sentinel/views/search.js', 200, 'javascript'],
   ['/desktop/packages/ui/index.js', 200, 'javascript'],
+  ['/desktop/packages/story/index.js', 200, 'javascript'],
+  ['/desktop/packages/story/events.js', 200, 'javascript'],
   ['/desktop/packages/centaury-sentinel/nope.js', 404, null],
   ['/desktop/packages/centaury-sentinel/%2e%2e/%2e%2e/main.js', 403, null],
   ['/desktop/packages/centaury-sentinel/..%2f..%2fmain.js', 403, null],

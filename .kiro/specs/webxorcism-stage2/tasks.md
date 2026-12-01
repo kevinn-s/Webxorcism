@@ -24,13 +24,13 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [x] 3.4 Start checkpoint `s2-safe-mode` with the end-of-Stage-1 facts as flags; one checkpoint per objective. Their `game` and `sim` deltas are added by the increments that create that state (4, 11a to 11d); the scenario coverage rule catches a missing delta
   - [x] 3.5 Scenario `tests/stages/s2-safe-mode.scenario.mjs`: facts, stage storage isolation, clean re-jump (Core Req 13.8, S16, S18)
 
-- [ ] 4. Sim slice for Stage 2 (M6 subset), STOP AND REPORT
-  - [ ] 4.1 `src/core/sim/` model, `simStep`, selectors, `SimRule`, `sim:changed` and `sim:denied`
-  - [ ] 4.2 Slices: boot mode, links, processes, services, scheduled tasks, registry, accounts, `hosts`, firewall, event logs, drives, shadow copies, damage list
-  - [ ] 4.3 Decide the network direction of truth (netpanel store versus slice) and implement it
-  - [ ] 4.4 Story file `src/game/stage2/story.ts` and fixture generators; fold the `STORY` constants of the four apps into it
-  - [ ] 4.5 Safe Mode starts no autostart (Core Req 14.5); determinism and fixture consistency tests (S2-P11, S2-P12)
-  - [ ] 4.6 Resolve design open items 1, 3 and 7 with the user, then add the seed (samples, Windows directories, Triage folder)
+- [x] 4. Sim slice for Stage 2 (M6 subset), STOP AND REPORT
+  - [x] 4.1 `src/core/sim/` model (`model.ts`), actions and validation (`actions.ts`), `simStep` and the default reducer (`step.ts`), selectors (`select.ts`, `core/selectors.ts`), `applySim` and `createSimKernel` (`kernel.ts`), and the events `sim:changed` and `sim:denied`
+  - [x] 4.2 Slices: boot mode and power, links, processes, services, scheduled tasks, registry, accounts, `hosts`, firewall and rules, event logs, drives, shadow copies, malware binaries, damage list. The sim is part of `GameState`; a save keeps `simLog` (save v4) and rebuilds the sim by replay
+  - [x] 4.3 Network direction of truth: the sim slice owns it, with the same rules as the panel's store (a test keeps `portOpenWhenConnected` equal to `isTrafficAllowed`). The panel store is wired to the slice in increment 10
+  - [x] 4.4 One story file in `apps/story/` (shared by the apps in the iframe and the game layer), typed through `src/game/stage2/story.ts`. The `STORY` constants of the Event Viewer, Forensic Viewer and Log Viewer are built from it. The netpanel placeholder data stays until increment 10
+  - [x] 4.5 Safe Mode starts no autostart (Core Req 14.5); determinism and fixture consistency tests (S2-P11, S2-P12): `tests/core/sim.test.ts`, `tests/game/stage2-story.test.ts`
+  - [x] 4.6 Names approved (decisions 19 and 20). The seed: planted files and the poisoned `hosts` file in the `s2-isolate` checkpoint, evidence nodes for the four planted files, sim seed in `src/game/stage2/sim-seed.ts`. The Triage folder is not seeded: the player creates it
 
 - [ ] 5. Objective engine (pure)
   - [ ] 5.1 Types, `evaluate`, latches, dependencies, `reach` on completion

@@ -5,6 +5,8 @@
  * - v2: session, settings, scene, flags (core design; never shipped).
  * - v3: adds `game` (webxorcism-stage2 objective, hint, judgement and discovery state). A v2 save decodes with
  *   the default `game`.
+ * - v4: adds `simLog`, the sim actions that changed the simulated system. The sim itself is rebuilt from the
+ *   story seed plus this log (Core Req 14.4). Older saves decode with an empty log.
  *
  * `decodeSave` is pure and total. `loadSave` and `bindAutosave` are the only parts that touch a Storage, which
  * is passed in, so this module stays DOM-free.
@@ -17,7 +19,7 @@ import type { Store } from './store';
 export const SAVE_KEY = 'webxorcism:save';
 export const STAGE_SAVE_KEY = 'webxorcism-stage:save';
 export const CORRUPT_SUFFIX = ':corrupt';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const MAX_SAVE_BYTES = 1024 * 1024;
 export const AUTOSAVE_DEBOUNCE_MS = 500;
 
@@ -158,7 +160,8 @@ export function bindAutosave(
       next.settings !== prev.settings ||
       next.scene !== prev.scene ||
       next.flags !== prev.flags ||
-      next.game !== prev.game;
+      next.game !== prev.game ||
+      next.simLog !== prev.simLog;
     if (!changed) return;
     if (pending !== null) opts.timers.clear(pending);
     pending = opts.timers.set(write, debounce);

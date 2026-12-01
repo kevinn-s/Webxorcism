@@ -22,9 +22,12 @@ Approved by the user. These are fixed; change them only by asking.
 | 13 | Tracker: a header line with the objective name, then one row per item, each with a checkbox that fills when the predicate is true. No numeric progress anywhere. | Approved |
 | 14 | Banner dismissal: auto-dismiss after about 4 s (`BANNER_MS = 4000`). | Approved |
 | 15 | Tracker header: text only, no icon. | Approved |
-| 16 | Macro documents: both `Q4_Financial_Report.doc` and `Invoice Batch Approval.doc` carry a post-cutoff macro. Both are salvage traps in `story.salvage.required`; `er-9` is a set item over both. The plot is updated to name both. | Approved |
+| 16 | Macro documents: both `Q4_Financial_Report.doc` and `Invoice Batch Approval.doc` carry a post-cutoff macro. Both are salvage traps in `story.salvage.required`; `er-10` is a set item over both. The plot is updated to name both. | Approved |
 | 17 | Timeline ownership: `s2-timeline` owns all 6 slots, Execution included. `s2-origin` covers the stager and payload files and requires reading the `.bat` in the Text tab and confirming the `MZ` bytes of the `.exe` in the Hex tab. | Approved |
 | 18 | The spec is approved. | Approved |
+| 19 | Malware names, paths and install times as drafted in `content.md` "Story facts", with the payload a separate file: tasks `NetInterfaceCheck`, `DiskCacheCleanup`, `WinTimeSyncCheck`; services `ApacheHelperSvc`, `NetIfMonSvc`; Run `NetCheck`; IFEO `taskmgr.exe` Debugger; Boot Execute `autocheck apache_helper`; stager `upd_check.bat`; payload `msupd32.exe` (drops `wdog.exe` and `apache_helper.exe`); chain `httpd.exe` to shell to `upd_check.bat` to `msupd32.exe`. Every install time is inside 21 Nov 02:10 to 03:10. | Approved |
+| 20 | Phase 3 order: copy the `.bat` and `msupd32.exe` to Triage and defang, delete the live originals, then delete `wdog.exe` and `apache_helper.exe` after `attrib -r -s -h`. Both services get a 7045 inside the window, and Persistence accepts either. | Approved |
+| 21 | Housekeeping: one commit per increment. The stale `dummy-non-existing-folder/` is deleted in its own commit. | Approved |
 | P4 | Hint tier 3 may give the exact answer, on request only. | PENDING. Provisional: yes. |
 | P5 | HUD stays outside the 4:3 picture filter. | PENDING. Applies only once Core Req 23 exists. |
 | P6 | Core Open Questions 11 (error prefix `bash:`), 12 (accept `C:\...` paths by translating to the POSIX mapping), 14 (`apache2` and `httpd.exe` as one process with two names), 15 (settable file times). | PENDING. Ask before increment 9. |
@@ -222,6 +225,17 @@ Follows the core design "Shared contract: simulated system model", extended for 
 
 A sim rule denies deleting a malware binary while no defanged copy exists in `Triage` (reason shown in the Terminal), so the "keep a sample first" dependency cannot be skipped. This is listed as an open item for confirmation.
 
+### Increment 4 as built (differences from the core design's sim contract)
+
+- **The story file lives in `apps/story/`**, as plain JavaScript, because the apps inside the desktop iframe cannot import TypeScript. It is mounted at `/desktop/packages/story/` like the apps, and `src/game/stage2/story.ts` re-exports it with types. It holds constants, the malware catalog (with install times), the baseline machine and the seeded event-log generator (`buildEventLog({ seed })`, default seed 1).
+- **The sim is saved as an action log.** `GameState.sim` is rebuilt on load from the story seed plus `GameState.simLog` (save version 4). The log holds only actions that changed the sim, capped at 5000. A checkpoint lists sim actions in `CheckpointDef.sim`; a jump replays them onto the baseline.
+- **Event records use the Event Viewer's `EventRecord` shape** in the sim (`eventLogs`), not the core sketch's `SimEvent`, so increment 10 hands them to the app unchanged. Timeline slots accept records by id (`TIMELINE_EXPECTED`), not by Event ID.
+- **Registry values** can be `REG_MULTI_SZ` lists. `reg/delete-entry` removes one entry (for `autocheck apache_helper` in Boot Execute) and `reg/delete-value` removes the whole value. The Terminal syntax for removing a single entry is decided in increment 9.
+- **Network.** The sim's `network` slice has the panel's `NetState` shape. `portOpenWhenConnected` decides whether a port could pass if the adapter were connected, so the Phase 3 goal ("closed", not "the cable is out") is meaningful while the LAN is unplugged. A test keeps it equal to the panel's `isTrafficAllowed`.
+- **Story rules** (`src/game/stage2/rules.ts`): `evidence-first` (the dropper and the payload cannot be deleted until a `sample/keep` exists) and `repair-destroys-shadow-copies` (a `sfc` or `chkdsk` that fixes something erases the Shadow Copies, game-plot.md 2.4). The read-only and system flags on `wdog.exe` and `apache_helper.exe` are default OS behaviour, not a story rule.
+- **Volume file attributes.** The sim tracks the attributes of the four planted files. The checkpoint writes the files without them; the Terminal `attrib` and `del` commands (increment 9) keep the volume and the sim in step.
+- **Process names.** `httpd.exe` is the web server's process name in the sim (the Stage 2 name). Whether `apache2` is a second name for it is Core Open Question 14, asked before increment 9.
+
 ### Stage 2 checkpoints
 
 As built (`src/game/checkpoints.ts`): `s2-isolate` (100), `s2-safe-mode` (110), `s2-timeline` (120), `s2-origin` (130), `s2-persistence` (140), `s2-salvage` (150), `s2-eradicate` (160), `s2-restore` (170), `s2-recover` (180), `s2-close` (190). `s2-isolate` carries the end-of-Stage-1 facts so every later checkpoint inherits them, and gives the objective engine a target for `reach`. `s2-safe-mode` is the playable start (Phase 1 has no screens yet). Until the sim exists, the facts are flags (`stage1:*`, `stage2:lan-at-power-on`, `stage2:boot-mode`); increment 4 seeds the sim from them.
@@ -256,9 +270,13 @@ Each checkpoint holds the seeded state plus, for later ones, the delta that the 
 
 1. ~~Two macro documents~~: resolved by decision 16.
 2. ~~Execution slot versus s2-origin~~: resolved by decision 17.
-3. **No malware samples in the evidence image.** The `.bat` stager and `.exe` payload, the Windows directories and the Triage folder are not in `apps/forensics/data/evidence.js`. The seed adds them to the volume, and the evidence image gets nodes for them.
+3. ~~No malware samples in the evidence image~~: resolved in increment 4. The evidence image has the stager and the three MZ files under `WINDOWS\Temp` and `WINDOWS\system32`; the checkpoint writes them to the volume. The Triage folder is created by the player.
 4. **Repair items.** `sfc`, `chkdsk`, `bootrec` and the directory unlock are in the plot's Phase 3 but not in the draft table's done-when. `content.md` adds them to `s2-restore`.
 5. **F8 on the first boot** is ignored (plot: "flashes and passes"). Confirm.
 6. **Deleting a binary before keeping a sample** is denied by a sim rule. Confirm that denial is the wanted behaviour and not a free choice with consequences.
-7. **Task and service names.** The plot names `NetInterfaceCheck`, `ApacheHelperSvc` and `apache_helper.exe`, `wdog.exe`. The second and third task, the second service, and the IFEO, Run and Boot Execute values come from the story file.
+7. ~~Task and service names~~: resolved by decision 19.
 8. **Checkpoint order values** (0, 1 to 99, 100 and up) are a proposal.
+9. **Repair erases the Shadow Copies.** Increment 4 implements the plot's reason for salvaging first (2.4): a `sfc` or `chkdsk` that repairs something erases the surviving Shadow Copy. Confirm this is wanted, and what the player should see in the Forensic Viewer if they repair early (increment 10).
+10. **Removing one Boot Execute entry.** `reg delete` has no syntax for one entry of a multi-string value. Increment 9 picks the form (for example `reg delete <key> /v BootExecute /d "autocheck apache_helper"`).
+11. **Netpanel placeholder data.** `apps/netpanel/data/network.js` still has the placeholder rules. Increment 10 seeds the panel from the sim slice.
+12. **Boot hang and `lanAtPowerOn`.** The sim records the cable state at the latest power-on. The objective `iso-1` latches the first time it is true, so a later power cycle with the cable back in cannot undo it.

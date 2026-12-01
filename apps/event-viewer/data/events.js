@@ -7,14 +7,15 @@
  * per-channel counts are all observable. One carries Process Name / Parent Process / Command Line so the detail
  * view's structured-metadata rendering is exercised. Descriptions are explicitly marked as placeholders.
  */
+import { ATTACK_WINDOW, COMPUTER, TIMEZONE } from '../../story/index.js';
 import { at } from '../core/time.js';
 
-/** Constants the shared story file will own later; kept here as the seam to fold in (design.md rule 6). */
+/** The shared story file owns these values (Core Req 14.6); this view keeps the names the viewer already uses. */
 export const STORY = Object.freeze({
-  timezone: '+0700',
-  computer: 'SERASOFT-WEB01',
-  attackWindowStart: at('2003-11-21 02:10:00'),
-  attackWindowEnd: at('2003-11-21 03:10:00')
+  timezone: TIMEZONE,
+  computer: COMPUTER,
+  attackWindowStart: ATTACK_WINDOW.start,
+  attackWindowEnd: ATTACK_WINDOW.end
 });
 
 const PLACEHOLDER = '(Placeholder event. Real Stage 2 logs are wired in later from the shared story fixtures.)';

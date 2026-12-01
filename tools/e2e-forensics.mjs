@@ -88,7 +88,7 @@ check('the disk image lists its folders', (await Promise.all(folderLabels.map(l 
 const countOf = async label => Number((await item(keyOf(label)).locator('.fv-tree-count').innerText()).replace(/,/g, ''));
 const categoryCounts = {};
 for (const c of ['Images', 'Videos', 'Audio', 'Archives', 'Databases', 'Documents', 'Executable']) categoryCounts[c] = await countOf(c);
-check('By Extension lists the seven categories with counts', JSON.stringify(categoryCounts) === JSON.stringify({ Images: 91, Videos: 0, Audio: 2, Archives: 0, Databases: 1, Documents: 19, Executable: 1 }), JSON.stringify(categoryCounts));
+check('By Extension lists the seven categories with counts', JSON.stringify(categoryCounts) === JSON.stringify({ Images: 91, Videos: 0, Audio: 2, Archives: 0, Databases: 1, Documents: 19, Executable: 5 }), JSON.stringify(categoryCounts));
 check('Tags bins show Restore, Quarantine and Evidence with counts', (await Promise.all(['Restore', 'Quarantine', 'Evidence'].map(l => item(keyOf(l)).locator('.fv-tree-count').count()))).every(n => n === 1));
 check('Case has Chain of Custody', (await node('Chain of Custody').count()) === 1);
 

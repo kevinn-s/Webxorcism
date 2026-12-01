@@ -9,7 +9,17 @@
  * The facts are flags for now. Increment 4 seeds the sim from them (boot mode, LAN, accounts) and adds the
  * planted files once the story file names them (stage2 design open items 3 and 7).
  */
+import { BINARIES, poisonedHostsText } from '../../apps/story/index.js';
 import type { CheckpointDef } from '../core/checkpoint';
+
+/** Volume path form of a story path: `C:/WINDOWS/Temp/wdog.exe` becomes `/WINDOWS/Temp/wdog.exe`. */
+const posixOf = (volumePath: string) => volumePath.replace(/^C:/i, '');
+
+/** The files the intruder left on disk, written by the stage jump through PosixFs (stage2 content.md "Story facts"). */
+const MALWARE_FILES: Record<string, string> = {
+  ...Object.fromEntries(BINARIES.map((b) => [posixOf(b.path), b.content])),
+  '/WINDOWS/system32/drivers/etc/hosts': poisonedHostsText(),
+};
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   {
@@ -32,16 +42,18 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
       'stage1:backup-db-account': true,
       'stage1:db-password-rotated': false,
       'stage1:backup-restored': false,
-      'stage2:backup-drive-mounted': false,
-      'stage2:lan-at-power-on': 'unplugged',
     },
+    files: MALWARE_FILES,
+    // The LAN cable comes out, then the machine powers on (it hangs on a normal boot).
+    sim: [{ t: 'net/set-lan', plugged: false }, { t: 'power/on' }],
   },
   {
     id: 's2-safe-mode',
     order: 110,
     title: 'Get the machine to boot',
     summary: 'Stage 2 playable start: booted into Safe Mode, no autostart running, nothing investigated yet.',
-    flags: { 'stage2:boot-mode': 'safe' },
+    // Hold the power button, power on again, F8, Safe Mode.
+    sim: [{ t: 'power/off' }, { t: 'power/on' }, { t: 'boot', mode: 'safe' }],
   },
   { id: 's2-timeline', order: 120, title: 'Rebuild what happened', summary: 'Phase 2.1 done: the six timeline slots hold the expected events.' },
   { id: 's2-origin', order: 130, title: 'Find where the malware came from', summary: 'Phase 2.2 done: stager read and payload MZ confirmed, both tagged Evidence.' },

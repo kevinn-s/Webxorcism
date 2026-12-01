@@ -8,7 +8,24 @@ export default {
   async expect({ page, frame, check, rejump }) {
     const flags = await page.evaluate(() => window.__webxorcism.store.getState().flags);
     check('end-of-Stage-1 facts are set', flags['stage1:malware-planted'] === true && flags['stage1:rogue-wp-admin'] === true && flags['stage1:backup-db-account'] === true && flags['stage1:db-password-rotated'] === false);
-    check('LAN was unplugged before power on and the machine is in Safe Mode', flags['stage2:lan-at-power-on'] === 'unplugged' && flags['stage2:boot-mode'] === 'safe');
+    const sim = await page.evaluate(() => {
+      const s = window.__webxorcism.store.getState().sim;
+      return { power: s.power, bootMode: s.bootMode, lan: s.lanAtPowerOn, linkPlugged: s.network.link.plugged, autostartProcs: s.processes.filter((p) => p.source).length, procs: s.processes.length, tasks: s.tasks.length, binaries: s.binaries.filter((b) => b.present).length, events: s.eventLogs.length };
+    });
+    check('LAN was unplugged before power on and the machine is in Safe Mode', sim.power === 'on' && sim.bootMode === 'safe' && sim.lan === 'unplugged' && sim.linkPlugged === false, JSON.stringify(sim));
+    check('Safe Mode runs no autostart item', sim.autostartProcs === 0 && sim.procs > 5);
+    check('the malware is planted and the logs are generated', sim.tasks >= 6 && sim.binaries === 4 && sim.events > 40);
+    const planted = await frame.evaluate(() => ['C:/WINDOWS/Temp/upd_check.bat', 'C:/WINDOWS/Temp/msupd32.exe', 'C:/WINDOWS/Temp/wdog.exe', 'C:/WINDOWS/system32/apache_helper.exe'].map((p) => window.win98.vfs.stat(p)?.name ?? null));
+    check('the planted files are on the volume', planted.join() === 'upd_check.bat,msupd32.exe,wdog.exe,apache_helper.exe', planted.join());
+    const hosts = await frame.evaluate(() => window.win98.vfs.stat('C:/WINDOWS/system32/drivers/etc/hosts')?.content ?? '');
+    check('the hosts file is poisoned', /127\.0\.0\.1\s+update\.seraav\.example/.test(hosts));
+    // The sim changes through simStep, and a save keeps only the log (Core Req 14.4).
+    const step = await page.evaluate(() => window.__webxorcism.sim.step({ t: 'task/delete', name: 'NetInterfaceCheck' }));
+    const log = await page.evaluate(() => window.__webxorcism.store.getState().simLog.map((a) => a.t).join());
+    check('simStep applies a named action and logs it', step.ok === true && log.endsWith('task/delete'), log);
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    const saved = await page.evaluate(() => localStorage.getItem('webxorcism-stage:save') ?? '');
+    check('the save keeps the sim action log, not the sim', saved.includes('"task/delete"') && !saved.includes('ev-sec-528-attacker') && saved.length < 20000, String(saved.length));
     const game = await page.evaluate(() => window.__webxorcism.store.getState().game);
     check('no judgement or objective progress yet', Object.keys(game.judgements.tags).length === 0 && Object.keys(game.objectives.done).length === 0);
 

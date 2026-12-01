@@ -24,17 +24,19 @@
  *   (clean Previous Version from 20 Nov 17:25), Structural Safety Audit.doc is a timestomped MZ binary, and four
  *   attacker-deleted documents and photos sit under Deleted Files.
  */
+import { BACKUP_DRIVE, BINARIES, BREACH_CUTOFF, BREACH_CUTOFF_LABEL, EXAMINER, RECOVERED_DIR, SALVAGE_WINDOW } from '../../story/index.js';
 import { at } from '../core/time.js';
 
+/** The shared story file owns these values (Core Req 14.6); this view keeps the names the viewer already uses. */
 export const STORY = Object.freeze({
   /** Breach cutoff: the safe boundary for Shadow Copies (game-plot.md Phase 2.1 outcome). */
-  cutoff: at('2003-11-21 02:10:00'),
-  cutoffLabel: '21 Nov 2003 02:10 (+0700)',
-  salvageStart: at('2003-11-13 00:00:00'),
-  salvageEnd: at('2003-11-21 23:59:59'),
-  examiner: 'A. Reyes (IR analyst)',
-  backupDrive: 'E:',
-  recoveredDir: 'E:/Recovered'
+  cutoff: BREACH_CUTOFF,
+  cutoffLabel: BREACH_CUTOFF_LABEL,
+  salvageStart: SALVAGE_WINDOW.start,
+  salvageEnd: SALVAGE_WINDOW.end,
+  examiner: EXAMINER,
+  backupDrive: BACKUP_DRIVE,
+  recoveredDir: RECOVERED_DIR
 });
 
 /** Tree nodes shown in the left pane. `deleted` is virtual: it collects every file with status 'deleted'. */
@@ -42,7 +44,9 @@ export const NODES = [
   { id: 'docs', label: 'My Documents', path: 'C:/My Documents' },
   { id: 'pictures', label: 'My Pictures', path: 'C:/My Documents/My Pictures' },
   { id: 'music', label: 'My Music', path: 'C:/My Documents/My Music' },
-  { id: 'uploads', label: 'uploads', path: 'C:/var/www/html/wp-content/uploads/2003/11' }
+  { id: 'uploads', label: 'uploads', path: 'C:/var/www/html/wp-content/uploads/2003/11' },
+  { id: 'wintemp', label: 'WINDOWS\\Temp', path: 'C:/WINDOWS/Temp' },
+  { id: 'system32', label: 'WINDOWS\\system32', path: 'C:/WINDOWS/system32' }
 ];
 
 const CLEAN_REPORT = [
@@ -465,8 +469,32 @@ const OFFICE_DOCS = [
   })
 ];
 
-/** Every file in the evidence image: the core set, then the site photos, invoices and office documents. */
-export const EVIDENCE = [...CORE_EVIDENCE, ...SITE_PHOTOS, ...INVOICE_PHOTOS, ...OFFICE_DOCS];
+/**
+ * The four files the intruder planted under C:\WINDOWS (apps/story/malware.js): the stager, the payload it
+ * downloads, and the two programs the payload drops. Content, sizes and install times come from the story file, so
+ * the viewer, the Terminal and the Event Viewer agree. The three MZ files have different content, so different hashes.
+ */
+const PLANTED = BINARIES.map(b =>
+  file(b.id, {
+    name: b.name,
+    dir: b.path.slice(0, b.path.lastIndexOf('/')),
+    node: b.path.includes('/Temp/') ? 'wintemp' : 'system32',
+    magic: b.kind === 'mz' ? 'MZ' : 'TEXT',
+    size: b.kind === 'mz' ? { 'file-payload-exe': 61440, 'file-wdog-exe': 28672, 'file-apache-helper-exe': 36864 }[b.id] : b.content.length,
+    createdWall: b.installed,
+    modifiedWall: b.installed,
+    kind: b.kind === 'mz' ? 'binary' : 'text',
+    text: b.kind === 'mz' ? b.content.slice(b.content.indexOf('This program')) : b.content,
+    note: {
+      stager: 'Batch stager. Downloads msupd32.exe and starts it. Run by the shell the web server spawned.',
+      payload: 'Windows executable. Drops wdog.exe and apache_helper.exe and installs the persistence items.',
+      dropped: 'Windows executable dropped by msupd32.exe. Read-only, system and hidden.'
+    }[b.role]
+  })
+);
+
+/** Every file in the evidence image: the core set, the planted files, then the site photos, invoices and office documents. */
+export const EVIDENCE = [...CORE_EVIDENCE, ...PLANTED, ...SITE_PHOTOS, ...INVOICE_PHOTOS, ...OFFICE_DOCS];
 
 /** Volume Shadow Copy snapshots as a flat list (the Previous Versions tab needs their own objects). */
 export const SHADOW_COPIES = EVIDENCE.filter(f => f.shadow).map(f => ({
