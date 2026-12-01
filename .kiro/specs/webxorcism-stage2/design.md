@@ -1,0 +1,255 @@
+# Design Document: webxorcism-stage2
+
+Companion files: `requirements.md`, `content.md` (objectives, predicates, hints, barks), `tasks.md`.
+
+## Decision record
+
+Approved by the user. These are fixed; change them only by asking.
+
+| # | Decision | Status |
+|---|---|---|
+| 1 | Stage 2 is built first, from a checkpoint already in Safe Mode. | Approved |
+| 2 | One spec, `webxorcism-stage2`. The objective engine and bark engine are its first part. | Approved |
+| 3 | 4:3 mode: option b. One layout function that 4:3 mode reuses later. 4:3 mode is not in this spec's definition of done. Core Req 22 and 22.7 are listed as deferred. | Approved |
+| 4 | Monitor mode: narration, banner, tracker, hint action and barks are drawn in the scene outside SCREEN_RECT and never cover the desktop DOM. Only the haunting effects draw inside the screen rect. | Approved |
+| 5 | 4:3 mode: overlays may cover the desktop DOM. Same layout function, with a 4:3 branch that is not yet tested. | Approved |
+| 6 | Narrow viewports: the layout adapts to the space outside the monitor and uses a compact form when it is too small. Core Req 2.4 minimum (440x320) applies. | Approved |
+| 8 | Overlay font is Crimson Pro (SIL OFL 1.1). The desktop keeps its bitmap font. | Approved |
+| 9 | Font files are self-hosted: `.woff2` under `assets/`, licence text in the notices file, loaded by `@font-face`. No Google Fonts at run time. | Approved |
+| 10 | CSP gets `font-src 'self'`. Verify in the browser console before the first commit that changes fonts. | Approved. The directive is added to the core design. |
+| 11 | Nokia 3310 SMS briefing is Stage 1 only. It is out of scope here and is not built. | Approved |
+| 12 | Banner: shows the objective title only. No "New Objective!" label, no badge. The visual skin comes from the author's own design; this spec builds a skin slot filled with plain text. | Approved |
+| 13 | Tracker: a header line with the objective name, then one row per item, each with a checkbox that fills when the predicate is true. No numeric progress anywhere. | Approved |
+| 14 | Banner dismissal: auto-dismiss after about 4 s (`BANNER_MS = 4000`). | Approved |
+| 15 | Tracker header: text only, no icon. | Approved |
+| 16 | Macro documents: both `Q4_Financial_Report.doc` and `Invoice Batch Approval.doc` carry a post-cutoff macro. Both are salvage traps in `story.salvage.required`; `er-9` is a set item over both. The plot is updated to name both. | Approved |
+| 17 | Timeline ownership: `s2-timeline` owns all 6 slots, Execution included. `s2-origin` covers the stager and payload files and requires reading the `.bat` in the Text tab and confirming the `MZ` bytes of the `.exe` in the Hex tab. | Approved |
+| 18 | The spec is approved. | Approved |
+| P4 | Hint tier 3 may give the exact answer, on request only. | PENDING. Provisional: yes. |
+| P5 | HUD stays outside the 4:3 picture filter. | PENDING. Applies only once Core Req 23 exists. |
+| P6 | Core Open Questions 11 (error prefix `bash:`), 12 (accept `C:\...` paths by translating to the POSIX mapping), 14 (`apache2` and `httpd.exe` as one process with two names), 15 (settable file times). | PENDING. Ask before increment 9. |
+| P7 | Registry Editor (P-06) and Scheduled Tasks (P-07): needed, or Terminal only? | PENDING. Provisional: Terminal only. Ask before increment 11. |
+| P8 | Whether the implementation session commits. | The user decides. Provisional: commit per increment after the user's approval. |
+
+Provisional values are used in the code behind a named constant or a data field so that a later answer changes data, not structure.
+
+## Architecture
+
+```text
+src/
+  core/                         pure, DOM-free (Core layering rule 1)
+    bus.ts store.ts save.ts checkpoint.ts      from the core spec (increments 2 and 3)
+    sim/                        model.ts step.ts select.ts fixtures.ts (increment 4)
+    objectives/                 types.ts engine.ts hints.ts (increment 5)
+    barks/                      types.ts planner.ts queue.ts (increment 6)
+    hud-layout.ts               computeHudLayout (increment 7)
+    boot.ts                     boot state machine (increment 8)
+  game/
+    stage2/                     story content: story.ts, objectives.ts, barks.ts, checkpoints.ts, module.ts
+  hud/                          DOM: narration, banner, tracker, hint (increment 7)
+  bridge/
+    game-bridge.ts              builds sys.game for the iframe apps (increment 2 and 10)
+apps/                           Build apps (plain JS in the iframe); they use sys.game when present
+```
+
+Layering follows the core spec: only `src/bridge/` touches upstream objects; `src/core/` never imports DOM or vendor code. Objective definitions (content) live in `src/game/stage2/`, the engine (logic) in `src/core/objectives/`. The engine takes definitions as an argument.
+
+### Bridge for the iframe apps
+
+The Build apps are plain JS modules inside the desktop iframe and cannot import the TypeScript state. The outer page assigns `sys.game` (same origin, see the iframe decision in the core design) once the desktop is ready:
+
+```ts
+interface GameBridge {
+  select<K extends keyof SelectorMap>(name: K, ...args: SelectorArgs<K>): SelectorResult<K>;
+  dispatch(action: GameAction): { ok: true } | { ok: false; reason: string };   // named actions only
+  subscribe(fn: (changed: ReadonlySet<keyof SelectorMap>) => void): () => void;
+}
+```
+
+- Apps resolve `sys.game` when a window opens, not when the module registers, because the outer page assigns it after boot.
+- `GameAction` covers the judgement actions: `evidence/tag`, `evidence/untag`, `evidence/stage-clean`, `evidence/inspect`, `timeline/pin`, `timeline/unpin`, `log/flag`, `log/unflag`, `custody/note`, `discover`, `report/set-field`, `report/submit`. Each takes one record id.
+- With no `sys.game`, each app keeps its current window-local state, so the existing e2e suites keep passing unchanged.
+- Netpanel: the core design makes the network store the `network` slice of the sim. The direction of truth (slice owns state, store reads and writes through the bridge) is settled in increment 4. Constraint: one source of truth, and `isTrafficAllowed` stays the single traffic predicate.
+
+### GameState additions
+
+```ts
+interface StageGameState {
+  objectives: {
+    active: ObjectiveId | null;
+    done: Readonly<Record<ObjectiveId, true>>;              // monotonic
+    introduced: Readonly<Record<ObjectiveId, { narration: boolean; banner: boolean }>>;
+    itemDone: Readonly<Record<ItemId, true>>;                // monotonic latch of predicate results
+  };
+  hints: Readonly<Record<ItemId, 0 | 1 | 2 | 3>>;            // highest opened tier
+  judgements: {
+    pins: Readonly<Record<SlotId, RecordId>>;
+    tags: Readonly<Record<FileId, 'restore' | 'quarantine' | 'evidence'>>;
+    stagedClean: Readonly<Record<FileId, true>>;
+    inspected: Readonly<Record<`${FileId}:${'hex' | 'text' | 'app' | 'meta' | 'prev'}`, true>>;
+    flags: Readonly<Record<LogRowId, true>>;
+    custody: readonly CustodyRecord[];                       // who, when, action, file, note
+  };
+  discoveries: Readonly<Record<DiscoveryId, { at: number; via: string }>>;
+  watch: Readonly<Record<string, FsFact>>;                   // existence and hash of watched paths, fed by fs bus events
+  report: { who: string; what: string; where: string; why: string; how: string; lessons: readonly string[]; submitted: boolean };
+}
+```
+
+As built in increment 2 (`src/core/game-state.ts`), the stage slice is `GameState.game`. Differences from the core design's `GameState` sketch:
+
+- `settings.renderMode` is replaced by `settings.viewMode: 'monitor' | 'fourThree'`. The iframe decision removed the `flat` mode, and Core Req 22.4 needs a saved view mode.
+- `boot` and `sim` are not in GameState yet; increments 8 and 4 add them.
+- `session` holds only `cwd` and `history`. The Terminal still owns its own session (user, hostname, env) until it is wired to the store.
+- The save is version 3 (`SAVE_VERSION = 3`) and persists `game` as well as the four parts Core Req 9.1 lists, so judgements and objective progress survive a reload (Req 1.2, 3.3). A version 2 save decodes with the default `game`.
+- The store is always deep-frozen, in production too, because `sys.game.select` hands slices to code in the iframe realm.
+- Game actions accept an id pattern `ID_RE` (letters, digits, `. _ : @ % -`, at most 128 characters). Discoveries accept any id until the story file lists the valid ones (increment 4).
+- `STORY.examiner` is temporarily duplicated in `src/game/stage2/story.ts` and `apps/forensics/data/evidence.js`; task 4.4 removes the copy in the app.
+
+`objectives.itemDone` is a latch: once a predicate was true, the item stays done even if later state changes (for example a file is deleted after being copied). This implements monotonic progress (Req 2.3). Pins, tags and the other judgements are plain state; they can still change, but a done latch does not undo.
+
+`watch` exists because some predicates concern files on the upstream volume (a Triage sample exists, an original binary is gone). The bridge listens to `fs:*` bus events and updates only paths that the active objectives declare, so predicates read them through a selector and never touch the volume.
+
+### Objective engine (pure, `src/core/objectives/`)
+
+```ts
+interface ItemDef {
+  id: ItemId;
+  goal: string;                          // shown in the tracker, a goal not a command
+  kind: 'single' | 'set' | 'discovery';
+  done(s: GameState): boolean;           // reads only selectors (the selector object is passed in)
+  dependsOn?: readonly ItemId[];
+  watches: readonly SelectorName[];      // state the item reacts to; drives the idle hint timer
+  hints: readonly [string, string, string];
+}
+interface ObjectiveDef {
+  id: ObjectiveId;
+  checkpoint: CheckpointId;              // same as id
+  narration: string;
+  title: string;
+  icon: IconId;
+  items: readonly ItemDef[];
+}
+function evaluate(defs: readonly ObjectiveDef[], s: GameState, sel: Selectors): GameState;     // pure; applies latches and completion
+function openHint(s: GameState, item: ItemId): GameState;                                    // next tier only
+function idleItems(s: GameState, lastChange: Readonly<Record<ItemId, number>>, now: number, idleMs: number): ItemId[];
+```
+
+`evaluate` runs after every Store update and does, in order: latch newly true items (skipping items whose dependencies are not done), complete the active objective when all items are latched, call `reach(checkpoint)`, then set the next objective active so that the HUD plays its narration. Running it twice gives the same state (idempotent).
+
+The idle timer lives in the HUD layer with an injected `Clock`. It records the last time any selector in an item's `watches` changed value, and `idleItems` returns items past the idle time. The tracker only uses that list to highlight the hint action.
+
+### Bark engine (pure planner, then queue)
+
+```ts
+interface BarkDef { action: ActionType; record: RecordId; outcome: 'right' | 'wrong'; text: string }
+function planBark(ev: JudgementEvent, expected: ExpectedSets, barks: BarkIndex): Bark | null;
+interface BarkQueue { push(b: Bark, now: number): void; next(now: number): Bark | null; }
+```
+
+- `outcome` is `right` when the action is part of the answer: the pinned record is in the slot's expected set, the tag matches the file's required tag, the discovered item is a real hidden item. Otherwise `wrong`.
+- Lookup order: the record's own bark for (action, outcome), then the generic neutral or uneasy line for the action type.
+- Queue: dedupe key `action|record|outcome`; a repeat inside `BARK_DEDUPE_MS` is dropped; minimum gap `BARK_MIN_GAP_MS` between subtitles; at most one pending bark (a newer one replaces an older pending one); a narration line is never interrupted and blocks barks while shown.
+- Constants (initial): `BARK_MIN_GAP_MS = 2500`, `BARK_DEDUPE_MS = 30000`, subtitle on-screen time `max(2500, 60 ms per character)`.
+- Only barks with `outcome = 'right'` use the uneasy tone. Text never uses the words "correct", "wrong", "right", "incorrect"; a test scans the story file.
+
+### HUD layout (`src/core/hud-layout.ts`, pure)
+
+```ts
+type HudMode = 'monitor' | 'fourThree';
+interface HudLayout {
+  mode: HudMode; form: 'wide' | 'compact';
+  subtitle: Rect; banner: Rect; tracker: Rect; hint: Rect;   // viewport px
+  fontPx: number;
+}
+function computeHudLayout(viewport: Size, mode: HudMode): HudLayout;
+```
+
+Monitor mode:
+
+1. `fit = computeSceneFit(viewport, IMAGE_SIZE)`; the screen rect `S` in viewport px is `SCREEN_RECT * fit.scale + offset`.
+2. Free area = viewport minus `S`: left column width `S.x`, right column `viewport.width - S.right`, top band `S.y`, bottom band `viewport.height - S.bottom`. Letterbox space counts as free.
+3. If the larger side column is at least `HUD_SIDE_MIN_PX` (initial 220), the form is `wide`. Tracker goes to the wider column (left on a tie). Banner goes to the other column if it also fits, otherwise above the tracker. Subtitle goes to the bottom band, centred, width at most 720 px.
+4. Otherwise the form is `compact`. Subtitle goes to the larger of the top and bottom bands. Banner (one line) and the tracker chip go to the other band. The tracker list scrolls inside its rectangle. Nothing overlaps `S`.
+5. `fontPx` is 14 in `wide`, 13 in `compact`, never below `HUD_FONT_MIN_PX = 13`.
+
+At 440x320 the scene scale is about 0.229. Bands are about 74 px (top) and 56 px (bottom), side columns about 99 and 89 px. Two subtitle lines at 13 px need about 47 px, so the layout fits. The unit test checks this with the real constants.
+
+`fourThree` mode: desktop area `D` is the largest 4:3 rectangle in the viewport; tracker top left inside `D`, banner top centre, subtitle bottom of `D`. It is not tested and not in the definition of done.
+
+DOM: a `#hud` container fixed to the viewport, `pointer-events: none`, with children positioned from the layout and recomputed on resize (one update per animation frame, as in Core Req 2.1). The HUD is above `#stage` and below nothing else. Interactive children set `pointer-events: auto`.
+
+### Banner and tracker DOM
+
+- **Banner**: `<div id="hud-banner"><div class="skin" data-slot="banner-skin"><p class="title"></p></div></div>`. The title is set with `textContent`. The `.skin` element is the slot: the author's design replaces its CSS (and, if it needs one, a background image under `assets/`) without any change to the HUD code. Until then it is an undecorated block with the title. Dismissal timing is the constant `BANNER_MS` (open question P2). No label element and no badge element exist.
+- **Tracker**: `<section id="hud-tracker"><h2>objective name</h2><ul>` with one `<li>` per item. Each `<li>` holds a box element (`aria-hidden`), the goal text, a visually hidden "done" or "not done" text, and the "Need a hint?" button. A locked item shows its box dimmed with the text "locked". The box is filled and shows a check mark when the item is done, so state does not depend on colour. The header has no icon unless P3 says so. No count of done or total items is rendered anywhere, so there is no code path that formats a number for progress.
+
+### Typography and CSP
+
+- Files: `assets/fonts/crimson-pro/CrimsonPro-{Regular,Italic,SemiBold}.woff2` (latin subset) plus `OFL.txt`. They are downloaded once by the developer from the upstream release, not at run time. The licence file is checked at download time for reserved font names.
+- `@font-face` rules live in `src/styles/hud.css`, with `font-display: swap` and a serif fallback stack.
+- `THIRD_PARTY_NOTICES.md` (listed in the core layout, not yet created) gets the OFL text and attribution.
+- `index.html` has no CSP meta tag yet. The font increment adds the policy from the core design (now with `font-src 'self'`) and checks the console. The e2e check fails on any `securitypolicyviolation` event.
+
+### Boot state machine (`src/core/boot.ts`, pure)
+
+The core design Component 12 names phases `off, post, splash, desktop, shutdown, halted, panic`. This module uses the names from the task, which map as: `prompt` (new), `post`, `loading` = splash, `ready` = desktop, `fatal` = panic. The core design is updated when the module lands.
+
+```ts
+type BootState =
+  | { s: 'off'; attempt: number }
+  | { s: 'prompt' } | { s: 'post' }
+  | { s: 'f8-prompt'; attempt: number }
+  | { s: 'loading'; since: number; mode: 'normal' | 'safe' }
+  | { s: 'distorted'; } | { s: 'hang'; holdStart: number | null }
+  | { s: 'f8-menu' } | { s: 'ready'; mode: 'normal' | 'safe' } | { s: 'fatal'; reason: string };
+type BootEvent =
+  | { t: 'power-on' } | { t: 'prompt-done' } | { t: 'post-done' } | { t: 'f8-pressed' } | { t: 'f8-window-closed' }
+  | { t: 'menu-choose'; mode: 'normal' | 'safe' } | { t: 'distort-done' } | { t: 'power-hold'; ms: number }
+  | { t: 'desktop-ready' } | { t: 'tick'; now: number };
+function bootStep(s: BootState, ev: BootEvent, cfg: { skipPost: boolean; stage2: boolean }, now: number): BootState;
+```
+
+- Stage 1 path: `off → prompt → post (skipped if skipPost) → loading → ready`.
+- Stage 2 attempt 1: `... → f8-prompt` (F8 ignored) `→ distorted → hang`; `power-hold` with `ms >= 5000` → `off` with `attempt + 1`.
+- Stage 2 attempt 2: `f8-prompt` with `f8-pressed` → `f8-menu`; `menu-choose safe` → `loading(safe)` → `ready(safe)`. `menu-choose normal` → `distorted → hang`.
+- `tick` in `loading` with `now - since >= 15000` → `fatal`.
+- The machine returns a new state and nothing else. A thin adapter (not built here) turns `distorted` and `hang` into screens later.
+
+### Sim slice
+
+Follows the core design "Shared contract: simulated system model", extended for Stage 2: accounts (`svc_sys`, Administrators group), `hosts` entries, firewall rules (from the netpanel model), backup drive `E:` and DFIR CD-R drive, registry keys (Run, IFEO, Boot Execute), and the damage list that `sfc`, `chkdsk` and `bootrec` repair. New named actions include `power/on` (records `lanAtPowerOn`), `boot`, `net/*`, `task/delete`, `service/delete`, `reg/delete-value`, `account/delete`, `hosts/remove-entry`, `fw/*`, `fs/repair`, `db/*`, `drive/mount`. The full list is fixed in increment 4.
+
+A sim rule denies deleting a malware binary while no defanged copy exists in `Triage` (reason shown in the Terminal), so the "keep a sample first" dependency cannot be skipped. This is listed as an open item for confirmation.
+
+### Stage 2 checkpoints
+
+`s2-safe-mode` (order 100) is the start checkpoint. Then `s2-timeline` (110), `s2-origin` (120), `s2-persistence` (130), `s2-salvage` (140), `s2-eradicate` (150), `s2-restore` (160), `s2-recover` (170), `s2-close` (180). `s2-isolate` is an objective, not a start point: it is complete in the `s2-safe-mode` checkpoint (the checkpoint holds `lanAtPowerOn: unplugged` and boot mode `safe`).
+
+Each checkpoint holds the seeded state plus, for later ones, the delta that the earlier objectives would have produced (tags, discoveries, removed items), so a jump to `s2-eradicate` starts with the evidence work done.
+
+## Properties (continue the numbering of the core spec)
+
+- **S2-P1 Monotonic objectives**: for every sequence of state changes, `evaluate` never un-latches an item or an objective, and `reach` order never decreases.
+- **S2-P2 Idempotent evaluate**: `evaluate(evaluate(s)) = evaluate(s)`.
+- **S2-P3 Predicate purity**: a predicate reads only the selector object it is given; a test passes a proxy that records access and fails on any other read.
+- **S2-P4 Set items**: a set item is done iff the chosen set contains every required id and no forbidden id.
+- **S2-P5 One hint tier at a time**: `openHint` raises the tier by exactly 1 up to 3 and never lowers it; no other function changes `hints`.
+- **S2-P6 Bark queue bounds**: for every input sequence, displayed barks are at least `BARK_MIN_GAP_MS` apart, no key repeats inside `BARK_DEDUPE_MS`, pending length is at most 1, and no bark is shown during a narration line.
+- **S2-P7 Bark wording**: no bark text contains the words "correct", "wrong", "incorrect" or "right" (case-insensitive, whole word).
+- **S2-P8 HUD layout**: for every viewport of at least 440x320, in monitor mode every rectangle lies inside the viewport, does not intersect the screen rect and does not intersect another HUD rectangle; the subtitle rectangle holds two lines at `fontPx`.
+- **S2-P9 Boot machine closure**: from any event sequence, the state is a valid `BootState`; `ready` is reachable only through `loading`; a `loading` of 15 s or more without `desktop-ready` ends in `fatal`; with `skipPost` the `post` state is never entered.
+- **S2-P10 Boot Stage 2 flow**: attempt 1 with `f8-pressed` still reaches `hang`; after a hold of at least 5000 ms and a second power-on, `f8-pressed` then `menu-choose safe` reaches `ready` with mode `safe`.
+- **S2-P11 Story determinism**: the same story file and seed produce identical logs, rows, file times and barks.
+- **S2-P12 Fixture consistency**: the `post_modified` of the injected post equals the time of the `post.php` request; every `expectedRecordIds` entry exists in the event log; every bark's record id exists.
+
+## Open items
+
+1. ~~Two macro documents~~: resolved by decision 16.
+2. ~~Execution slot versus s2-origin~~: resolved by decision 17.
+3. **No malware samples in the evidence image.** The `.bat` stager and `.exe` payload, the Windows directories and the Triage folder are not in `apps/forensics/data/evidence.js`. The seed adds them to the volume, and the evidence image gets nodes for them.
+4. **Repair items.** `sfc`, `chkdsk`, `bootrec` and the directory unlock are in the plot's Phase 3 but not in the draft table's done-when. `content.md` adds them to `s2-restore`.
+5. **F8 on the first boot** is ignored (plot: "flashes and passes"). Confirm.
+6. **Deleting a binary before keeping a sample** is denied by a sim rule. Confirm that denial is the wanted behaviour and not a free choice with consequences.
+7. **Task and service names.** The plot names `NetInterfaceCheck`, `ApacheHelperSvc` and `apache_helper.exe`, `wdog.exe`. The second and third task, the second service, and the IFEO, Run and Boot Execute values come from the story file.
+8. **Checkpoint order values** (0, 1 to 99, 100 and up) are a proposal.

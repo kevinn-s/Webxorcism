@@ -1,0 +1,82 @@
+# Implementation Plan: webxorcism-stage2
+
+Each increment ends with `npm run check` green. Stop and report after increments 1, 4 and 7, and at the end of each Stage 2 phase (11a to 11d). If a requirement conflicts with the code or the plot, ask instead of choosing.
+
+Pending decisions to ask before the increment that needs them are in `design.md` (P2 to P8; P1 is withdrawn because the SMS briefing is Stage 1 only).
+
+- [x] 1. Spec
+  - [x] 1.1 Requirements, design, content and tasks written with the approved decisions
+  - [x] 1.2 Add `font-src 'self'` to the CSP in the core design
+  - [x] 1.3 Banner, tracker and SMS decisions recorded (decisions 11 to 13)
+  - [x] 1.4 User approves the spec (decisions 14 to 18; plot Phase 3 updated for two macro documents)
+
+- [x] 2. Core runtime minimum (Core Req 8.1 to 8.3, 9)
+  - [x] 2.1 `src/core/bus.ts` EventBus (snapshot delivery, error isolation, depth cap 32); tests for Core Properties 23, 24 and S11
+  - [x] 2.2 `src/core/store.ts` Store with `subscribe` and `select`; `src/core/game-state.ts` with the stage slice from the design
+  - [x] 2.3 `src/core/save.ts` encode, decode, migrate, autosave; Core Properties 45 and 46
+  - [x] 2.4 `src/bridge/game-bridge.ts` publishes `sys.game` (selectors, `dispatch`, `subscribe`); `src/core/game-actions.ts` validates and applies one-record actions. Apps are not wired yet (increment 10), so they keep their window-local state
+  - [x] 2.5 Wire the bridge in `src/main.ts` after the desktop is ready (`src/bridge/host.ts`). `skipPost` defaults to true. e2e: `tools/e2e-game-bridge.mjs` (`npm run e2e:game-bridge`)
+
+- [ ] 3. Checkpoints (Core Req 13)
+  - [ ] 3.1 `src/core/checkpoint.ts` and `src/game/checkpoints.ts`; Core Properties 49 to 54
+  - [ ] 3.2 Apply P-03 (database and settings key rename, `db` query parameter) and log it in `vendor/UPSTREAM.md` and `vendor/patches/`
+  - [ ] 3.3 `src/scene/stage.ts` (`?stage=`, stage storage, `window.__webxorcism` in dev only), `npm run stage`
+  - [ ] 3.4 Start checkpoint `s2-safe-mode` with the end-of-Stage-1 facts; one checkpoint per objective with its delta
+  - [ ] 3.5 Scenario: jump to `s2-safe-mode` and assert the facts (Core Req 13.8)
+
+- [ ] 4. Sim slice for Stage 2 (M6 subset), STOP AND REPORT
+  - [ ] 4.1 `src/core/sim/` model, `simStep`, selectors, `SimRule`, `sim:changed` and `sim:denied`
+  - [ ] 4.2 Slices: boot mode, links, processes, services, scheduled tasks, registry, accounts, `hosts`, firewall, event logs, drives, shadow copies, damage list
+  - [ ] 4.3 Decide the network direction of truth (netpanel store versus slice) and implement it
+  - [ ] 4.4 Story file `src/game/stage2/story.ts` and fixture generators; fold the `STORY` constants of the four apps into it
+  - [ ] 4.5 Safe Mode starts no autostart (Core Req 14.5); determinism and fixture consistency tests (S2-P11, S2-P12)
+  - [ ] 4.6 Resolve design open items 1, 3 and 7 with the user, then add the seed (samples, Windows directories, Triage folder)
+
+- [ ] 5. Objective engine (pure)
+  - [ ] 5.1 Types, `evaluate`, latches, dependencies, `reach` on completion
+  - [ ] 5.2 Hint tiers: `openHint`, `idleItems`
+  - [ ] 5.3 Objective definitions from `content.md` as data in `src/game/stage2/objectives.ts`
+  - [ ] 5.4 Properties S2-P1 to S2-P5; test that the story file contains three hint tiers per item and that tiers 1 and 2 contain no command syntax
+  - [ ] 5.5 Ask P4 (tier 3) before writing tier 3 text into the data
+
+- [ ] 6. Bark engine
+  - [ ] 6.1 `planBark`, `BarkQueue`, generic fallbacks
+  - [ ] 6.2 Barks as data next to the records in the story file
+  - [ ] 6.3 Properties S2-P6 and S2-P7 (a test scans the story file for the banned words)
+
+- [ ] 7. HUD overlay, STOP AND REPORT
+  - [ ] 7.1 Ask P2 (banner dismissal) and, if still open, P3 (tracker star icon). Build the banner skin slot with plain text; the author supplies the skin later
+  - [ ] 7.2 `src/core/hud-layout.ts` and property S2-P8 including 440x320; `fourThree` branch marked untested
+  - [ ] 7.3 Fonts: download Crimson Pro `.woff2` and licence to `assets/fonts/crimson-pro/`, `@font-face`, notices file
+  - [ ] 7.4 Add the CSP meta tag from the core design with `font-src 'self'`; verify no `securitypolicyviolation` in the console before committing
+  - [ ] 7.5 `src/hud/`: narration and bark subtitles, banner, tracker, hint action, reduced motion, `aria-live`, focus, contrast check
+  - [ ] 7.6 e2e `tools/e2e-hud.mjs` at 1920x1080, 1366x768 and 440x320: HUD never intersects the screen rect, pointer clicks reach the desktop, the hint action opens one tier
+
+- [ ] 8. Boot state machine (pure, unwired)
+  - [ ] 8.1 `src/core/boot.ts` per `design.md`
+  - [ ] 8.2 Properties S2-P9 and S2-P10, plus Core Property 44
+  - [ ] 8.3 Do not import it in `src/main.ts`
+
+- [ ] 9. Stage 2 Terminal commands
+  - [ ] 9.1 Ask P6 (error prefix, `C:\` paths, process names, file times)
+  - [ ] 9.2 Share one command registry across Terminal windows and expose it on `sys.terminal`
+  - [ ] 9.3 Add `cp`, `tail`, `wc`, `find` (with `-mtime`) to the core built-ins where Stage 2 needs them (Core Req 10.5)
+  - [ ] 9.4 Game module `src/game/stage2/module.ts` with the commands of Req 14; each through `simStep`
+  - [ ] 9.5 Discoveries recorded from command output; hash, zip extract and `mysql` subset
+
+- [ ] 10. Move app state into GameState
+  - [ ] 10.1 Event Viewer: real events from the story file, `expectedRecordIds`, pins through `sys.game`
+  - [ ] 10.2 Forensic Viewer: tags, custody, staged clean versions, inspected tabs through `sys.game`; no bulk tagging
+  - [ ] 10.3 Log Viewer: flags through `sys.game` (one flag per action)
+  - [ ] 10.4 Netpanel: store as the network slice
+  - [ ] 10.5 Barks fire from these actions
+
+- [ ] 11. Phases end to end, one at a time, each with a scenario in `tests/stages/`
+  - [ ] 11a. Phase 2 (`s2-timeline`, `s2-origin`, `s2-persistence`, `s2-salvage`), STOP AND REPORT
+  - [ ] 11b. Phase 3 (`s2-eradicate`, `s2-restore`), STOP AND REPORT. Ask P7 first
+  - [ ] 11c. Phase 4 (`s2-recover`), STOP AND REPORT
+  - [ ] 11d. Phase 5 (`s2-close`, Incident Report app), STOP AND REPORT
+
+- [ ] 12. Close the spec
+  - [ ] 12.1 Update this spec to match what was built; list remaining open items
+  - [ ] 12.2 `npm run check`, `npm run build && npm run e2e`, all scenarios green

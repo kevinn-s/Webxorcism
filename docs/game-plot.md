@@ -252,7 +252,7 @@ Done before any destructive step, because repair (`chkdsk`/`sfc`) and wipe can o
 *With evidence and data already preserved, it is now safe to delete. Eliminate all persistence and binaries, repair the OS, restore the clean backup, and patch the exploited vulnerability.*
 
 - **Preserve the virus sample first:** copy the `.exe` and `.bat` into a Triage folder, defang them (rename to `.malsample`), then permanently delete the live originals.
-- **Shadow Copy check & CISA loop:** in the Forensic Viewer, one document tagged Restore has a modified time after 21 Nov, 02:10. Comparing it with its Volume Shadow Copy in the **Previous Versions** tab shows the attacker added a hidden macro payload. Move it to Quarantine, restore the clean pre-02:10 version, and update the incident scope before proceeding.
+- **Shadow Copy check & CISA loop:** in the Forensic Viewer, two documents tagged Restore, `Q4_Financial_Report.doc` and `Invoice Batch Approval.doc`, have a modified time after 21 Nov, 02:10. Comparing each with its Volume Shadow Copy in the **Previous Versions** tab shows the attacker added a hidden macro payload to both. Move both to Quarantine, restore the clean pre-02:10 version of each, and update the incident scope before proceeding.
 - **Backup integrity & export:** connect the External Backup HDD (`E:\`), export verified clean files to `E:\Recovered\` (auto-generating `manifest.txt`), and verify the MD5/SHA-1 of `web_clean_12nov.zip` against the backup log.
 - **Eradicate persistence, binaries, accounts, network:**
   - Delete the 2 to 3 scheduled tasks (`schtasks /delete /tn ... /f`) and the 2 fake services (`sc delete ...`).
