@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-stage/
 *.log
 .DS_Store
 # NOTE: never ignore .kiro/ (required by the Kiroween rules)

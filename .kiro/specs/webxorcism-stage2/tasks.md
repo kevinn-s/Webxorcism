@@ -17,12 +17,12 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [x] 2.4 `src/bridge/game-bridge.ts` publishes `sys.game` (selectors, `dispatch`, `subscribe`); `src/core/game-actions.ts` validates and applies one-record actions. Apps are not wired yet (increment 10), so they keep their window-local state
   - [x] 2.5 Wire the bridge in `src/main.ts` after the desktop is ready (`src/bridge/host.ts`). `skipPost` defaults to true. e2e: `tools/e2e-game-bridge.mjs` (`npm run e2e:game-bridge`)
 
-- [ ] 3. Checkpoints (Core Req 13)
-  - [ ] 3.1 `src/core/checkpoint.ts` and `src/game/checkpoints.ts`; Core Properties 49 to 54
-  - [ ] 3.2 Apply P-03 (database and settings key rename, `db` query parameter) and log it in `vendor/UPSTREAM.md` and `vendor/patches/`
-  - [ ] 3.3 `src/scene/stage.ts` (`?stage=`, stage storage, `window.__webxorcism` in dev only), `npm run stage`
-  - [ ] 3.4 Start checkpoint `s2-safe-mode` with the end-of-Stage-1 facts; one checkpoint per objective with its delta
-  - [ ] 3.5 Scenario: jump to `s2-safe-mode` and assert the facts (Core Req 13.8)
+- [x] 3. Checkpoints (Core Req 13)
+  - [x] 3.1 `src/core/checkpoint.ts` and `src/game/checkpoints.ts`; Core Properties 49 to 54 (`tests/core/checkpoint.prop.test.ts`)
+  - [x] 3.2 Apply P-03 (database and settings key rename, `db` query parameter) and log it in `vendor/UPSTREAM.md` and `vendor/patches/P-03-storage-names.patch`
+  - [x] 3.3 `src/scene/stage.ts` (`?stage=`, stage storage, `window.__webxorcism` in stage mode only), `src/bridge/checkpoint-desktop.ts` (files through PosixFs, open windows), `npm run stage`, `npm run test:stage`, `npm run e2e:stage-prod` (S17)
+  - [x] 3.4 Start checkpoint `s2-safe-mode` with the end-of-Stage-1 facts as flags; one checkpoint per objective. Their `game` and `sim` deltas are added by the increments that create that state (4, 11a to 11d); the scenario coverage rule catches a missing delta
+  - [x] 3.5 Scenario `tests/stages/s2-safe-mode.scenario.mjs`: facts, stage storage isolation, clean re-jump (Core Req 13.8, S16, S18)
 
 - [ ] 4. Sim slice for Stage 2 (M6 subset), STOP AND REPORT
   - [ ] 4.1 `src/core/sim/` model, `simStep`, selectors, `SimRule`, `sim:changed` and `sim:denied`

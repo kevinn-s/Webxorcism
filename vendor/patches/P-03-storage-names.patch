@@ -1,0 +1,60 @@
+--- a/packages/core/index.js
++++ b/packages/core/index.js
+@@ -18,6 +18,17 @@
+ };
+ export const basename = p => normalizePath(p).split('/').pop() || normalizePath(p);
+ const key = p => normalizePath(p).toLowerCase();
++// P-03 (WEBXORCISM): storage names that do not collide with other copies of this desktop on the same origin.
++// `?db=<name>` on the desktop URL selects the volume database; the settings key follows it.
++export const DEFAULT_VOLUME_DB = 'webxorcism-volume';
++export function storageNames(search = globalThis.location?.search ?? '') {
++  let db = DEFAULT_VOLUME_DB;
++  try {
++    const v = new URLSearchParams(search).get('db');
++    if (v && /^[a-z0-9-]{1,64}$/.test(v)) db = v;
++  } catch {}
++  return { db, settingsKey: db + ':settings' };
++}
+ export class VirtualFileSystem extends EventTarget {
+   constructor() {
+     super();
+@@ -32,7 +43,7 @@
+   async init() {
+     try {
+       this.db = await new Promise((resolve, reject) => {
+-        const r = indexedDB.open('windows98-local-machine', 1);
++        const r = indexedDB.open(storageNames().db, 1);
+         r.onupgradeneeded = () => r.result.createObjectStore('state');
+         r.onsuccess = () => resolve(r.result);
+         r.onerror = () => reject(r.error);
+@@ -385,8 +396,9 @@
+ export class Settings extends EventTarget {
+   constructor() {
+     super();
++    this.storageKey = storageNames().settingsKey;
+     try {
+-      this.values = JSON.parse(localStorage.getItem('win98-settings') || '{}');
++      this.values = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
+     } catch {
+       this.values = {};
+     }
+@@ -403,7 +415,7 @@
+       configurable: true
+     });
+     try {
+-      localStorage.setItem('win98-settings', JSON.stringify(this.values));
++      localStorage.setItem(this.storageKey, JSON.stringify(this.values));
+     } catch {}
+     this.dispatchEvent(new CustomEvent('change', {
+       detail: {
+--- a/packages/system/index.js
++++ b/packages/system/index.js
+@@ -743,7 +743,7 @@
+ const valueDescription = value => typeof value === 'string' ? value : JSON.stringify(value);
+ function deleteSetting(sys, key) {
+   delete sys.settings.values[key];
+-  localStorage.setItem('win98-settings', JSON.stringify(sys.settings.values));
++  localStorage.setItem(sys.settings.storageKey || 'win98-settings', JSON.stringify(sys.settings.values));
+   sys.settings.dispatchEvent(new CustomEvent('change', {
+     detail: {
+       key,

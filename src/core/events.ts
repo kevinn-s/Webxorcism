@@ -10,4 +10,6 @@ export interface SeraEvents extends BusErrorEvents {
   'game:action': { action: GameAction; result: ActionResult };
   'game:action-refused': { reason: string };
   'sys:storage-error': { message: string };
+  /** A stage jump finished: state applied, files written, windows opened (Core design rule 4, last step). */
+  'checkpoint:applied': { id: string; problems: string[] };
 }

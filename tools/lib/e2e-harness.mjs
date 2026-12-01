@@ -1,8 +1,8 @@
 // Shared helpers for the browser end-to-end checks: serve dist/ like GitHub Pages (under a subpath),
 // launch Chromium, open the monitor scene and wait until the Win98 desktop inside it is ready.
-import http from 'node:http';
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import http from 'node:http';
 import { homedir } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -55,6 +55,21 @@ export async function launch() {
 }
 
 /**
+ * Wait for the desktop iframe to exist and finish booting. The outer page creates the iframe after its own
+ * async boot step (stage planning), which can be after the page's load event.
+ */
+export async function desktopFrame(page, timeout = 30000) {
+  const end = Date.now() + timeout;
+  let frame;
+  while (!(frame = page.frames().find((f) => f.url().includes('/desktop/')))) {
+    if (Date.now() > end) throw new Error('desktop iframe did not appear');
+    await page.waitForTimeout(50);
+  }
+  await frame.waitForFunction(() => document.body.dataset.ready === 'true', null, { timeout: Math.max(1000, end - Date.now()) });
+  return frame;
+}
+
+/**
  * Open the scene and wait for the desktop to finish booting.
  * Returns the page, the desktop frame, and helpers that convert desktop coordinates into page coordinates.
  */
@@ -67,8 +82,7 @@ export async function openDesktop(browser, base, { width = 1366, height = 768, i
   });
   if (init) await page.addInitScript(init);
   await page.goto(base);
-  const frame = page.frames().find((f) => f.url().includes('/desktop/'));
-  await frame.waitForFunction(() => document.body.dataset.ready === 'true', null, { timeout: 30000 });
+  const frame = await desktopFrame(page);
   // Close the Welcome window upstream opens on first run so it does not cover the app.
   await frame.evaluate(() => {
     for (const win of [...window.win98.wm.list()]) window.win98.wm.close(win, { force: true });

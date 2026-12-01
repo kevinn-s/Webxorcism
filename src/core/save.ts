@@ -11,6 +11,7 @@
  */
 import type { Unsubscribe } from './bus';
 import { decodePersisted, isObj, persistedOf, type GameState, type PersistedState } from './game-state';
+import type { Result } from './result';
 import type { Store } from './store';
 
 export const SAVE_KEY = 'webxorcism:save';
@@ -33,7 +34,7 @@ export type SaveError =
   | { code: 'bad-version'; version: unknown }
   | { code: 'newer-version'; version: number };
 
-export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
+export type { Result } from './result';
 
 /** The part of the Web Storage API the save needs. Declared here so the core stays DOM-free. */
 export interface KeyValueStorage {

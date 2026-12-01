@@ -5,7 +5,7 @@
 // a judgement dispatched from the iframe updates game state and records custody; bulk and malformed actions
 // are refused; returned slices are frozen; the state survives a page reload through the save (Core Req 9);
 // a corrupt save is moved aside and the game starts from defaults (Core Req 9.3).
-import { launch, openDesktop, startServer } from './lib/e2e-harness.mjs';
+import { desktopFrame, launch, openDesktop, startServer } from './lib/e2e-harness.mjs';
 
 const results = [];
 const check = (name, ok, detail = '') => {
@@ -55,8 +55,7 @@ try {
 
   // Reload: pagehide flushes the debounced autosave; the new page decodes it.
   await page.reload();
-  const frame2 = page.frames().find((f) => f.url().includes('/desktop/'));
-  await frame2.waitForFunction(() => document.body.dataset.ready === 'true', null, { timeout: 30000 });
+  const frame2 = await desktopFrame(page);
   await waitGame(frame2);
   const after = await frame2.evaluate(() => ({
     tags: window.win98.game.select('tags'),
@@ -72,8 +71,7 @@ try {
   page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()));
   await page.evaluate(() => localStorage.setItem('webxorcism:save', '{not json'));
   await page.reload();
-  const frame3 = page.frames().find((f) => f.url().includes('/desktop/'));
-  await frame3.waitForFunction(() => document.body.dataset.ready === 'true', null, { timeout: 30000 });
+  const frame3 = await desktopFrame(page);
   await waitGame(frame3);
   const reset = await frame3.evaluate(() => Object.keys(window.win98.game.select('tags')).length);
   const corrupt = await page.evaluate(() => localStorage.getItem('webxorcism:save:corrupt'));

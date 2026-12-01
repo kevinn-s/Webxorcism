@@ -1,0 +1,54 @@
+/**
+ * The checkpoint list (Core design "Checkpoints"; webxorcism-stage2 Req 12).
+ *
+ * Order values: `desktop` is 0, Stage 1 uses 1 to 99 (not built yet), Stage 2 starts at 100 in steps of 10.
+ * One checkpoint per Stage 2 objective, with the objective id as the checkpoint id. Playable Stage 2 starts at
+ * `s2-safe-mode`; `s2-isolate` exists so the objective engine can `reach` it, and carries the end-of-Stage-1
+ * facts so every later checkpoint inherits them.
+ *
+ * The facts are flags for now. Increment 4 seeds the sim from them (boot mode, LAN, accounts) and adds the
+ * planted files once the story file names them (stage2 design open items 3 and 7).
+ */
+import type { CheckpointDef } from '../core/checkpoint';
+
+export const CHECKPOINTS: readonly CheckpointDef[] = [
+  {
+    id: 'desktop',
+    order: 0,
+    title: 'Desktop',
+    summary: 'M1 state: default backdrop, no flags, no files, no windows open.',
+  },
+  {
+    id: 's2-isolate',
+    order: 100,
+    title: 'Isolate the server',
+    summary: 'Stage 2 Phase 1: end of Stage 1 (malware planted, open items open), LAN unplugged before power on.',
+    flags: {
+      'stage1:complete': true,
+      'stage1:malware-planted': true,
+      // Stage 1 open items carried into Stage 2 (game-plot.md), still open here.
+      'stage1:rogue-wp-admin': true,
+      'stage1:edited-post': true,
+      'stage1:backup-db-account': true,
+      'stage1:db-password-rotated': false,
+      'stage1:backup-restored': false,
+      'stage2:backup-drive-mounted': false,
+      'stage2:lan-at-power-on': 'unplugged',
+    },
+  },
+  {
+    id: 's2-safe-mode',
+    order: 110,
+    title: 'Get the machine to boot',
+    summary: 'Stage 2 playable start: booted into Safe Mode, no autostart running, nothing investigated yet.',
+    flags: { 'stage2:boot-mode': 'safe' },
+  },
+  { id: 's2-timeline', order: 120, title: 'Rebuild what happened', summary: 'Phase 2.1 done: the six timeline slots hold the expected events.' },
+  { id: 's2-origin', order: 130, title: 'Find where the malware came from', summary: 'Phase 2.2 done: stager read and payload MZ confirmed, both tagged Evidence.' },
+  { id: 's2-persistence', order: 140, title: 'Find everything that brings it back', summary: 'Phase 2.3 done: every autostart, account, hosts entry and backdoor port discovered.' },
+  { id: 's2-salvage', order: 150, title: 'Save the last 9 days of work', summary: 'Phase 2.4 done: salvage tagged, planted files in custody, clean photos staged.' },
+  { id: 's2-eradicate', order: 160, title: 'Remove it for good', summary: 'Phase 3 eradication done: samples kept, persistence and binaries removed, macro documents quarantined.' },
+  { id: 's2-restore', order: 170, title: 'Bring the data back', summary: 'Phase 3 restore done: backup verified, export written, disk repaired, clean backup restored.' },
+  { id: 's2-recover', order: 180, title: 'Lock the doors', summary: 'Phase 4 done: data reintegrated, database clean, credentials rotated, netstat clean.' },
+  { id: 's2-close', order: 190, title: 'Close the incident', summary: 'Phase 5 done: report submitted and the site verified clean.' },
+];

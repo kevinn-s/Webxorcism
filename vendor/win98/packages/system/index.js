@@ -743,7 +743,7 @@ const valueType = value => value === null ? 'Null' : Array.isArray(value) || typ
 const valueDescription = value => typeof value === 'string' ? value : JSON.stringify(value);
 function deleteSetting(sys, key) {
   delete sys.settings.values[key];
-  localStorage.setItem('win98-settings', JSON.stringify(sys.settings.values));
+  localStorage.setItem(sys.settings.storageKey || 'win98-settings', JSON.stringify(sys.settings.values));
   sys.settings.dispatchEvent(new CustomEvent('change', {
     detail: {
       key,

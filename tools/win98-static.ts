@@ -75,10 +75,12 @@ export function win98Static(options: { source: string; mount?: string; overlays?
   };
 
   let outDir = 'dist';
+  let isBuild = false;
   return {
     name: 'win98-static',
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
+      isBuild = config.command === 'build';
     },
     configureServer(server) {
       server.middlewares.use(middleware);
@@ -87,6 +89,9 @@ export function win98Static(options: { source: string; mount?: string; overlays?
       server.middlewares.use(middleware);
     },
     closeBundle() {
+      // Vite also calls closeBundle when a dev server (or Vitest, whose outDir is a placeholder folder) shuts
+      // down. Only a real build should write the desktop copy.
+      if (!isBuild) return;
       cpSync(root, join(outDir, mount), {
         recursive: true,
         filter: (src) => !/[\\/](tests|scripts|\.github|node_modules)([\\/]|$)/.test(src),

@@ -224,7 +224,16 @@ A sim rule denies deleting a malware binary while no defanged copy exists in `Tr
 
 ### Stage 2 checkpoints
 
-`s2-safe-mode` (order 100) is the start checkpoint. Then `s2-timeline` (110), `s2-origin` (120), `s2-persistence` (130), `s2-salvage` (140), `s2-eradicate` (150), `s2-restore` (160), `s2-recover` (170), `s2-close` (180). `s2-isolate` is an objective, not a start point: it is complete in the `s2-safe-mode` checkpoint (the checkpoint holds `lanAtPowerOn: unplugged` and boot mode `safe`).
+As built (`src/game/checkpoints.ts`): `s2-isolate` (100), `s2-safe-mode` (110), `s2-timeline` (120), `s2-origin` (130), `s2-persistence` (140), `s2-salvage` (150), `s2-eradicate` (160), `s2-restore` (170), `s2-recover` (180), `s2-close` (190). `s2-isolate` carries the end-of-Stage-1 facts so every later checkpoint inherits them, and gives the objective engine a target for `reach`. `s2-safe-mode` is the playable start (Phase 1 has no screens yet). Until the sim exists, the facts are flags (`stage1:*`, `stage2:lan-at-power-on`, `stage2:boot-mode`); increment 4 seeds the sim from them.
+
+Increment 3 notes (differences from the core design's checkpoint section):
+
+- `applyCheckpoint` also resets `GameState.game` to its default, so rule 1 ("jump replaces") covers judgements and objective progress too.
+- `tools/stage.mjs` and `tools/test-stage.mjs` are `.mjs` and load the TypeScript list through Vite's SSR loader, so no TypeScript runner is added. Scenarios are `tests/stages/<name>.scenario.mjs` and read the resolved checkpoint from the stage build through `window.__webxorcism.checkpoints.resolve`.
+- `npm run test:stage` builds a stage-enabled copy (`VITE_ENABLE_STAGES=1`) into `dist-stage/` (gitignored) and serves it like the other e2e checks.
+- A bad `?stage=` value in a stage-enabled build shows a plain-text error page listing the checkpoints and does not boot, so a typo never falls through to the normal save.
+- `?seed=` (core rule 7) is not implemented: nothing random exists yet. It lands with the first use of `Rng`.
+- Open: a production build with no save starts at the M1 desktop. What a player sees first while Stage 1 is unbuilt (the `s2-safe-mode` state, or a title screen) is a decision for the first public build.
 
 Each checkpoint holds the seeded state plus, for later ones, the delta that the earlier objectives would have produced (tags, discoveries, removed items), so a jump to `s2-eradicate` starts with the evidence work done.
 
