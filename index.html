@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050708" />
+    <title>WEBXORCISM</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="stage">
+      <img id="backdrop" alt="" draggable="false" />
+      <div id="screen">
+        <iframe id="os" title="AegisOS desktop" allow="autoplay"></iframe>
+        <!-- Reserved for the deferred CRT overlay (scanlines, glow). Must not capture input. -->
+        <div id="crt-slot" aria-hidden="true"></div>
+      </div>
+    </div>
+    <noscript>JavaScript is required.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

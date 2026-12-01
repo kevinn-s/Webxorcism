@@ -1,0 +1,83 @@
+// Shared helpers for the browser end-to-end checks: serve dist/ like GitHub Pages (under a subpath),
+// launch Chromium, open the monitor scene and wait until the Win98 desktop inside it is ready.
+import http from 'node:http';
+import { existsSync, readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { extname, join, normalize, resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
+
+/** Find a Chromium: CHROME_PATH, or a Playwright download in the default cache. */
+export function findChrome() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const cache = join(homedir(), '.cache', 'ms-playwright');
+  if (!existsSync(cache)) return undefined;
+  for (const dir of readdirSync(cache).filter((d) => d.startsWith('chromium-')).sort().reverse()) {
+    const candidate = join(cache, dir, 'chrome-linux64', 'chrome');
+    if (existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+/** Serve `dist/` under `/webxorcism/`, which is how a GitHub Pages project site is laid out. */
+export async function startServer({ dist = resolve('dist'), subpath = '/webxorcism/' } = {}) {
+  const server = http.createServer(async (req, res) => {
+    const url = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    if (!url.startsWith(subpath)) {
+      res.writeHead(404);
+      return res.end();
+    }
+    let rel = url.slice(subpath.length) || 'index.html';
+    if (rel.endsWith('/')) rel += 'index.html';
+    const file = normalize(join(dist, rel));
+    if (!file.startsWith(dist)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    try {
+      const data = await readFile(file);
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      res.end(data);
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  server.listen(0);
+  await new Promise((r) => server.once('listening', r));
+  return { base: `http://localhost:${server.address().port}${subpath}`, close: () => server.close() };
+}
+
+export async function launch() {
+  return chromium.launch({ executablePath: findChrome() });
+}
+
+/**
+ * Open the scene and wait for the desktop to finish booting.
+ * Returns the page, the desktop frame, and helpers that convert desktop coordinates into page coordinates.
+ */
+export async function openDesktop(browser, base, { width = 1366, height = 768, init } = {}) {
+  const page = await browser.newPage({ viewport: { width, height } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push('console: ' + m.text());
+  });
+  if (init) await page.addInitScript(init);
+  await page.goto(base);
+  const frame = page.frames().find((f) => f.url().includes('/desktop/'));
+  await frame.waitForFunction(() => document.body.dataset.ready === 'true', null, { timeout: 30000 });
+  // Close the Welcome window upstream opens on first run so it does not cover the app.
+  await frame.evaluate(() => {
+    for (const win of [...window.win98.wm.list()]) window.win98.wm.close(win, { force: true });
+  });
+  const s = Math.min(width / 1920, height / 1080);
+  const k = s * 1.37125;
+  const ox = (width - 1920 * s) / 2 + 433 * s;
+  const oy = (height - 1080 * s) / 2 + (166 + 2.125) * s;
+  /** Desktop (800x600) coordinates to page coordinates. */
+  const toPage = (x, y) => [ox + x * k, oy + y * k];
+  return { page, frame, errors, toPage, scale: k };
+}

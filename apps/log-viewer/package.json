@@ -1,0 +1,22 @@
+{
+  "name": "@webxorcism/log-viewer",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Log Viewer: reads access.log with Timeline-Explorer-style column filtering, for the Win98 browser desktop",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./styles.css": "./styles.css"
+  },
+  "files": [
+    "*.js",
+    "*.css",
+    "app",
+    "core",
+    "data",
+    "ui"
+  ]
+}

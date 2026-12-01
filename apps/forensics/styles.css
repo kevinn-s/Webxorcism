@@ -1,0 +1,808 @@
+/*
+  Forensic Viewer styles.
+  Every selector starts with .fv so nothing leaks into the Win98 desktop or other apps.
+  Colours use the host variables where possible; tag and status colours are chosen for contrast and listed
+  where used. The read-only banner is the one deliberately bright-green element (safety signal).
+*/
+
+.fv {
+  --fv-field: #fff;
+  --fv-ink-muted: #404040;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.fv *,
+.fv *::before,
+.fv *::after {
+  box-sizing: border-box;
+}
+.fv button,
+.fv input,
+.fv select {
+  font: inherit;
+  color: var(--text);
+}
+.fv [hidden] {
+  display: none !important;
+}
+.fv :focus-visible {
+  outline: 1px dotted var(--text);
+  outline-offset: -3px;
+}
+
+/* ---- Read-only banner ---- */
+.fv-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: #0a6b2b; /* deep green; white text = 6.2:1 */
+  color: #fff;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid #053d18;
+  flex-shrink: 0;
+}
+.fv-banner-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7bff9d;
+  box-shadow: 0 0 5px #7bff9d;
+  flex-shrink: 0;
+}
+
+/* ---- Toolbar ---- */
+.fv-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--shadow);
+  box-shadow: inset 0 1px #fff;
+  flex-shrink: 0;
+}
+.fv-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.fv-tool-label {
+  font-size: 11px;
+  color: var(--fv-ink-muted);
+}
+.fv-tool-search {
+  flex: 1 1 180px;
+}
+.fv-search {
+  flex: 1;
+  min-width: 0;
+  min-height: 22px;
+  padding: 2px 6px;
+}
+.fv-date {
+  min-height: 22px;
+}
+.fv-preset {
+  min-height: 23px;
+}
+.fv-tool-spacer {
+  flex: 1 1 0;
+}
+.fv-add-source,
+.fv-export,
+.fv-report {
+  min-height: 23px;
+}
+
+/* ---- Body: three panes ---- */
+.fv-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+  padding: 6px 8px 8px;
+}
+.fv-left-pane {
+  flex: 0 0 224px;
+  min-width: 150px;
+  display: flex;
+}
+.fv-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fv-list-pane {
+  flex: 1 1 58%;
+  min-height: 96px;
+  display: flex;
+}
+.fv-inspect-pane {
+  flex: 1 1 42%;
+  min-height: 120px;
+  display: flex;
+}
+
+/* ---- Left navigation tree ---- */
+.fv-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--fv-field);
+  padding: 3px 0;
+}
+.fv-tree-empty {
+  margin: 10px 8px;
+  color: var(--fv-ink-muted);
+}
+.fv-twisty {
+  display: inline-block;
+  width: 12px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 10px;
+}
+.fv-tree-item[aria-level='1'] .fv-tree-label {
+  font-weight: bold;
+}
+.fv-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 3px 8px;
+  text-align: left;
+  cursor: default;
+}
+.fv-tree-item:hover {
+  background: rgba(0, 0, 128, 0.08);
+}
+.fv-tree-item.is-active {
+  background: var(--selection);
+  color: #fff;
+}
+.fv-tree-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.fv-tree-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fv-tree-count {
+  font-size: 10px;
+  min-width: 18px;
+  text-align: center;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #d8d8d8;
+  color: #000;
+}
+.fv-tree-item.is-active .fv-tree-count {
+  background: #fff;
+}
+
+/* ---- File table ---- */
+.fv-list-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.fv-grid {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--fv-field);
+}
+.fv-grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--fv-field);
+}
+.fv-table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0;
+  user-select: text;
+}
+.fv-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  background: var(--surface);
+  text-align: left;
+  font-weight: normal;
+  white-space: nowrap;
+  box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.fv-table th.is-right,
+.fv-table td.is-right {
+  text-align: right;
+}
+.fv-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  text-align: inherit;
+  cursor: default;
+}
+.fv-th:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.fv-sort-glyph {
+  font-size: 9px;
+  width: 9px;
+  flex-shrink: 0;
+}
+.fv-tag-head {
+  display: block;
+  text-align: center;
+  padding: 3px 0;
+  color: var(--fv-ink-muted);
+}
+.fv-table td {
+  padding: 1px 6px;
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 0;
+  border-bottom: 1px solid #ededed;
+}
+.fv-col-tag {
+  width: 24px;
+  padding: 0;
+  text-align: center;
+}
+.fv-col-name {
+  width: 24%;
+  font-family: 'Courier New', monospace;
+}
+.fv-col-path {
+  width: 24%;
+  color: var(--fv-ink-muted);
+  font-family: 'Courier New', monospace;
+}
+.fv-col-mtime,
+.fv-col-ctime {
+  width: 150px;
+  font-family: 'Courier New', monospace;
+}
+.fv-col-size {
+  width: 76px;
+  font-family: 'Courier New', monospace;
+}
+.fv-col-status {
+  width: 64px;
+}
+.fv-table tbody tr {
+  cursor: default;
+}
+.fv-table tbody tr:nth-child(even) td {
+  background: #f4f4f4;
+}
+.fv-table tbody tr.is-anomaly td {
+  background: #fff3d6; /* pale amber for a flagged row */
+}
+.fv-table tbody tr.is-deleted .fv-col-name {
+  font-style: italic;
+}
+.fv-table tbody tr.is-selected td {
+  background: var(--selection);
+  color: #fff;
+  border-bottom-color: var(--selection);
+}
+.fv-table tbody tr.is-selected .fv-col-path,
+.fv-table tbody tr.is-selected .fv-status {
+  color: #fff;
+}
+.fv-table tbody tr:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -2px;
+}
+.fv-table tbody tr.is-selected:focus-visible {
+  outline-color: #fff;
+}
+.fv-anomaly {
+  color: #9a5b00;
+}
+.fv-table tbody tr.is-selected .fv-anomaly {
+  color: #ffd34d;
+}
+.fv-status-deleted {
+  color: #b00000;
+  font-weight: bold;
+}
+.fv-status-active {
+  color: #006a00;
+}
+
+/* Tag badges */
+.fv-badge {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: bold;
+  color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+}
+.fv-badge-none {
+  background: transparent;
+  border-color: transparent;
+}
+.fv-badge-restore {
+  background: #1a7a1a;
+}
+.fv-badge-quarantine {
+  background: #b25f00;
+}
+.fv-badge-evidence {
+  background: #0038a8;
+}
+.fv-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fv-ink-muted);
+  pointer-events: none;
+  text-align: center;
+  padding: 0 12px;
+}
+
+/* ---- Inspector ---- */
+.fv-inspector {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fv-tabs {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.fv-tab {
+  border: 0;
+  padding: 3px 10px;
+  background: var(--surface);
+  box-shadow: inset -1px -1px #808080, inset 1px 1px #fff;
+  cursor: default;
+}
+.fv-tab[aria-selected='true'] {
+  font-weight: bold;
+  box-shadow: inset 1px 1px #fff, inset -1px 0 #808080;
+  position: relative;
+  z-index: 1;
+}
+.fv-inspect-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 8px;
+  background: var(--fv-field);
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #000;
+}
+.fv-inspect-empty,
+.fv-preview-note {
+  color: var(--fv-ink-muted);
+  margin: 4px 0;
+}
+.fv-preview-text {
+  margin: 0;
+  padding: 6px 8px;
+  background: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* Image previews are CSS-drawn placeholders (no external assets) */
+.fv-image {
+  width: 100%;
+  max-width: 320px;
+  height: 150px;
+  border: 1px solid #000;
+  background-color: #cfd8dc;
+  background-size: cover;
+}
+.fv-image-photo-team {
+  background: linear-gradient(160deg, #6d8aa6 0 40%, #3b5168 100%), repeating-linear-gradient(90deg, #0000 0 22px, #00000022 22px 24px);
+}
+.fv-image-photo-party {
+  background: radial-gradient(circle at 30% 30%, #ffcf6e, #c0392b 70%);
+}
+.fv-image-product {
+  background: linear-gradient(135deg, #e8e8e8 0 50%, #b0bec5 100%);
+}
+.fv-image-generic {
+  background: #cfd8dc;
+}
+
+/* Overwritten-photo jumpscare (respects reduced motion) */
+.fv-jumpscare {
+  width: 100%;
+  max-width: 320px;
+  height: 160px;
+  border: 2px solid #3a0000;
+  background: #140000;
+  color: #ff2b2b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  animation: fv-flicker 0.35s steps(2, end) infinite;
+}
+.fv-jumpscare-face {
+  font-family: 'Courier New', monospace;
+  font-size: 40px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-shadow: 0 0 8px #ff0000;
+}
+.fv-jumpscare-text {
+  margin: 0;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+@keyframes fv-flicker {
+  0% {
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    opacity: 0.82;
+    filter: hue-rotate(-20deg) contrast(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fv-jumpscare {
+    animation: none;
+  }
+}
+
+.fv-audio-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fv-audio {
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Hex view */
+.fv-hex {
+  margin: 4px 0 0;
+  padding: 4px 6px;
+  background: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow: auto;
+  user-select: text;
+}
+.fv-hex-row {
+  display: flex;
+  gap: 10px;
+  white-space: pre;
+}
+.fv-hex-offset {
+  color: #7a7a7a;
+}
+.fv-hex-bytes {
+  color: #000080;
+}
+.fv-hex-ascii {
+  color: #333;
+}
+.fv-hex-flag,
+.fv-meta-flag,
+.fv-compare-alert {
+  margin: 2px 0;
+  padding: 3px 6px;
+  background: #ffe1e1;
+  border: 1px solid #b00000;
+  color: #7a0000;
+  font-weight: bold;
+}
+.fv-hex-ok {
+  margin: 2px 0;
+  color: #006a00;
+}
+
+/* Metadata */
+.fv-meta-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 2px 0 6px;
+}
+.fv-meta-label {
+  color: var(--fv-ink-muted);
+}
+.fv-meta-value {
+  font-family: 'Courier New', monospace;
+  overflow-wrap: anywhere;
+}
+.fv-meta-alert {
+  color: #b00000;
+  font-weight: bold;
+}
+.fv-meta-subhead {
+  margin: 6px 0 2px;
+}
+
+/* Shadow copies / compare */
+.fv-shadow-item {
+  padding: 6px 8px;
+  background: #fff;
+}
+.fv-shadow-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+}
+.fv-shadow-pre {
+  font-size: 10px;
+  background: #0a6b2b;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.fv-shadow-note,
+.fv-shadow-sizes {
+  margin: 4px 0;
+  color: var(--fv-ink-muted);
+}
+.fv-shadow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.fv-shadow-actions .win-button {
+  min-height: 23px;
+}
+.fv-compare {
+  margin-top: 8px;
+  border-top: 1px solid #c0c0c0;
+  padding-top: 6px;
+}
+.fv-compare-head {
+  margin: 0 0 4px;
+}
+.fv-compare-summary {
+  margin: 2px 0;
+}
+.fv-diff-head {
+  margin: 6px 0 2px;
+}
+.fv-diff {
+  padding: 4px 6px;
+  background: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  max-height: 120px;
+  overflow: auto;
+}
+.fv-diff-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fv-diff-added .fv-diff-line {
+  color: #006a00;
+}
+.fv-diff-removed .fv-diff-line {
+  color: #b00000;
+}
+.fv-quarantine-btn {
+  margin-top: 6px;
+  min-height: 23px;
+}
+
+/* Chain of custody */
+.fv-custody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.fv-custody-empty {
+  margin: 10px;
+  color: var(--fv-ink-muted);
+}
+.fv-custody-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--fv-field);
+}
+.fv-custody-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.fv-custody-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  text-align: left;
+  font-weight: normal;
+  padding: 3px 6px;
+  box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.fv-custody-table td {
+  padding: 2px 6px;
+  border-bottom: 1px solid #ededed;
+  vertical-align: top;
+  font-family: 'Courier New', monospace;
+}
+.fv-custody-file {
+  overflow-wrap: anywhere;
+}
+.fv-custody-note {
+  width: 100%;
+  min-width: 90px;
+  min-height: 20px;
+  padding: 1px 4px;
+  font-family: inherit;
+}
+
+/* Status bar */
+.fv-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.fv-status-cell {
+  padding: 0 10px 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fv-status-media {
+  color: var(--fv-ink-muted);
+}
+.fv-status-drive {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  color: #8a0000;
+  font-family: 'Courier New', monospace;
+}
+.fv-status-drive.is-connected {
+  color: #004a00; /* darker green for AA contrast on the grey status bar (5.8:1) */
+}
+
+/* Previous Versions subtitle, document page preview, annotations */
+.fv-versions-subtitle {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--fv-ink-muted);
+}
+.fv-page {
+  padding: 10px 14px;
+  background: #fff;
+  max-width: 460px;
+}
+.fv-page-text {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.fv-ann-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.fv-ann-table th {
+  text-align: left;
+  font-weight: normal;
+  padding: 3px 6px;
+  background: var(--surface);
+  box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.fv-ann-table td {
+  padding: 2px 6px;
+  border-bottom: 1px solid #ededed;
+  vertical-align: top;
+  font-family: 'Courier New', monospace;
+}
+.fv-ann-note {
+  overflow-wrap: anywhere;
+}
+
+/* Add Data Source dialog */
+.fv-dialog {
+  padding: 10px 12px;
+  gap: 8px;
+}
+.fv-dialog-lead,
+.fv-dialog-note {
+  margin: 0;
+}
+.fv-dialog-note {
+  font-size: 11px;
+  color: var(--fv-ink-muted);
+}
+.fv-source-list {
+  background: var(--fv-field);
+  padding: 3px;
+}
+.fv-source-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  text-align: left;
+  cursor: default;
+}
+.fv-source-option:hover {
+  background: rgba(0, 0, 128, 0.08);
+}
+.fv-source-option.is-selected {
+  background: var(--selection);
+  color: #fff;
+}
+.fv-source-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fv-source-name {
+  font-weight: bold;
+}
+.fv-source-sub {
+  font-size: 11px;
+}
+.fv-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
+}
+.fv-dialog-buttons .win-button {
+  min-width: 75px;
+  min-height: 23px;
+}

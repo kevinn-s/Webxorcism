@@ -1,0 +1,22 @@
+{
+  "name": "@webxorcism/forensics",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Forensic Viewer: read-only Autopsy-style disk examiner for the Win98 browser desktop (SeraOS Stage 2)",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./styles.css": "./styles.css"
+  },
+  "files": [
+    "*.js",
+    "*.css",
+    "app",
+    "core",
+    "data",
+    "ui"
+  ]
+}

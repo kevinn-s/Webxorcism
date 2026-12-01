@@ -1,0 +1,20 @@
+--- a/packages/shell/index.js
++++ b/packages/shell/index.js
+@@ -89,7 +89,7 @@
+         disabled: true
+       }];
+     }
+-  }, {
++  }, ...(sys.programExtras || []).map(a => programItem(a.id, a.title, a.icon)), {
+     type: 'separator'
+   }, programItem('internet', 'Internet Explorer', 'ie'), programItem('outlook', 'Outlook Express', 'outlook'), programItem('command', 'MS-DOS Prompt', 'command'), {
+     label: 'Windows Explorer',
+@@ -235,7 +235,7 @@
+     return [...baseIcons.map(e => e.name === 'Recycle Bin' ? {
+       ...e,
+       icon: sys.vfs.recycle.length ? 'recyclefull' : 'recycle'
+-    } : e), ...sys.vfs.list('C:/Windows/Desktop').filter(e => !e.hidden || sys.settings.get('showHidden', false)).map(e => ({
++    } : e), ...(sys.desktopExtras || []), ...sys.vfs.list('C:/Windows/Desktop').filter(e => !e.hidden || sys.settings.get('showHidden', false)).map(e => ({
+       name: e.name,
+       icon: fileIcon(e),
+       path: e.path

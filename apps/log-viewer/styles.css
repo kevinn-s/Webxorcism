@@ -1,0 +1,366 @@
+/*
+  Log Viewer styles.
+  Every selector starts with .logv so nothing leaks into the Win98 desktop or other apps.
+  Colours come from the host variables (--surface, --navy, --shadow, ...) where possible, so the app follows
+  desktop themes. Status colours are chosen for contrast on the white table field and are listed where used.
+*/
+
+.logv {
+  --logv-field: #fff;
+  --logv-ink-muted: #404040;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.logv *,
+.logv *::before,
+.logv *::after {
+  box-sizing: border-box;
+}
+.logv button,
+.logv input,
+.logv select {
+  font: inherit;
+  color: var(--text);
+}
+.logv [hidden] {
+  display: none !important;
+}
+.logv :focus-visible {
+  outline: 1px dotted var(--text);
+  outline-offset: -3px;
+}
+
+/* ---- Toolbar ---- */
+.logv-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--highlight);
+  border-bottom: 1px solid var(--shadow);
+  flex-shrink: 0;
+}
+.logv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.logv-field-search {
+  flex: 1 1 220px;
+}
+.logv-field-ip {
+  flex: 0 1 240px;
+}
+.logv-field-label {
+  font-size: 11px;
+  color: var(--logv-ink-muted);
+}
+.logv-search,
+.logv-select {
+  min-height: 22px;
+  min-width: 0;
+  width: 100%;
+}
+.logv-search {
+  padding: 2px 6px;
+}
+.logv-ip-select {
+  font-family: 'Courier New', monospace;
+}
+.logv-clear {
+  min-height: 23px;
+  align-self: flex-end;
+}
+.logv-toolbar-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.logv-counter {
+  align-self: flex-end;
+  padding-bottom: 3px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---- Grid ---- */
+.logv-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 8px 0;
+}
+.logv-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 80px;
+  min-width: 0;
+  background: var(--logv-field);
+}
+.logv-grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--logv-field);
+}
+.logv-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  user-select: text;
+}
+.logv-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  background: var(--surface);
+  text-align: left;
+  font-weight: normal;
+  white-space: nowrap;
+  box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.logv-table th.is-right,
+.logv-table td.is-right {
+  text-align: right;
+}
+.logv-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  text-align: inherit;
+  cursor: default;
+}
+.logv-th:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.logv-sort-glyph {
+  font-size: 9px;
+  width: 9px;
+  flex-shrink: 0;
+}
+.logv-flag-head {
+  display: block;
+  padding: 3px 0;
+  text-align: center;
+  color: #b00000;
+}
+.logv-table td {
+  padding: 1px 6px;
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 0;
+  border-bottom: 1px solid #ededed;
+}
+.logv-col-flag {
+  width: 26px;
+  text-align: center;
+}
+.logv-col-flag {
+  padding: 0;
+}
+.logv-col-time {
+  width: 96px;
+  font-family: 'Courier New', monospace;
+}
+.logv-col-ip {
+  width: 112px;
+  font-family: 'Courier New', monospace;
+}
+.logv-col-method {
+  width: 58px;
+}
+.logv-col-status {
+  width: 56px;
+}
+.logv-col-bytes {
+  width: 86px;
+  font-family: 'Courier New', monospace;
+}
+.logv-col-path {
+  max-width: 0;
+  font-family: 'Courier New', monospace;
+}
+
+.logv-table tbody tr {
+  cursor: default;
+}
+.logv-table tbody tr:nth-child(even) td {
+  background: #f4f4f4;
+}
+.logv-table tbody tr.is-flagged td {
+  background: #ffe3b3; /* pale amber flag highlight; dark text keeps contrast */
+}
+.logv-table tbody tr.is-selected td {
+  background: var(--selection); /* #000080 */
+  color: #fff;
+  border-bottom-color: var(--selection);
+}
+.logv-table tbody tr.is-selected .logv-status {
+  color: #fff;
+}
+.logv-table tbody tr.is-selected .logv-flag-btn {
+  color: #fff;
+}
+.logv-table tbody tr:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -2px;
+}
+.logv-table tbody tr.is-selected:focus-visible {
+  outline-color: #fff;
+}
+
+/* Flag toggle button inside each row */
+.logv-flag-btn {
+  width: 100%;
+  min-height: 18px;
+  border: 0;
+  background: transparent;
+  padding: 1px 0;
+  font-size: 13px;
+  line-height: 1;
+  color: #808080;
+  cursor: default;
+}
+.logv-flag-btn:hover {
+  color: #b00000;
+}
+.logv-flag-btn.is-on {
+  color: #b00000;
+}
+
+/* Status colours. ok=green, redirect=amber, warn/error=red (per the Phase B colour coding). */
+.logv-status {
+  font-weight: bold;
+  font-family: 'Courier New', monospace;
+}
+.logv-status-ok {
+  color: #006a00;
+}
+.logv-status-redirect {
+  color: #8a5a00;
+}
+.logv-status-warn,
+.logv-status-error {
+  color: #b00000;
+}
+
+.logv-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--logv-ink-muted);
+  pointer-events: none;
+}
+
+/* ---- Detail pane ---- */
+.logv-detail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 164px;
+  margin: 6px 8px 8px;
+  padding: 0;
+  background: var(--surface);
+}
+.logv-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 4px;
+  font-weight: bold;
+  font-size: 11px;
+}
+.logv-detail-hint {
+  font-weight: normal;
+  color: var(--logv-ink-muted);
+}
+.logv-detail-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 8px;
+  background: var(--logv-field);
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #000;
+}
+.logv-detail-empty {
+  margin: 0;
+  color: var(--logv-ink-muted);
+}
+.logv-detail-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-bottom: 6px;
+}
+.logv-detail-field {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.logv-detail-label {
+  font-size: 11px;
+  color: var(--logv-ink-muted);
+}
+.logv-detail-value {
+  font-family: 'Courier New', monospace;
+}
+.logv-detail-block {
+  margin-top: 6px;
+}
+.logv-detail-block .logv-detail-label {
+  display: block;
+  margin-bottom: 2px;
+}
+.logv-detail-path,
+.logv-detail-ua,
+.logv-detail-raw {
+  padding: 3px 5px;
+  background: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.logv-detail-raw {
+  color: #202020;
+}
+
+/* ---- Status bar cells ---- */
+.logv-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.logv-status-cell {
+  padding: 0 8px 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logv-status-file {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  color: var(--logv-ink-muted);
+  font-family: 'Courier New', monospace;
+}

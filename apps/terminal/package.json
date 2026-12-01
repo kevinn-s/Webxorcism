@@ -1,0 +1,21 @@
+{
+  "name": "@webxorcism/terminal",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Terminal: a Bash-like shell for the SeraOS desktop, operating on the upstream volume through a POSIX path adapter",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./styles.css": "./styles.css"
+  },
+  "files": [
+    "*.js",
+    "*.css",
+    "app",
+    "core",
+    "ui"
+  ]
+}

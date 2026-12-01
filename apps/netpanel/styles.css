@@ -1,0 +1,578 @@
+/*
+ * Network & Firewall: Windows 98 visual spec (design.md "Network & Firewall panel").
+ * Every selector is scoped to .nf / .nf-* so nothing leaks into the desktop.
+ *
+ * Tokens: the desktop's own --surface / --navy / --title-end / --ui-font-size are reused; the rest are the
+ * fixed Windows 98 values below. Bevels are 2px box-shadows: raised = white/#dfdfdf top-left over
+ * black/#808080 bottom-right, sunken is the reverse.
+ *
+ * Font: the freely licensed bitmap-style recreation (CC BY-SA 3.0, FontStruct user "lou", see
+ * vendor/win98/packages/ui/ASSET-SOURCES.md) that the desktop already ships, loaded here under a neutral
+ * family name. No Microsoft font file is bundled.
+ */
+@font-face {
+  font-family: 'SeraOS Sans';
+  src: url('../../assets/ms_sans_serif.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SeraOS Sans';
+  src: url('../../assets/ms_sans_serif_bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.nf,
+.nf-tooltip,
+.nf-help-popup {
+  --nf-face: var(--surface, #c0c0c0);
+  --nf-highlight: #ffffff;
+  --nf-light: #dfdfdf;
+  --nf-shadow: #808080;
+  --nf-dark: #000000;
+  --nf-window: #ffffff;
+  --nf-selection: #000080;
+  --nf-tooltip: #ffffe1;
+  --nf-font: 'SeraOS Sans', sans-serif;
+  --nf-raised: inset -1px -1px var(--nf-dark), inset 1px 1px var(--nf-highlight), inset -2px -2px var(--nf-shadow), inset 2px 2px var(--nf-light);
+  --nf-pressed: inset -1px -1px var(--nf-highlight), inset 1px 1px var(--nf-dark), inset -2px -2px var(--nf-light), inset 2px 2px var(--nf-shadow);
+  --nf-sunken: inset -1px -1px var(--nf-highlight), inset 1px 1px var(--nf-shadow), inset -2px -2px var(--nf-light), inset 2px 2px var(--nf-dark);
+  font-family: var(--nf-font);
+  font-size: var(--ui-font-size, 11px);
+  line-height: 13px;
+  color: #000;
+  -webkit-font-smoothing: none;
+}
+
+.nf p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ title bar: Help + Close only */
+
+.nf-window .title-button.nf-title-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nf-window .title-button.nf-title-help svg {
+  width: 7px;
+  height: 9px;
+}
+.nf-window .title-button.nf-title-help.is-pressed,
+.nf-window .title-button.nf-title-help:active {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #000, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+}
+.nf-window .title-button.nf-title-help.is-pressed svg,
+.nf-window .title-button.nf-title-help:active svg {
+  transform: translate(1px, 1px);
+}
+.nf-window.nf-help-mode,
+.nf-window.nf-help-mode * {
+  cursor: help !important;
+}
+
+/* ------------------------------------------------------------------ the sheet */
+
+.nf-sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 6px;
+  background: var(--nf-face);
+}
+
+.nf-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  height: 20px;
+  padding-left: 2px;
+  flex: none;
+}
+
+/* Classic raised tab: white left and top, black and grey right, notched corners (no anti-aliasing). */
+.nf-tab {
+  position: relative;
+  height: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 6px 1px;
+  border: 0;
+  color: #000;
+  background: linear-gradient(#fff, #fff) 1px 1px / 1px 1px no-repeat, var(--nf-face);
+  box-shadow: inset -1px 0 var(--nf-dark), inset -2px 0 var(--nf-shadow), inset 1px 1px var(--nf-highlight);
+  clip-path: polygon(0 2px, 1px 2px, 1px 1px, 2px 1px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 2px, 100% 2px, 100% 100%, 0 100%);
+  white-space: nowrap;
+}
+/* The selected tab is 2px taller, 2px wider each side, and covers the panel's top edge so they merge. */
+.nf-tab.is-selected {
+  z-index: 2;
+  height: 22px;
+  margin: 0 -2px -2px;
+  padding: 0 8px 3px;
+}
+.nf-tab:focus {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+.nf-tab.is-selected:focus {
+  outline-offset: -5px;
+}
+
+.nf-tabpanel {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 10px 9px;
+  background: var(--nf-face);
+  box-shadow: var(--nf-raised);
+}
+
+.nf-page {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+}
+
+.nf-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 6px;
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ push buttons */
+
+.nf-btn {
+  min-width: 75px;
+  height: 23px;
+  padding: 0 10px;
+  border: 0;
+  color: #000;
+  background: var(--nf-face);
+  box-shadow: var(--nf-raised);
+  white-space: nowrap;
+}
+.nf-btn:active:not(:disabled) {
+  box-shadow: var(--nf-pressed);
+  padding: 1px 9px 0 11px;
+}
+/* The default button carries an extra black frame around the bevel. */
+.nf-btn.nf-default {
+  box-shadow: inset 0 0 0 1px var(--nf-dark), inset -2px -2px var(--nf-dark), inset 2px 2px var(--nf-highlight), inset -3px -3px var(--nf-shadow), inset 3px 3px var(--nf-light);
+}
+.nf-btn.nf-default:active:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--nf-dark), inset -2px -2px var(--nf-highlight), inset 2px 2px var(--nf-dark), inset -3px -3px var(--nf-light), inset 3px 3px var(--nf-shadow);
+}
+.nf-btn:focus {
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+}
+/* Embossed disabled text: grey with a 1px white offset. */
+.nf-btn:disabled,
+.nf .is-disabled,
+.nf .is-disabled .nf-label {
+  color: var(--nf-shadow);
+  text-shadow: 1px 1px var(--nf-highlight);
+}
+
+/* ------------------------------------------------------------------ checkboxes and radio buttons */
+
+.nf-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  min-height: 16px;
+}
+.nf-check .nf-label {
+  padding: 0 1px;
+}
+.nf input[type='checkbox'],
+.nf input[type='radio'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background-repeat: no-repeat;
+}
+/* Square, sunken, white; the black check image comes from the package's pixel maps (#netpanel-glyphs). */
+.nf input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  background-color: var(--nf-window);
+  background-position: 3px 3px;
+  box-shadow: var(--nf-sunken);
+}
+.nf input[type='checkbox']:active:not(:disabled),
+.nf input[type='checkbox']:disabled {
+  background-color: var(--nf-face);
+}
+/* Round, sunken, white with a black dot: drawn entirely by the 12x12 pixel images. */
+.nf input[type='radio'] {
+  width: 12px;
+  height: 12px;
+  background-color: transparent;
+  background-position: 0 0;
+}
+/* Focus rectangle around the label text, as Windows 98 draws it. */
+.nf input:focus + .nf-label {
+  outline: 1px dotted #000;
+}
+
+/* ------------------------------------------------------------------ group boxes, fields, notes */
+
+/* Etched (grooved) frame: a grey line with a white line beside it; the caption breaks the top line. */
+.nf-group {
+  margin: 0;
+  padding: 4px 8px 8px;
+  min-width: 0;
+  border: 1px solid var(--nf-shadow);
+  box-shadow: 1px 1px var(--nf-highlight), inset 1px 1px var(--nf-highlight);
+}
+.nf-group > legend {
+  margin-left: 2px;
+  padding: 0 2px;
+}
+
+.nf-field {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  min-height: 16px;
+}
+.nf-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.nf-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0 2px;
+}
+.nf-note-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.nf-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.nf-page-connection .nf-actions {
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ Connection tab */
+
+.nf-activity {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 40px minmax(0, 1fr);
+  grid-template-rows: 34px 16px;
+  align-items: center;
+}
+.nf-activity-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.nf-sent-head {
+  grid-area: 1 / 2;
+}
+.nf-recv-head {
+  grid-area: 1 / 4;
+}
+.nf-activity-line {
+  flex: 1;
+  min-width: 6px;
+  height: 2px;
+  border-top: 1px solid var(--nf-shadow);
+  border-bottom: 1px solid var(--nf-highlight);
+}
+.nf-activity-icon {
+  grid-area: 1 / 3;
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+}
+.nf-activity-icon.is-sending .nf-px-sent,
+.nf-activity-icon.is-receiving .nf-px-recv {
+  fill: #00ffff;
+}
+.nf-packets-label {
+  grid-area: 2 / 1;
+}
+.nf-count[data-name='sent'] {
+  grid-area: 2 / 2;
+  justify-self: end;
+}
+.nf-count[data-name='received'] {
+  grid-area: 2 / 4;
+}
+.nf-activity-sep {
+  grid-area: 2 / 3;
+  justify-self: center;
+  width: 2px;
+  height: 14px;
+  border-left: 1px solid var(--nf-shadow);
+  border-right: 1px solid var(--nf-highlight);
+}
+
+.nf-cable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+}
+.nf-cable-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ------------------------------------------------------------------ Firewall tab */
+
+.nf-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 10px;
+  background: var(--nf-window);
+  box-shadow: var(--nf-sunken);
+}
+.nf-status-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.nf-status.is-off .nf-status-text {
+  font-weight: 700;
+}
+
+.nf-option {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nf-option-body,
+.nf-indent-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 17px;
+}
+.nf-option-body {
+  margin-bottom: 4px;
+}
+
+/* ------------------------------------------------------------------ Exceptions tab: list view */
+
+.nf-intro {
+  flex: none;
+}
+.nf-notice {
+  flex: none;
+  min-height: 13px;
+  font-weight: 700;
+}
+.nf-notice.is-empty {
+  visibility: hidden;
+}
+
+.nf-list {
+  flex: 1;
+  min-height: 90px;
+  padding: 2px;
+  background: var(--nf-window);
+  box-shadow: var(--nf-sunken);
+  display: flex;
+}
+.nf-list-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.nf-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  outline: 0;
+}
+/* Column headers are raised buttons. */
+.nf-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 17px;
+  padding: 0 5px;
+  overflow: hidden;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--nf-face);
+  box-shadow: inset -1px -1px var(--nf-dark), inset 1px 1px var(--nf-highlight), inset -2px -2px var(--nf-shadow);
+}
+.nf-table td {
+  height: 17px;
+  padding: 0 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nf-table .nf-col-enabled {
+  width: 52px;
+}
+.nf-table td.nf-col-enabled {
+  padding-left: 18px;
+}
+.nf-table td.nf-col-enabled input {
+  display: block;
+}
+.nf-table .nf-col-port {
+  width: 38px;
+}
+.nf-table .nf-col-protocol {
+  width: 52px;
+}
+.nf-table .nf-col-direction {
+  width: 62px;
+}
+.nf-table tr.is-selected td {
+  background: var(--nf-selection);
+  color: #fff;
+}
+.nf-table:focus tr.is-selected {
+  outline: 1px dotted #fff;
+  outline-offset: -1px;
+}
+.nf-table .nf-empty td {
+  height: auto;
+  padding: 10px 8px;
+  white-space: normal;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ modal dialogs */
+
+.nf-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 12px 10px;
+  background: var(--nf-face);
+}
+.nf-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.nf-message-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.nf-message p {
+  padding-top: 2px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.nf-message-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.nf-props {
+  gap: 6px;
+}
+.nf-props-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nf-props-head strong {
+  overflow-wrap: anywhere;
+}
+.nf-etched {
+  width: 100%;
+  margin: 2px 0;
+  border: 0;
+  border-top: 1px solid var(--nf-shadow);
+  border-bottom: 1px solid var(--nf-highlight);
+}
+.nf-props .nf-field {
+  grid-template-columns: 70px minmax(0, 1fr);
+}
+.nf-props-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* Read-only edit box: sunken, button-face background, selectable text. */
+.nf-readonly {
+  min-height: 21px;
+  padding: 4px 5px;
+  background: var(--nf-face);
+  box-shadow: var(--nf-sunken);
+  user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: 0;
+}
+.nf-readonly.is-tall {
+  min-height: 47px;
+}
+.nf-readonly:focus {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+.nf-props-buttons {
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* ------------------------------------------------------------------ tooltips and What's This? popups */
+
+.nf-tooltip {
+  position: fixed;
+  z-index: 120000;
+  padding: 1px 3px 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--nf-tooltip);
+  border: 1px solid #000;
+}
+.nf-help-popup {
+  position: absolute;
+  z-index: 10;
+  max-width: 230px;
+  padding: 4px 6px 5px;
+  white-space: normal;
+  background: var(--nf-tooltip);
+  border: 1px solid #000;
+  box-shadow: 2px 2px #808080;
+  user-select: text;
+}
+#tray-network .nf-tray-icon {
+  display: block;
+}

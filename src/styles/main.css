@@ -1,0 +1,48 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #050708;
+  overflow: hidden;
+}
+
+/* The stage is a fixed 1920x1080 canvas, scaled to the viewport by scene.ts. */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  visibility: hidden; /* shown after the first fit to avoid a flash at the wrong size */
+}
+
+#backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Position and size come from scene-config via scene.ts. */
+#screen {
+  position: absolute;
+  background: #000;
+  overflow: hidden;
+}
+
+#os {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: #008080;
+}
+
+#crt-slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
