@@ -21,6 +21,9 @@ import type {
 
 /** The most processes the sim holds. A fork stops at this. */
 export const MAX_PROCESSES = 200;
+/** A forked copy is busy: it uses at least this much CPU and memory, so a swarm saturates the machine. */
+export const FORK_MIN_CPU = 4;
+export const FORK_MIN_MEM_KB = 8000;
 
 export type SimResult = { ok: true } | { ok: false; reason: string; code?: string };
 
@@ -126,7 +129,8 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
       return done({ ...s, power: 'on', bootMode: null, lanAtPowerOn: s.network.link.plugged ? 'plugged' : 'unplugged', processes: [] });
     case 'power/off':
       if (s.power === 'off') return refuse(s, 'The machine is already off.');
-      return done({ ...s, power: 'off', bootMode: null, processes: [] });
+      // Powering off stops every service and ends the power cycle: nothing booted, so no boot-time LAN fact either.
+      return done({ ...s, power: 'off', bootMode: null, lanAtPowerOn: null, processes: [], services: s.services.map((svc) => (svc.running ? { ...svc, running: false } : svc)) });
     case 'boot': {
       if (s.power !== 'on') return refuse(s, 'The machine is off.');
       // Safe Mode runs no autostart item; a normal boot starts every automatic service (Core Req 14.5).
@@ -174,7 +178,7 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
       if (!parent) return refuse(s, `The process "${a.pid}" not found.`);
       if (s.processes.length + a.count > MAX_PROCESSES) return refuse(s, 'The system cannot create another process.', 'process-limit');
       let pid = s.processes.reduce((m, p) => Math.max(m, p.pid), 0);
-      const copies: SimProcess[] = Array.from({ length: a.count }, () => ({ ...parent, pid: (pid += 4), parentPid: parent.pid }));
+      const copies: SimProcess[] = Array.from({ length: a.count }, () => ({ ...parent, pid: (pid += 4), parentPid: parent.pid, cpuPercent: Math.max(parent.cpuPercent, FORK_MIN_CPU), memKb: Math.max(parent.memKb, FORK_MIN_MEM_KB) }));
       return done({ ...s, processes: [...s.processes, ...copies] });
     }
     case 'service/start': {
@@ -290,6 +294,10 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
       return s.damage.diskErrors ? done({ ...s, damage: { ...s.damage, diskErrors: 0 } }) : done(s);
     case 'repair/bootrec':
       return s.damage.bootSector ? done({ ...s, damage: { ...s.damage, bootSector: false } }) : done(s);
+
+    case 'damage/apply':
+      // What the wiper leaves behind. Replaces the damage list; ownership of a directory does not survive it.
+      return done({ ...s, damage: { systemFiles: [...a.systemFiles], diskErrors: a.diskErrors, bootSector: a.bootSector, lockedDirs: [...a.lockedDirs], ownedDirs: [] } });
 
     // ---- database
     case 'db/drop-user': {

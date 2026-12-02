@@ -20,5 +20,11 @@ export function stage1TextObject(params: Readonly<Record<string, string>> = {}):
 
 export { placeholdersOf };
 
+/** How a QTA key is named on the prompt: `' '` is SPACE, a letter is upper case, anything else as the browser names it. */
+export function qtaKeyLabel(key: string): string {
+  if (key === ' ') return stage1Text('qta.key.space');
+  return key.length === 1 ? key.toUpperCase() : key;
+}
+
 /** How many malware replies the table holds (`malware.reply.1` to `malware.reply.N`). */
 export const MALWARE_REPLY_COUNT = Object.keys(en).filter((k) => /^malware\.reply\.\d+$/.test(k)).length;

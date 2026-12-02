@@ -1,0 +1,66 @@
+/* The input block and the QTA prompt (stage1 Req 7.3, 7.4 and 8). Inside #screen, above the desktop. */
+#fx-input {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+#fx-input.on {
+  display: block;
+}
+#fx-input .qta {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  min-width: 46%;
+  padding: 14px 18px 16px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.82);
+  border: 2px solid #c8c8c8;
+  color: #f2f2f2;
+  font: 20px/1.2 'Courier New', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#fx-input .qta p {
+  margin: 0 0 12px;
+}
+#fx-input .qta .bar {
+  height: 12px;
+  border: 1px solid #c8c8c8;
+  background: #000;
+}
+#fx-input .qta .fill {
+  height: 100%;
+  width: 0;
+  background: #e8e8e8;
+}
+#fx-input .qta.holding {
+  border-color: #fff;
+}
+/* The power goes off: the screen drops to black. */
+#fx-input.off {
+  display: block;
+  background: #000;
+  animation: fx-power-off 0.6s ease-in forwards;
+}
+#fx-input.off .qta {
+  display: none;
+}
+@keyframes fx-power-off {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fx-input.off {
+    animation: none;
+  }
+}

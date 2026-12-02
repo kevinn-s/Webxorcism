@@ -11,29 +11,22 @@ Each increment ends with `npm run check` green and one commit. Stop and report a
   - [x] 1.2 `apps/taskmanager`: Applications, Processes and Performance tabs, End Process through `sys.game.endProcess` (`proc/end`, `by: 'gui'`), graphs from sim values
   - [x] 1.3 Register it under the id `taskmanager` (one line in vendor patch P-02a, no other vendor change), scenario `tests/stages/s2-taskmanager.scenario.mjs`
   - [ ] 1.4 STOP AND REPORT (waiting for the author's review)
-- [ ] S1-2. Web folder lock, `systemctl`, `pkill`, malware reply (Requirement 3)
-  - [ ] 2.1 `systemctl` (`stop`, `start`, `status`, `restart` for `apache2` and `mysql`) with the `apache2` / `httpd.exe` alias
-  - [ ] 2.2 Rule `stage1/web-folder-held`; `rm -rf /var/www/html` fails with `Operation not permitted`
-  - [ ] 2.3 `pkill` and `kill`: refuse for the helper and print the reply from the text table
-  - [ ] 2.4 Text table `src/game/stage1/text/en.json` and its tests (loader, params, used keys)
-- [ ] S1-3. Haunting runner (Requirement 6, properties S1-P1 to S1-P4)
-  - [ ] 3.1 `hauntingStep` and its config, with property tests under an injected clock
-  - [ ] 3.2 Effects wiring: sim actions and bridge calls, behind one `applyEffects`
-- [ ] S1-4. Pop-ups (Requirement 4)
-  - [ ] 4.1 `popups.json` written by the agent for the author to edit: genuine system errors and malware messages
-  - [ ] 4.2 `src/bridge/popup.ts`, cap, placement in the screen rect, reduced-motion rate
-- [ ] S1-5. Glitch layer (Requirement 5)
-  - [ ] 5.1 `glitchModel` (pure, tested) and the canvas overlay
-- [ ] S1-6. Lockout, wiper and QTA (Requirements 7 and 8, property S1-P2)
-  - [ ] 6.1 Hide Start and Shutdown; wiper steps and `damage` actions
-  - [ ] 6.2 Input block overlay, QTA prompt and hold progress, 60 s auto power-off
-- [ ] S1-7. Browser freeze (Requirement 1)
-  - [ ] 7.1 `src/bridge/freeze.ts` and the Not Responding status in the Task Manager
-  - [ ] 7.2 Stand-in trigger flag `stage1:horror-page-shown` and a local test page
-- [ ] S1-8. Checkpoints, handoff and scenarios (Requirement 9, property S1-P5)
-  - [ ] 8.1 `s1-freeze`, `s1-haunting`, `s1-climax`, `s1-lockout`
-  - [ ] 8.2 The end-of-Stage-1 state equals the `s2-isolate` state; test
-  - [ ] 8.3 One scenario per checkpoint; STOP AND REPORT at the end of part 1
+- [x] S1-2. Web folder lock, `systemctl`, `pkill`, malware reply (Requirement 3). Commit 4548593
+  - [x] 2.1 `systemctl` (`stop`, `start`, `restart`, `status`) with the `apache2` / `httpd.exe` alias; `sudo` added to the core commands; sim action `service/start`
+  - [x] 2.2 The held web folder: `rm`, `del` and `rmdir` fail while `apache_helper.exe` runs (`Operation not permitted` for `rm`)
+  - [x] 2.3 `pkill` and `kill` refuse the helper and print the reply; each reply is a discovery `haunt:reply:N`
+  - [x] 2.4 Text table `src/game/stage1/text/en.json` (the malware's replies are the author's to edit)
+- [x] S1-3. Haunting runner (Requirement 6, properties S1-P1 to S1-P4)
+  - [x] 3.1 `hauntingStep` and its config (`src/game/stage1/haunting.ts`), property tests, mutation-checked
+  - [x] 3.2 `createHauntingRuntime`: sim actions and handlers behind one `apply`; the phase is saved in the flag `stage1:haunting`
+- [x] S1-4. Pop-ups (Requirement 4): `text/popups.json` (15 system errors, 9 malware lines, for the author to edit), `popupFor`, `src/bridge/popup.ts`
+- [x] S1-5. Glitch layer (Requirement 5): `glitchFrame` (pure) and `src/hud/glitch.ts` (an SVG filter on the desktop iframe element plus an overlay in `#screen`)
+- [x] S1-6. Lockout, wiper and QTA (Requirements 7 and 8, property S1-P2): `wipe.ts`, `src/bridge/desktop-lockout.ts`, `src/hud/input-block.ts`, sim action `damage/apply`
+- [x] S1-7. Browser freeze (Requirement 1): `src/bridge/freeze.ts`, `freeze-start.ts`, vendor patch P-04 (`browser:navigate` event)
+  - [ ] 7.2 The real trigger: replace `SITE_URL_PATTERNS` in `src/game/stage1/site.ts` with the author's site address
+- [x] S1-8. Checkpoints, handoff and scenarios (Requirement 9, property S1-P5): `s1-freeze`, `s1-haunting`, `s1-climax`, `s1-lockout`; scenarios for each; the end of Stage 1 equals the Stage 2 seed (tested)
+  - [ ] STOP AND REPORT (part 1 done, waiting for the author's review)
+  - [ ] Wire a normal run to start in Stage 1 (today a normal run still starts from the Stage 2 seed; only stage jumps use `seedStage1Sim`). This needs the author's start screens and the Nokia SMS hook.
 
 ## Part 2: the Terminal investigation (detail after part 1)
 

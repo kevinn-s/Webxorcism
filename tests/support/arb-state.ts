@@ -99,6 +99,7 @@ export const arbSimAction: fc.Arbitrary<SimAction> = fc.oneof(
   arbBinPath.map((path): SimAction => ({ t: 'sample/keep', path })),
   fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/unlock-dir', path })),
   fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/take-ownership', path })),
+  fc.record({ diskErrors: fc.integer({ min: 0, max: 9 }), bootSector: fc.boolean() }).map(({ diskErrors, bootSector }): SimAction => ({ t: 'damage/apply', systemFiles: ['C:/WINDOWS/system32/hal.dll'], diskErrors, bootSector, lockedDirs: ['C:/var/www/html'] })),
   fc.constantFrom<SimAction>(
     { t: 'db/drop-user', user: 'backup', host: '%' },
     { t: 'db/set-password', user: 'root', host: 'localhost' },

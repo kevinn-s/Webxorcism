@@ -33,6 +33,7 @@ export type SimAction =
   | { t: 'repair/sfc' }
   | { t: 'repair/chkdsk' }
   | { t: 'repair/bootrec' }
+  | { t: 'damage/apply'; systemFiles: readonly string[]; diskErrors: number; bootSector: boolean; lockedDirs: readonly string[] }
   | { t: 'db/drop-user'; user: string; host: string }
   | { t: 'db/set-password'; user: string; host: string }
   | { t: 'db/wp-password'; login: string }
@@ -44,13 +45,15 @@ export const SIM_ACTION_TYPES: readonly SimActionType[] = [
   'power/on', 'power/off', 'boot', 'net/set-lan', 'net/set-adapter', 'fw/set', 'fw/set-rule-enabled', 'fw/delete-rule',
   'proc/end', 'proc/spawn', 'service/start', 'service/stop', 'service/delete', 'task/delete', 'reg/delete-value', 'reg/delete-entry', 'account/delete',
   'hosts/set-from-text', 'drive/mount', 'drive/unmount', 'binary/attrib', 'binary/delete', 'sample/keep',
-  'repair/take-ownership', 'repair/unlock-dir', 'repair/sfc', 'repair/chkdsk', 'repair/bootrec',
+  'repair/take-ownership', 'repair/unlock-dir', 'repair/sfc', 'repair/chkdsk', 'repair/bootrec', 'damage/apply',
   'db/drop-user', 'db/set-password', 'db/wp-password', 'db/import',
 ];
 
 export const MAX_SIM_LOG = 5000;
 /** The most processes one `proc/spawn` may add. */
 export const MAX_SPAWN = 50;
+/** The most paths `damage/apply` may list in one field. */
+export const MAX_DAMAGE_ITEMS = 50;
 const MAX_NAME = 260;
 const MAX_HOSTS_TEXT = 8000;
 
@@ -129,6 +132,14 @@ export function parseSimAction(x: unknown): ParsedSimAction {
     case 'repair/take-ownership':
     case 'repair/unlock-dir':
       return str(x.path) ? { ok: true, action: { t, path: x.path } } : bad('path');
+    case 'damage/apply': {
+      const list = (v: unknown): v is string[] => Array.isArray(v) && v.length <= MAX_DAMAGE_ITEMS && v.every((p) => str(p));
+      if (!list(x.systemFiles)) return bad('systemFiles');
+      if (!list(x.lockedDirs)) return bad('lockedDirs');
+      if (typeof x.diskErrors !== 'number' || !Number.isInteger(x.diskErrors) || x.diskErrors < 0 || x.diskErrors > 1000) return bad('diskErrors');
+      if (!bool(x.bootSector)) return bad('bootSector');
+      return { ok: true, action: { t, systemFiles: [...x.systemFiles], diskErrors: x.diskErrors, bootSector: x.bootSector, lockedDirs: [...x.lockedDirs] } };
+    }
     case 'db/drop-user':
     case 'db/set-password':
       if (!str(x.user, 64)) return bad('user');

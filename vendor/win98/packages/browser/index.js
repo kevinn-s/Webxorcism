@@ -127,6 +127,12 @@ function browser(sys, {
       status.textContent = 'External website   |   ' + new URL(value).hostname;
     }
     win.setTitle(title + ' - Microsoft Internet Explorer');
+    sys.events?.dispatchEvent(new CustomEvent('browser:navigate', {
+      detail: {
+        url: value,
+        windowId: win.id
+      }
+    }));
   }
   async function addFavorite() {
     const name = await sys.prompt({

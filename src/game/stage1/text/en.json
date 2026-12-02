@@ -7,5 +7,7 @@
   "systemctl.notFound": "Unit {unit} not found.",
   "pkill.denied": "pkill: killing pid {pid} failed: Operation not permitted",
   "rm.held": "rm: cannot remove '{path}': Operation not permitted",
+  "qta.prompt": "Hold {key} to force the shutdown",
+  "qta.key.space": "SPACE",
   "held.windows": "The process cannot access the file because it is being used by another process."
 }

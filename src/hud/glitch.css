@@ -1,0 +1,47 @@
+/* The glitch layer (stage1 Req 5). It sits inside #screen, so it is clipped to the monitor's glass and scales with it. */
+#fx-glitch {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+  display: none;
+}
+#fx-glitch.on {
+  display: block;
+}
+#fx-glitch .fx-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 1) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
+  mix-blend-mode: multiply;
+}
+#fx-glitch .fx-flash {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+#fx-glitch .fx-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+}
+#fx-glitch .fx-band.red {
+  background: #ff2a2a;
+}
+#fx-glitch .fx-band.blue {
+  background: #2a5cff;
+}
+#fx-glitch .fx-band.white {
+  background: #fff;
+  opacity: 0.12;
+}
+#fx-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}

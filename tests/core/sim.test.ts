@@ -282,6 +282,18 @@ describe('proc/spawn (a fork)', () => {
     expect(new Set(pids).size).toBe(pids.length);
   });
 
+  it('a swarm saturates the machine: copies are busy, so CPU and memory reach their ceiling', () => {
+    const s = simStep(booted, { t: 'proc/spawn', pid: web.pid, count: 50 }).state;
+    const cpu = s.processes.reduce((n, p) => n + p.cpuPercent, 0);
+    const mem = s.processes.reduce((n, p) => n + p.memKb, 0);
+    expect(cpu).toBeGreaterThanOrEqual(100);
+    expect(mem).toBeGreaterThan(256 * 1024);
+    const copies = s.processes.slice(booted.processes.length);
+    expect(copies.every((p) => p.cpuPercent >= 4 && p.memKb >= 8000)).toBe(true);
+    expect(web.cpuPercent).toBeLessThan(4); // the parent itself is unchanged
+    expect(s.processes.find((p) => p.pid === web.pid)).toEqual(web);
+  });
+
   it('refuses a missing parent and a process table that would overflow', () => {
     expect(simStep(booted, { t: 'proc/spawn', pid: 99999, count: 1 }).result.ok).toBe(false);
     let s = booted;
@@ -323,5 +335,31 @@ describe('service/start', () => {
   it('stopping one service leaves the others, so the helper outlives the web server', () => {
     const stopped = simStep(normal, { t: 'service/stop', name: 'Apache2' }).state;
     expect(stopped.processes.some((p) => p.name === 'apache_helper.exe')).toBe(true);
+  });
+});
+
+describe('damage/apply and power/off', () => {
+  const damage = { t: 'damage/apply', systemFiles: ['C:/WINDOWS/system32/hal.dll'], diskErrors: 2, bootSector: true, lockedDirs: ['C:/var/www/html'] } as const;
+
+  it('damage/apply replaces the damage list and drops ownership', () => {
+    const owned = run([{ t: 'repair/take-ownership', path: 'C:/var/www/html' }]);
+    const after = simStep(owned, damage).state;
+    expect(after.damage).toEqual({ systemFiles: ['C:/WINDOWS/system32/hal.dll'], diskErrors: 2, bootSector: true, lockedDirs: ['C:/var/www/html'], ownedDirs: [] });
+  });
+
+  it('validates its lists and counts', () => {
+    expect(parseSimAction(damage).ok).toBe(true);
+    for (const bad of [{ ...damage, systemFiles: 'x' }, { ...damage, diskErrors: -1 }, { ...damage, bootSector: 1 }, { ...damage, lockedDirs: [''] }, { ...damage, systemFiles: Array(51).fill('C:/a') }]) {
+      expect(parseSimAction(bad).ok).toBe(false);
+    }
+  });
+
+  it('power/off stops every service and clears the LAN-at-power-on fact', () => {
+    const on = run([{ t: 'power/on' }, { t: 'boot', mode: 'normal' }]);
+    expect(on.services.some((s) => s.running)).toBe(true);
+    const off = simStep(on, { t: 'power/off' }).state;
+    expect(off.services.some((s) => s.running)).toBe(false);
+    expect(off.lanAtPowerOn).toBeNull();
+    expect(off.processes).toEqual([]);
   });
 });

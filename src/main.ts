@@ -18,6 +18,9 @@ import { STAGE2_RULES } from './game/stage2/rules';
 import { seedStage2Sim } from './game/stage2/sim-seed';
 import { STORY } from './game/stage2/story';
 import { createBarkController } from './game/stage2/bark-runtime';
+import { seedStage1Sim } from './game/stage1/sim-seed';
+import { startFreezeWatch } from './game/stage1/freeze-start';
+import { startHaunting, type HauntingHandle } from './game/stage1/haunting-start';
 import { startHud } from './game/stage2/hud-start';
 import type { HudHandle } from './hud/hud';
 import { mountScene } from './scene/scene';
@@ -58,7 +61,9 @@ async function boot(): Promise<void> {
   const { stage, checkpoint, saveKey, volumeDb } = plan.value;
 
   // The story seed regenerates the sim; a save or checkpoint adds only the actions applied to it (Core Req 14.4, 14.6).
-  const baseline = seedStage2Sim();
+  // A jump into Stage 1 starts from the machine before the wipe; every other start is the Stage 2 seed.
+  const stageOrder = checkpoint ? (CHECKPOINTS.find((c) => c.id === checkpoint.id)?.order ?? 100) : 100;
+  const baseline = stageOrder > 0 && stageOrder < 100 ? seedStage1Sim() : seedStage2Sim();
   let initial: GameState = { ...defaultGameState(), sim: baseline };
   if (checkpoint) initial = applyCheckpoint(initial, checkpoint, { baseline, rules: STAGE2_RULES });
   else {
@@ -87,6 +92,7 @@ async function boot(): Promise<void> {
   const hudNow = () => Date.now() + hudTimeOffset;
   const barks = createBarkController({ bus, store, now: hudNow });
   let hud: HudHandle | null = null;
+  let haunting: HauntingHandle | null = null;
 
   // Test hook for stage scenarios (rule 6). It never exists outside stage mode.
   const hook = stage
@@ -96,6 +102,7 @@ async function boot(): Promise<void> {
       sim,
       time: { advance: (ms: number) => void (hudTimeOffset += ms) },
       hud: () => hud,
+      haunting: () => haunting,
       applied: null as null | { id: string; problems: string[] },
       checkpoints: { list: CHECKPOINTS, resolve: (id: string) => resolveCheckpoint(CHECKPOINTS, id) },
     }
@@ -117,6 +124,26 @@ async function boot(): Promise<void> {
     bus.emit('host:ready', { packagesFailed: failed });
     // The HUD starts with the desktop, so the first narration plays when the player can see the machine.
     if (!hud) hud = startHud({ store, barks, now: hudNow });
+    // The Browser hangs a few seconds after it loads the (modified) site.
+    startFreezeWatch({
+      sys: sys as never,
+      store,
+      timers: { set: (fn, ms) => window.setTimeout(fn, ms), clear: (h) => window.clearTimeout(h as number) },
+    });
+    // The haunting (Stage 1 climax). It waits for the malware's first reply and stays inert once Stage 1 is over.
+    const screenEl = document.getElementById('screen');
+    if (!haunting && screenEl) {
+      haunting = startHaunting({
+        store,
+        bus,
+        kernel: sim,
+        now: hudNow,
+        sys: sys as never,
+        osFrame: scene.osFrame,
+        screen: screenEl,
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      });
+    }
     if (checkpoint) {
       void applyCheckpointToDesktop(sys as unknown as DesktopLike, checkpoint).then((problems) => {
         if (problems.length) console.warn(`Checkpoint ${checkpoint.id} applied with problems:`, problems);

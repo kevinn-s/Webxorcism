@@ -71,6 +71,22 @@ Properties (numbering continues the Stage 2 list):
 - **Dialog windows** (`taskbar: false`) are not listed as applications.
 - **Not done yet:** a "New Task..." button (the upstream one lets the player run a program). Add it if the author wants it.
 
+## Part 1 as built (S1-2 to S1-8): differences from the sketch
+
+- **Two baselines, one checkpoint list.** `seedStage1Sim()` is the Stage 2 seed with the damage cleared and the machine in a normal boot. A jump to a Stage 1 checkpoint (order 1 to 99) starts from it; every other start uses `seedStage2Sim()`. The Stage 1 checkpoints add no sim actions, so the cumulative list serves both baselines. A test shows that the Stage 1 baseline, run through the haunting, equals the Stage 2 seed (S1-P5), and that replaying the saved log gives the same state.
+- **`power/off` now stops every service and clears `lanAtPowerOn`.** Without this the end of Stage 1 would not equal the Stage 2 seed.
+- **`damage/apply`** is the one new sim action for the wiper (a list of damaged system files, disk errors, the boot sector flag and locked directories). The runtime dispatches it with the story's `DAMAGE`, so the Stage 2 repair work starts from exactly what the wiper broke. A jump straight to the lockout writes it on resume.
+- **Fork load.** A forked copy uses at least 4% CPU and 8 000 KB, so 60 copies saturate the Task Manager's graphs. The sim holds at most 200 processes.
+- **The haunting is inert once Stage 1 is over.** It starts only on the first malware reply and only while `stage1:complete` is not set. A Stage 2 checkpoint sets that flag, so pop-ups and the wipe never appear in Stage 2 (decision S1-1), although `pkill` still prints the replies.
+- **Glitch layer.** The look is an SVG filter set on the desktop iframe element (`#os`): displacement by row noise plus a red/blue channel split, so the real desktop picture tears. The iframe's contents are untouched. An overlay inside `#screen` adds scan lines, flicker and torn bands. Both stop at intensity 0. This changes requirement 5.2's "the desktop iframe SHALL NOT be altered": only the element's own `filter` style changes.
+- **Input block.** An overlay inside `#screen` swallows pointer events. Keys are cancelled on the page and on the desktop's own document; the QTA key is reported to the runtime and not delivered. The prompt has the skin slot `data-slot="qta-skin"`.
+- **Pop-ups** are non-modal desktop windows without a taskbar button, styled with the desktop's own dialog classes. Their text is the author's to edit in `popups.json`. The first four pop-ups are always system errors; the malware's own lines become more likely as the flood goes on (20% up to 70%).
+- **Browser freeze trigger.** The vendored Browser loads local files in a sandbox with scripts off, so the page cannot say "I am the horror page". The vendor patch P-04 makes the Browser dispatch `browser:navigate` on `sys.events`, and `SITE_URL_PATTERNS` decides which addresses are the site. The Browser's app id is `internet`.
+- **Not Responding** is a veil over the window content, an `onBeforeClose` that answers false (so the close button, the system menu and Alt+F4 do nothing), and the flag `win.notResponding` that the Task Manager shows. End Task closes with `force`.
+- **Wiper look.** Eight steps over 12 seconds garble desktop icon, task and window titles, tear windows sideways, drop icons, and at the end blank the wallpaper. Start and Shut Down are hidden and `sys.shutdown` does nothing.
+- **Reduced motion.** Pop-ups at half rate with a cap of 20, the glitch at most half strength, no bands or flicker. The timings that decide how long the stage lasts do not change.
+- **Not done:** the real site address, and starting a normal run in Stage 1.
+
 ## Task Manager (`apps/taskmanager`, plain JS)
 
 Tabs: Applications (windows) and Processes (sim). Reads `sys.game.select('processes')` and the window list from `sys.wm`. End Task on a process dispatches `proc/end` `{ by: 'gui' }`; a refusal shows a Win98 dialog. A window flagged Not Responding by the bridge shows that status and closes without a prompt. The vendor Task Manager entry points are pointed at this app by the registering code (no vendor change). The graphs read CPU and memory sums from `processes`.
