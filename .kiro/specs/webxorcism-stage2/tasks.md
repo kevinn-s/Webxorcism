@@ -52,13 +52,10 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [x] 7.5 `src/hud/hud-model.ts` (DOM-free: narration, then banner, then tracker; narration blocks barks; hints; idle highlight) and `src/hud/hud.ts` (DOM: `textContent` only, `aria-live` subtitle, keyed rows that keep focus, reduced motion). Started by `src/game/stage2/hud-start.ts` when the desktop is ready. HUD interface words are in `en.json` under `hud.*`. Tests: `tests/hud/hud-model.test.ts`
   - [x] 7.6 `npm run e2e:hud` (`tools/e2e-hud.mjs`) at 1920x1080, 1366x768 and 440x320: the order narration, banner, tracker; boxes inside the viewport, off the screen rect and clear of each other; text wraps inside the tracker; desktop clicks reach the desktop; the hint action opens one tier; a right pin shows a bark; no numeric progress; contrast at least 4.5:1; font and CSP; reduced motion
 
-- [ ] 8. Boot state machine (pure, unwired)
-  - [ ] 8.1 `src/core/boot.ts` per `design.md`
-  - [ ] 8.2 Properties S2-P9 and S2-P10, plus Core Property 44
-  - [ ] 8.3 Do not import it in `src/main.ts`
+- [-] 8. Boot state machine: DEFERRED and moved to `.kiro/specs/webxorcism-boot/` (decision 28). Requirement 11 is deferred. Stage 2 starts from the Safe Mode checkpoint, so nothing consumes the machine yet; the tasks live in that spec's `tasks.md`
 
 - [ ] 9. Stage 2 Terminal commands
-  - [ ] 9.1 Ask P6 (error prefix, `C:\` paths, process names, file times)
+  - [x] 9.1 P6 answered (decisions 29 to 32): `bash:` prefix; POSIX and `C:\...` paths, mapped with `toPosix`; one web server process, unit `apache2` in `systemctl` and image `httpd.exe` in `tasklist` and the event log, same pid; no file-time setter in Stage 2
   - [ ] 9.2 Share one command registry across Terminal windows and expose it on `sys.terminal`
   - [ ] 9.3 Add `cp`, `tail`, `wc`, `find` (with `-mtime`) to the core built-ins where Stage 2 needs them (Core Req 10.5)
   - [ ] 9.4 Game module `src/game/stage2/module.ts` with the commands of Req 14; each through `simStep`
@@ -85,6 +82,9 @@ Pending decisions to ask before the increment that needs them are in `design.md`
     - [ ] Also recorded by commands or apps, not stand-ins for a missing slice, and still to be wired: `scan:processes` (item pe-1, recorded by `tasklist` in increment 9), `source:local-disk-c` (sa-1, recorded by the Forensic Viewer in increment 10), `hash:web_clean_12nov` (re-1, recorded by the hash command in increment 9).
   - [ ] 11d. Phase 5 (`s2-close`, Incident Report app), STOP AND REPORT
     - [ ] Replace the stand-in `web:verified` (item cl-2) with a predicate over the sim web server (`siteHealth()`: no 404 page and no injected page) plus a record that the Browser requested the home page after the recovery. The sim has no web slice yet (design.md "Shared contract: simulated system model", `SimWebServer`).
+
+- [ ] Stage 1 items recorded here (not part of this spec's completion)
+  - [ ] Settable file times (decision 32, Core Open Question 15). Stage 1 step 11 (`touch -r` timestomping) and step 17 (`find -mtime`) need file modification times the story can set. The upstream volume has no public setter: `write` always stamps the current time; only `copy` and `move` keep the original. Needs a small numbered vendor patch (a `setTimes` on `VirtualFileSystem`) and a `touch -r` in the core Terminal. Stage 2 does not need it.
 
 - [ ] 12. Close the spec
   - [ ] 12.1 Update this spec to match what was built; list remaining open items

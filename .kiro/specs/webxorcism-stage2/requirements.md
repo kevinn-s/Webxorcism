@@ -5,11 +5,11 @@
 This spec covers the gameplay layer for Stage 2 of WEBXORCISM ("Safe Mode Containment, Deep SeraOS DFIR and 9-Day Recovery", see `docs/game-plot.md`). It has two parts:
 
 1. **Objective system**: objectives with checklist items, completion predicates over game state, three-tier hints, diegetic feedback ("barks"), and the outer-page HUD that shows them (narration subtitle, objective banner, tracker, hint action).
-2. **Stage 2 content and runtime**: the Stage 2 start checkpoint, the sim slice, the story file, the Stage 2 Terminal commands, the boot state machine (logic only), and objectives for Phases 1 to 5.
+2. **Stage 2 content and runtime**: the Stage 2 start checkpoint, the sim slice, the story file, the Stage 2 Terminal commands, and objectives for Phases 1 to 5. The boot state machine moved to its own deferred spec, `webxorcism-boot` (decision 28).
 
 It builds on `webxorcism-core` (the platform). Story content, which the core spec keeps out of scope (Core Req 21.4), lives here. Where this spec needs a core module that does not exist yet (EventBus, Store, save, checkpoints, sim), it lists the module as a task and points at the core requirement it satisfies.
 
-Out of scope here: the boot screens (the user has not made them), the 4:3 view mode and its picture filter, the Stage 1 gameplay, the Nokia SMS briefing (Stage 1 only), the haunting effects layer, and the parked "normal reboot and fail-state" alternative.
+Out of scope here: the boot state machine and the boot screens (`webxorcism-boot`), the 4:3 view mode and its picture filter, the Stage 1 gameplay, the Nokia SMS briefing (Stage 1 only), the haunting effects layer, and the parked "normal reboot and fail-state" alternative.
 
 ## Glossary
 
@@ -156,20 +156,9 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 4. THE Content Security Policy in the core design SHALL include `font-src 'self'`.
 5. BEFORE the first commit that changes fonts, THE developer SHALL verify in the browser console that the policy produces no violation for the fonts.
 
-### Requirement 11: Boot state machine (logic only)
+### Requirement 11: Boot state machine (deferred, moved to `webxorcism-boot`)
 
-**User Story:** As a developer, I want the boot logic tested before the boot screens exist.
-
-#### Acceptance Criteria
-
-1. THE boot state machine SHALL be a pure module with states, events and transitions, and no DOM.
-2. THE machine SHALL cover: power-on prompt, POST (skipped when `skipPost` is true), loading, ready, and fatal.
-3. WHEN the machine has been in loading for 15 seconds without the ready event, THE machine SHALL move to fatal (Core Req 8.4, 8.6).
-4. THE machine SHALL cover the Stage 2 states: F8 prompt, distorted logo, hang, power hold, F8 menu and Safe Mode loading.
-5. ON the first power-on of Stage 2, THE F8 prompt SHALL pass without effect and the machine SHALL reach distorted logo and then hang. (Assumption, listed as open item.)
-6. WHEN the power button is held for at least 5 seconds in hang, THE machine SHALL return to off with the attempt counter increased.
-7. ON the next power-on, WHEN F8 is pressed in the prompt and Safe Mode is chosen in the F8 menu, THE machine SHALL reach ready with boot mode `safe`.
-8. THE project SHALL NOT wire the machine into `src/main.ts` until its first screen exists, and SHALL keep `skipPost` true until the POST screen exists.
+**DEFERRED and moved** (decision 28). This requirement now lives in its own spec, `.kiro/specs/webxorcism-boot/` (Requirement 1 there, with the criteria unchanged). Stage 2 starts from the Safe Mode checkpoint `s2-safe-mode`, which applies the sim actions the boot loop would produce, so nothing in this spec consumes the boot machine. It does not count toward this spec's completion (Requirement 18).
 
 ### Requirement 12: Stage 2 checkpoints
 
@@ -232,7 +221,7 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 #### Acceptance Criteria
 
 1. EACH increment SHALL leave `npm run check` green.
-2. THE pure modules (objective engine, bark planner, layout, boot machine, sim slice) SHALL have unit tests, and property tests where the design lists a property.
+2. THE pure modules (objective engine, bark planner, layout, sim slice) SHALL have unit tests, and property tests where the design lists a property.
 3. THE HUD SHALL have an e2e check in monitor mode at 1920x1080, 1366x768 and 440x320.
 4. THE project SHALL have one stage scenario per Stage 2 phase before the spec is complete.
 
@@ -242,7 +231,7 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 
 #### Acceptance Criteria
 
-1. THE following are DEFERRED and SHALL NOT count toward completion: boot screens, 4:3 view mode (Core Req 22, 22.7), picture filter (Core Req 23), the Nokia SMS briefing (Stage 1 only), the banner skin artwork (supplied by the author), haunting effects layer, Registry Editor patch P-06 and Scheduled Tasks patch P-07 (PENDING), the parked fail-state, and Stage 1 gameplay.
+1. THE following are DEFERRED and SHALL NOT count toward completion: the boot state machine and boot screens (Requirement 11, now `webxorcism-boot`), settable file times (Stage 1), 4:3 view mode (Core Req 22, 22.7), picture filter (Core Req 23), the Nokia SMS briefing (Stage 1 only), the banner skin artwork (supplied by the author), haunting effects layer, Registry Editor patch P-06 and Scheduled Tasks patch P-07 (PENDING), the parked fail-state, and Stage 1 gameplay.
 
 ### Requirement 19: Player-facing text lives in string tables
 

@@ -34,9 +34,14 @@ Approved by the user. These are fixed; change them only by asking.
 | 25 | The banned bark words are `correct`, `wrong` and `incorrect`. `right` is allowed. | Approved |
 | 26 | Gameplay rules from increment 4: repairing the disk before the salvage erases the surviving Shadow Copy; the first power-on ignores F8; the dropper and the payload cannot be deleted until a defanged copy exists; Account Creation also accepts the two `net.exe` process records; the other drafted behaviours in the increment 4 report. | Approved |
 | 27 | The stand-in discovery ids in `src/game/stage2/discoveries.ts` (database, credential, netstat and web ids) are placeholders for slices that do not exist yet. They are replaced when those slices exist: see tasks 11c and 11d. | Approved |
+| 28 | Increment 8 (boot state machine) is deferred and moved to its own spec, `webxorcism-boot`. Requirement 11 is deferred. Stage 2 starts from the Safe Mode checkpoint, so nothing consumes the machine yet. | Approved |
+| 29 | Terminal error prefix is `bash:` (Core Open Question 11). | Approved |
+| 30 | Terminal paths: both POSIX and `C:\...` are accepted. A drive-letter path is mapped to POSIX with the existing `toPosix` (`C:\WINDOWS\Temp` is `/WINDOWS/Temp`, `E:\Backups` is `/mnt/e/Backups`) (Core Open Question 12). | Approved |
+| 31 | The web server is one process. `systemctl` uses the unit name `apache2`; `tasklist` and the event log use the image name `httpd.exe`; both names resolve to the same process id in the sim (Core Open Question 14). | Approved |
+| 32 | Settable file times are deferred to Stage 1. Stage 2 does not need `touch -r`, so increment 9 adds no setter (Core Open Question 15). | Approved |
 | P4 | Hint tier 3 may give the exact answer, on request only. | Resolved by decision 23. |
 | P5 | HUD stays outside the 4:3 picture filter. | PENDING. Applies only once Core Req 23 exists. |
-| P6 | Core Open Questions 11 (error prefix `bash:`), 12 (accept `C:\...` paths by translating to the POSIX mapping), 14 (`apache2` and `httpd.exe` as one process with two names), 15 (settable file times). | PENDING. Ask before increment 9. |
+| P6 | Core Open Questions 11 (error prefix), 12 (`C:\...` paths), 14 (`apache2` and `httpd.exe`), 15 (settable file times). | Resolved by decisions 29 to 32. |
 | P7 | Registry Editor (P-06) and Scheduled Tasks (P-07): needed, or Terminal only? | PENDING. Provisional: Terminal only. Ask before increment 11. |
 | P8 | Whether the implementation session commits. | The user decides. Provisional: commit per increment after the user's approval. |
 
@@ -52,7 +57,7 @@ src/
     objectives/                 types.ts engine.ts hints.ts (increment 5)
     barks/                      types.ts planner.ts queue.ts index.ts (increment 6)
     hud-layout.ts               computeHudLayout (increment 7)
-    boot.ts                     boot state machine (increment 8)
+    (boot.ts: moved to the deferred spec webxorcism-boot)
   game/
     stage2/                     game content: story.ts (typed view of apps/story), objectives.ts and barks.ts (structure only),
                                 salvage.ts, discoveries.ts, sim-seed.ts, rules.ts, bark-runtime.ts,
@@ -249,30 +254,9 @@ All player-facing text is outside the code. `objectives.ts` and `barks.ts` keep 
 - `THIRD_PARTY_NOTICES.md` holds the attribution and the full OFL text.
 - `index.html` carries the core design's policy with `font-src 'self'`. `tools/e2e-hud.mjs` records `securitypolicyviolation` events from the first byte and fails on any, after waiting for the font to load; it also checks the font loaded from our origin and that the desktop iframe keeps its own font.
 
-### Boot state machine (`src/core/boot.ts`, pure)
+### Boot state machine (deferred, see `webxorcism-boot`)
 
-The core design Component 12 names phases `off, post, splash, desktop, shutdown, halted, panic`. This module uses the names from the task, which map as: `prompt` (new), `post`, `loading` = splash, `ready` = desktop, `fatal` = panic. The core design is updated when the module lands.
-
-```ts
-type BootState =
-  | { s: 'off'; attempt: number }
-  | { s: 'prompt' } | { s: 'post' }
-  | { s: 'f8-prompt'; attempt: number }
-  | { s: 'loading'; since: number; mode: 'normal' | 'safe' }
-  | { s: 'distorted'; } | { s: 'hang'; holdStart: number | null }
-  | { s: 'f8-menu' } | { s: 'ready'; mode: 'normal' | 'safe' } | { s: 'fatal'; reason: string };
-type BootEvent =
-  | { t: 'power-on' } | { t: 'prompt-done' } | { t: 'post-done' } | { t: 'f8-pressed' } | { t: 'f8-window-closed' }
-  | { t: 'menu-choose'; mode: 'normal' | 'safe' } | { t: 'distort-done' } | { t: 'power-hold'; ms: number }
-  | { t: 'desktop-ready' } | { t: 'tick'; now: number };
-function bootStep(s: BootState, ev: BootEvent, cfg: { skipPost: boolean; stage2: boolean }, now: number): BootState;
-```
-
-- Stage 1 path: `off → prompt → post (skipped if skipPost) → loading → ready`.
-- Stage 2 attempt 1: `... → f8-prompt` (F8 ignored) `→ distorted → hang`; `power-hold` with `ms >= 5000` → `off` with `attempt + 1`.
-- Stage 2 attempt 2: `f8-prompt` with `f8-pressed` → `f8-menu`; `menu-choose safe` → `loading(safe)` → `ready(safe)`. `menu-choose normal` → `distorted → hang`.
-- `tick` in `loading` with `now - since >= 15000` → `fatal`.
-- The machine returns a new state and nothing else. A thin adapter (not built here) turns `distorted` and `hang` into screens later.
+**Moved to `.kiro/specs/webxorcism-boot/design.md` and deferred** (decision 28). Stage 2 starts from the `s2-safe-mode` checkpoint, whose sim actions stand in for the boot loop, so nothing here consumes the machine. Properties S2-P9 and S2-P10 moved with it as B-P1 and B-P2.
 
 ### Sim slice
 
@@ -316,8 +300,7 @@ Each checkpoint holds the seeded state plus, for later ones, the delta that the 
 - **S2-P6 Bark queue bounds**: for every input sequence, displayed barks are at least `BARK_MIN_GAP_MS` apart, no key repeats inside `BARK_DEDUPE_MS`, pending length is at most 1, and no bark is shown during a narration line.
 - **S2-P7 Bark wording**: no bark text contains the words "correct", "wrong" or "incorrect" (case-insensitive, whole word).
 - **S2-P8 HUD layout**: for every viewport of at least 440x320, in monitor mode every rectangle lies inside the viewport, does not intersect the screen rect and does not intersect another HUD rectangle; the subtitle rectangle holds two lines at `fontPx`.
-- **S2-P9 Boot machine closure**: from any event sequence, the state is a valid `BootState`; `ready` is reachable only through `loading`; a `loading` of 15 s or more without `desktop-ready` ends in `fatal`; with `skipPost` the `post` state is never entered.
-- **S2-P10 Boot Stage 2 flow**: attempt 1 with `f8-pressed` still reaches `hang`; after a hold of at least 5000 ms and a second power-on, `f8-pressed` then `menu-choose safe` reaches `ready` with mode `safe`.
+- **S2-P9, S2-P10**: moved to `webxorcism-boot` as B-P1 and B-P2 (decision 28). The numbers are kept free so later properties keep their names.
 - **S2-P11 Story determinism**: the same story file and seed produce identical logs, rows, file times and barks.
 - **S2-P12 Fixture consistency**: the `post_modified` of the injected post equals the time of the `post.php` request; every `expectedRecordIds` entry exists in the event log; every bark's record id exists.
 
