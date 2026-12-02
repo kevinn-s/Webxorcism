@@ -15,6 +15,7 @@ export type SimAction =
   | { t: 'fw/delete-rule'; id: string }
   | { t: 'proc/end'; pid: number; by: 'gui' | 'kill' }
   | { t: 'proc/spawn'; pid: number; count: number }
+  | { t: 'service/start'; name: string }
   | { t: 'service/stop'; name: string }
   | { t: 'service/delete'; name: string }
   | { t: 'task/delete'; name: string }
@@ -41,7 +42,7 @@ export type SimActionType = SimAction['t'];
 
 export const SIM_ACTION_TYPES: readonly SimActionType[] = [
   'power/on', 'power/off', 'boot', 'net/set-lan', 'net/set-adapter', 'fw/set', 'fw/set-rule-enabled', 'fw/delete-rule',
-  'proc/end', 'proc/spawn', 'service/stop', 'service/delete', 'task/delete', 'reg/delete-value', 'reg/delete-entry', 'account/delete',
+  'proc/end', 'proc/spawn', 'service/start', 'service/stop', 'service/delete', 'task/delete', 'reg/delete-value', 'reg/delete-entry', 'account/delete',
   'hosts/set-from-text', 'drive/mount', 'drive/unmount', 'binary/attrib', 'binary/delete', 'sample/keep',
   'repair/take-ownership', 'repair/unlock-dir', 'repair/sfc', 'repair/chkdsk', 'repair/bootrec',
   'db/drop-user', 'db/set-password', 'db/wp-password', 'db/import',
@@ -96,6 +97,7 @@ export function parseSimAction(x: unknown): ParsedSimAction {
     case 'proc/spawn':
       if (typeof x.pid !== 'number' || !Number.isInteger(x.pid) || x.pid < 0) return bad('pid');
       return typeof x.count === 'number' && Number.isInteger(x.count) && x.count >= 1 && x.count <= MAX_SPAWN ? { ok: true, action: { t, pid: x.pid, count: x.count } } : bad('count');
+    case 'service/start':
     case 'service/stop':
     case 'service/delete':
     case 'task/delete':

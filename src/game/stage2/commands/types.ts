@@ -76,6 +76,8 @@ export interface CommandEnv {
   check(action: SimAction): SimResult;
   /** Record a discovery (a fact the player surfaced). The first record wins. */
   discover(id: string, via: string): void;
+  /** Whether a discovery is already recorded. */
+  discovered(id: string): boolean;
 }
 
 /** `tool: path: reason` for a failed volume call. */

@@ -59,17 +59,20 @@ export function simStep(s: SimState, a: SimAction, rules: readonly SimRule[] = [
 const lower = (x: string) => x.toLowerCase();
 const same = (a: string, b: string) => lower(a) === lower(b);
 
+/**
+ * The program of a command line. A path may contain spaces ("C:\Program Files\...\httpd.exe /tray"), so take
+ * everything up to the first executable extension, and fall back to the first word.
+ */
+export function exeName(cmd: string): string {
+  const text = cmd.trim().replace(/^"/, '');
+  const m = /^(.+?\.(?:exe|bat|cmd|com))(?:["\s]|$)/i.exec(text);
+  const program = m ? m[1]! : text.split(/\s+/)[0]!;
+  return program.split('\\').pop()!;
+}
+
 /** Services, tasks and registry values that start something on a normal boot, as autostart processes. */
 export function autostartProcesses(s: SimState): SimProcess[] {
   const out: Omit<SimProcess, 'pid'>[] = [];
-  // The program of a command line. A path may contain spaces ("C:\Program Files\...\httpd.exe /tray"), so take
-  // everything up to the first executable extension, and fall back to the first word.
-  const exeName = (cmd: string) => {
-    const text = cmd.trim().replace(/^"/, '');
-    const m = /^(.+?\.(?:exe|bat|cmd|com))(?:["\s]|$)/i.exec(text);
-    const program = m ? m[1]! : text.split(/\s+/)[0]!;
-    return program.split('\\').pop()!;
-  };
   for (const svc of s.services) {
     if (svc.startType !== 'auto') continue;
     out.push({ name: exeName(svc.binPath), user: svc.account === 'LocalSystem' ? 'SYSTEM' : svc.account, parentPid: 20, cpuPercent: 0, memKb: 1800, source: { kind: 'service', id: svc.name } });
@@ -173,6 +176,16 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
       let pid = s.processes.reduce((m, p) => Math.max(m, p.pid), 0);
       const copies: SimProcess[] = Array.from({ length: a.count }, () => ({ ...parent, pid: (pid += 4), parentPid: parent.pid }));
       return done({ ...s, processes: [...s.processes, ...copies] });
+    }
+    case 'service/start': {
+      const i = s.services.findIndex((x) => same(x.name, a.name));
+      if (i < 0) return refuse(s, 'The specified service does not exist as an installed service.');
+      const svc = s.services[i]!;
+      if (svc.startType === 'disabled') return refuse(s, 'The service cannot be started, either because it is disabled or because it has no enabled devices associated with it.', 'service-disabled');
+      if (svc.running) return done(s);
+      const pid = s.processes.reduce((m, p) => Math.max(m, p.pid), 0) + 4;
+      const proc: SimProcess = { pid, name: exeName(svc.binPath), user: svc.account === 'LocalSystem' ? 'SYSTEM' : svc.account, parentPid: 20, cpuPercent: 0, memKb: 1800, source: { kind: 'service', id: svc.name } };
+      return done({ ...s, services: updateAt(s.services, i, { ...svc, running: true }), processes: [...s.processes, proc] });
     }
     case 'service/stop': {
       const i = s.services.findIndex((x) => same(x.name, a.name));

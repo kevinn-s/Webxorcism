@@ -18,5 +18,6 @@ export function createCommandEnv(deps: {
     step: (action) => deps.kernel.step(action),
     check: (action) => simStep(deps.store.getState().sim, action, deps.rules).result,
     discover: (id, via) => void deps.dispatch({ t: 'discover', id, via }),
+    discovered: (id) => deps.store.getState().game.discoveries[id] !== undefined,
   };
 }

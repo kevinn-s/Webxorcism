@@ -23,6 +23,9 @@ export const WEB_UNIT = 'apache2';
 export const WEB_IMAGE = 'httpd.exe';
 export const WEB_SERVICE = 'Apache2';
 
+/** The intruder's root-owned helper. While it runs it holds the web folder, and Stage 1 protects it from `kill`. */
+export const HELPER_IMAGE = 'apache_helper.exe';
+
 export function resolveProcessName(name: string): string {
   return same(name, WEB_UNIT) ? WEB_IMAGE : name;
 }

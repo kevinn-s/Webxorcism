@@ -97,6 +97,25 @@ function mtimeTest(spec, now) {
 /** @type {import('./types.js').CommandDef[]} */
 export const FILE_COMMANDS = [
   {
+    name: 'sudo',
+    summary: 'run a command as root',
+    usage: 'sudo command [args...]',
+    async run(ctx) {
+      const [, name, ...rest] = ctx.argv;
+      if (!name) {
+        ctx.err('usage: sudo command [args...]\n');
+        return 1;
+      }
+      const def = ctx.commands?.get(name);
+      if (!def) {
+        ctx.err(`sudo: ${name}: command not found\n`);
+        return 1;
+      }
+      // The command sees `elevated`, which the commands that need root (systemctl, pkill) check.
+      return def.run({ ...ctx, argv: [name, ...rest], elevated: true });
+    },
+  },
+  {
     name: 'cp',
     summary: 'copy a file',
     usage: 'cp source dest',

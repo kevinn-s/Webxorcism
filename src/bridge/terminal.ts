@@ -3,6 +3,7 @@
  * its windows share as `sys.terminal.commands`; the game registers its commands there once. Only src/bridge/
  * touches the host object (Core Req 15.4), so this is the one place that reads `sys.terminal`.
  */
+import { installStage1Commands } from '../game/stage1/commands/system';
 import { installStage2Commands, type CommandEnv, type CommandRegistry } from '../game/stage2/commands';
 
 /** The shared command registry, or null when the Terminal is not registered on this host. */
@@ -15,5 +16,7 @@ export function terminalRegistry(sys: Record<string, unknown>): CommandRegistry 
 /** Register the Stage 2 commands. Returns a function that removes them, or null when there is no Terminal. */
 export function installTerminalCommands(sys: Record<string, unknown>, env: CommandEnv): (() => void) | null {
   const registry = terminalRegistry(sys);
-  return registry ? installStage2Commands({ registry, env }) : null;
+  if (!registry) return null;
+  const offs = [installStage2Commands({ registry, env }), installStage1Commands({ registry, env })];
+  return () => offs.reverse().forEach((off) => off());
 }

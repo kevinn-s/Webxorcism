@@ -10,6 +10,8 @@ import { defaultGameState, type GameState } from '../../src/core/game-state';
 import type { SimAction } from '../../src/core/sim/actions';
 import { createSimKernel } from '../../src/core/sim/kernel';
 import { createStore } from '../../src/core/store';
+import { installStage1Commands } from '../../src/game/stage1/commands/system';
+import { seedStage1Sim } from '../../src/game/stage1/sim-seed';
 import { createCommandEnv, installStage2Commands } from '../../src/game/stage2/commands';
 import { STAGE2_RULES } from '../../src/game/stage2/rules';
 import { seedStage2Sim } from '../../src/game/stage2/sim-seed';
@@ -22,8 +24,8 @@ import { FakeVolume } from '../terminal/fake-volume.js';
 
 const posixOf = (volumePath: string) => volumePath.replace(/^C:/i, '');
 
-export function makeHarness(opts: { sim?: readonly SimAction[]; malware?: boolean } = {}) {
-  const store = createStore<GameState>({ ...defaultGameState(), sim: seedStage2Sim() }, { freeze: true });
+export function makeHarness(opts: { sim?: readonly SimAction[]; malware?: boolean; stage1?: boolean } = {}) {
+  const store = createStore<GameState>({ ...defaultGameState(), sim: opts.stage1 ? seedStage1Sim() : seedStage2Sim() }, { freeze: true });
   const bus = createBus<SeraEvents>();
   const bridge = createGameBridge({ store, bus, now: () => 1000, examiner: 'test' });
   const kernel = createSimKernel({ store, bus, rules: STAGE2_RULES });
@@ -46,6 +48,7 @@ export function makeHarness(opts: { sim?: readonly SimAction[]; malware?: boolea
   const registry = createRegistry();
   registerCoreCommands(registry);
   installStage2Commands({ registry, env });
+  installStage1Commands({ registry, env });
   const shell = createShell({ fs, registry, session: createSession({ cwd: '/home/op' }) });
 
   return {

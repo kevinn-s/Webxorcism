@@ -298,3 +298,30 @@ describe('proc/spawn (a fork)', () => {
     expect(parseSimAction({ t: 'proc/spawn', pid: 4, count: 50 }).ok).toBe(true);
   });
 });
+
+describe('service/start', () => {
+  const normal = run([{ t: 'power/on' }, { t: 'boot', mode: 'normal' }]);
+
+  it('stop then start brings the service and its process back, with a new pid', () => {
+    const stopped = simStep(normal, { t: 'service/stop', name: 'Apache2' }).state;
+    expect(stopped.processes.some((p) => p.name === 'httpd.exe')).toBe(false);
+    const started = simStep(stopped, { t: 'service/start', name: 'apache2' });
+    expect(started.result.ok).toBe(true);
+    expect(started.state.services.find((s) => s.name === 'Apache2')!.running).toBe(true);
+    const proc = started.state.processes.find((p) => p.name === 'httpd.exe')!;
+    expect(proc.source).toEqual({ kind: 'service', id: 'Apache2' });
+    expect(new Set(started.state.processes.map((p) => p.pid)).size).toBe(started.state.processes.length);
+  });
+
+  it('starting a running service changes nothing; an unknown or disabled one is refused', () => {
+    expect(simStep(normal, { t: 'service/start', name: 'Apache2' }).state).toBe(normal);
+    expect(simStep(normal, { t: 'service/start', name: 'Nope' }).result.ok).toBe(false);
+    const disabled = { ...normal, services: normal.services.map((s) => (s.name === 'MySQL' ? { ...s, startType: 'disabled' as const, running: false } : s)) };
+    expect(simStep(disabled, { t: 'service/start', name: 'MySQL' }).result).toMatchObject({ ok: false, code: 'service-disabled' });
+  });
+
+  it('stopping one service leaves the others, so the helper outlives the web server', () => {
+    const stopped = simStep(normal, { t: 'service/stop', name: 'Apache2' }).state;
+    expect(stopped.processes.some((p) => p.name === 'apache_helper.exe')).toBe(true);
+  });
+});

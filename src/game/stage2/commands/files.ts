@@ -8,6 +8,8 @@
  */
 import type { SimBinary } from '../../../core/sim/model';
 import { PHASE_NAMES } from '../story';
+import { stage1Text } from '../../stage1/text';
+import { HELPER_IMAGE } from './sim-queries';
 import {
   fsMessage,
   isFlagToken,
@@ -54,10 +56,22 @@ export const isLockedPath = (env: CommandEnv, volumePath: string): boolean => lo
  * Whether the player may remove `posix` (a file or a whole tree). On success the sim deletions are applied and
  * the caller removes the files from the volume. On refusal nothing changes and the message is returned.
  */
-export function removeGuarded(env: CommandEnv, fs: PosixFs, posix: string): { ok: true } | { ok: false; message: string } {
+export type RemovalGuard = { ok: true } | { ok: false; message: string; held?: true };
+
+/** Directories a running process holds: the web folder is held while the intruder's helper runs (plot step 20). */
+const HELD_DIRS: readonly { dir: string; by: string }[] = [{ dir: PHASE_NAMES.webRoot, by: HELPER_IMAGE }];
+
+/** The directory that holds `volumePath` (or that `volumePath` is inside of or above), when its holder runs. */
+function heldDirFor(env: CommandEnv, volumePath: string): string | undefined {
+  const running = env.sim().processes;
+  return HELD_DIRS.find((h) => (isInside(volumePath, h.dir) || isInside(h.dir, volumePath)) && running.some((p) => same(p.name, h.by)))?.dir;
+}
+
+export function removeGuarded(env: CommandEnv, fs: PosixFs, posix: string): RemovalGuard {
   syncSamples(env, fs);
   const vol = volumeOf(posix);
   if (!vol) return { ok: true };
+  if (heldDirFor(env, vol)) return { ok: false, message: stage1Text('held.windows'), held: true };
   if (lockedAround(env, vol)) return { ok: false, message: 'Access is denied.' };
   const bins = binariesUnder(env, vol);
   for (const b of bins) {
@@ -367,7 +381,7 @@ export function guardRm(env: CommandEnv, registry: CommandRegistry): CommandDef 
         if (!ctx.fs.exists(posix)) continue;
         const guard = removeGuarded(env, ctx.fs, posix);
         if (!guard.ok) {
-          ctx.err(`rm: cannot remove '${value}': ${guard.message.replace('Access is denied.', 'Permission denied')}\n`);
+          ctx.err(guard.held ? stage1Text('rm.held', { path: value }) + '\n' : `rm: cannot remove '${value}': ${guard.message.replace('Access is denied.', 'Permission denied')}\n`);
           drop.add(at);
           code = 1;
         }

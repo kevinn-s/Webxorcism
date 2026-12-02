@@ -85,6 +85,7 @@ export const arbSimAction: fc.Arbitrary<SimAction> = fc.oneof(
   fc.record({ pid: fc.constantFrom(4, 28, 100, 9999), count: fc.integer({ min: 1, max: 50 }) }).map(({ pid, count }): SimAction => ({ t: 'proc/spawn', pid, count })),
   arbName.map((name): SimAction => ({ t: 'service/delete', name })),
   arbName.map((name): SimAction => ({ t: 'service/stop', name })),
+  arbName.map((name): SimAction => ({ t: 'service/start', name })),
   arbName.map((name): SimAction => ({ t: 'task/delete', name })),
   arbName.map((name): SimAction => ({ t: 'account/delete', name })),
   fc.constantFrom<SimAction>(

@@ -1,0 +1,11 @@
+{
+  "malware.reply.1": "you cannot close the door",
+  "malware.reply.2": "there are more of me than you have signals for",
+  "malware.reply.3": "i was in the first line of the log. i will be in the last",
+  "malware.reply.4": "look at the screen. look at it",
+  "systemctl.denied": "Failed to {verb} {unit}: Interactive authentication required.",
+  "systemctl.notFound": "Unit {unit} not found.",
+  "pkill.denied": "pkill: killing pid {pid} failed: Operation not permitted",
+  "rm.held": "rm: cannot remove '{path}': Operation not permitted",
+  "held.windows": "The process cannot access the file because it is being used by another process."
+}
