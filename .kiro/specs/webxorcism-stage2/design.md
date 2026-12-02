@@ -1,6 +1,6 @@
 # Design Document: webxorcism-stage2
 
-Companion files: `requirements.md`, `content.md` (objectives, predicates, hints, barks), `tasks.md`.
+Companion files: `requirements.md`, `content.md` (structure reference: objectives, completion conditions, story facts, bark triggers; no player-facing text), `src/game/stage2/text/en.json` (all the words), `tasks.md`.
 
 ## Decision record
 
@@ -28,6 +28,7 @@ Approved by the user. These are fixed; change them only by asking.
 | 19 | Malware names, paths and install times as drafted in `content.md` "Story facts", with the payload a separate file: tasks `NetInterfaceCheck`, `DiskCacheCleanup`, `WinTimeSyncCheck`; services `ApacheHelperSvc`, `NetIfMonSvc`; Run `NetCheck`; IFEO `taskmgr.exe` Debugger; Boot Execute `autocheck apache_helper`; stager `upd_check.bat`; payload `msupd32.exe` (drops `wdog.exe` and `apache_helper.exe`); chain `httpd.exe` to shell to `upd_check.bat` to `msupd32.exe`. Every install time is inside 21 Nov 02:10 to 03:10. | Approved |
 | 20 | Phase 3 order: copy the `.bat` and `msupd32.exe` to Triage and defang, delete the live originals, then delete `wdog.exe` and `apache_helper.exe` after `attrib -r -s -h`. Both services get a 7045 inside the window, and Persistence accepts either. | Approved |
 | 21 | Housekeeping: one commit per increment. The stale `dummy-non-existing-folder/` is deleted in its own commit. | Approved |
+| 22 | Player-facing text lives in string tables, one file per language under `src/game/stage2/text/` (`en.json` first). Code refers to text by key only; `objectives.ts` and `barks.ts` keep structure. Placeholders such as `{task}` and `{path}` follow the story data. One source of truth: `content.md` keeps structure only, and a generated copy is available with `npm run text:export`. | Approved |
 | P4 | Hint tier 3 may give the exact answer, on request only. | PENDING. Provisional: yes. |
 | P5 | HUD stays outside the 4:3 picture filter. | PENDING. Applies only once Core Req 23 exists. |
 | P6 | Core Open Questions 11 (error prefix `bash:`), 12 (accept `C:\...` paths by translating to the POSIX mapping), 14 (`apache2` and `httpd.exe` as one process with two names), 15 (settable file times). | PENDING. Ask before increment 9. |
@@ -48,7 +49,9 @@ src/
     hud-layout.ts               computeHudLayout (increment 7)
     boot.ts                     boot state machine (increment 8)
   game/
-    stage2/                     story content: story.ts, objectives.ts, barks.ts, checkpoints.ts, module.ts
+    stage2/                     game content: story.ts (typed view of apps/story), objectives.ts and barks.ts (structure only),
+                                salvage.ts, discoveries.ts, sim-seed.ts, rules.ts, module.ts (increment 9)
+      text/                     string tables: en.json (one file per language), keys.ts, params.ts, index.ts (loader), reference.ts
   hud/                          DOM: narration, banner, tracker, hint (increment 7)
   bridge/
     game-bridge.ts              builds sys.game for the iframe apps (increment 2 and 10)
@@ -116,21 +119,20 @@ As built in increment 2 (`src/core/game-state.ts`), the stage slice is `GameStat
 ### Objective engine (pure, `src/core/objectives/`)
 
 ```ts
+// Structure only. No player-facing string is stored here: `text` holds keys (see "Text" below).
 interface ItemDef {
   id: ItemId;
-  goal: string;                          // shown in the tracker, a goal not a command
   kind: 'single' | 'set' | 'discovery';
-  done(s: GameState): boolean;           // reads only selectors (the selector object is passed in)
+  done(read: Read): boolean;             // reads state only through selector names
   dependsOn?: readonly ItemId[];
   watches: readonly SelectorName[];      // state the item reacts to; drives the idle hint timer
-  hints: readonly [string, string, string];
+  watchPaths?: readonly string[];        // volume paths the bridge reports on for this item
+  text: { goal: string; hints: readonly [string, string, string] };   // keys: item.<id>.goal, item.<id>.hint.1..3
 }
 interface ObjectiveDef {
   id: ObjectiveId;
   checkpoint: CheckpointId;              // same as id
-  narration: string;
-  title: string;
-  icon: IconId;
+  text: { title: string; narration: string; outro?: string };         // keys: objective.<id>.title, .narration, .outro
   items: readonly ItemDef[];
 }
 function evaluate(defs: readonly ObjectiveDef[], s: GameState, sel: Selectors): GameState;     // pure; applies latches and completion
@@ -145,16 +147,17 @@ The idle timer lives in the HUD layer with an injected `Clock`. It records the l
 ### Bark engine (pure planner, then queue)
 
 ```ts
-interface BarkDef { action: ActionType; record: RecordId; outcome: 'right' | 'wrong'; text: string }
+// Structure only; the line is found by `key` (bark.<action>.<group>.<outcome>) in the string table.
+interface BarkDef { action: BarkAction; records: readonly RecordId[]; detail?: readonly string[]; outcome: 'right' | 'wrong'; key: string }
 function planBark(ev: JudgementEvent, expected: ExpectedSets, barks: BarkIndex): Bark | null;
 interface BarkQueue { push(b: Bark, now: number): void; next(now: number): Bark | null; }
 ```
 
 - `outcome` is `right` when the action is part of the answer: the pinned record is in the slot's expected set, the tag matches the file's required tag, the discovered item is a real hidden item. Otherwise `wrong`.
-- Lookup order: the record's own bark for (action, outcome), then the generic neutral or uneasy line for the action type.
+- Lookup order: the entry for (action, record, detail, outcome), then the generic line `bark.generic.<action>.<outcome>`; repeated wrong actions rotate through `bark.neutral.1..4` without repeating the last line.
 - Queue: dedupe key `action|record|outcome`; a repeat inside `BARK_DEDUPE_MS` is dropped; minimum gap `BARK_MIN_GAP_MS` between subtitles; at most one pending bark (a newer one replaces an older pending one); a narration line is never interrupted and blocks barks while shown.
 - Constants (initial): `BARK_MIN_GAP_MS = 2500`, `BARK_DEDUPE_MS = 30000`, subtitle on-screen time `max(2500, 60 ms per character)`.
-- Only barks with `outcome = 'right'` use the uneasy tone. Text never uses the words "correct", "wrong", "right", "incorrect"; a test scans the story file.
+- Only barks with `outcome = 'right'` use the uneasy tone, except where the story wants a trap to read as ordinary (the tone is in the text, not in the engine). Text never uses the words "correct", "wrong", "right", "incorrect"; `tests/game/stage2-text.test.ts` scans every `bark.*` line of every language file.
 
 ### HUD layout (`src/core/hud-layout.ts`, pure)
 
@@ -181,6 +184,25 @@ At 440x320 the scene scale is about 0.229. Bands are about 74 px (top) and 56 px
 `fourThree` mode: desktop area `D` is the largest 4:3 rectangle in the viewport; tracker top left inside `D`, banner top centre, subtitle bottom of `D`. It is not tested and not in the definition of done.
 
 DOM: a `#hud` container fixed to the viewport, `pointer-events: none`, with children positioned from the layout and recomputed on resize (one update per animation frame, as in Core Req 2.1). The HUD is above `#stage` and below nothing else. Interactive children set `pointer-events: auto`.
+
+### Text (string tables, localization style)
+
+All player-facing text is outside the code. `objectives.ts` and `barks.ts` keep structure only (ids, predicates, dependencies, selectors, bark triggers) and refer to text by key. This is decision 22.
+
+- **Files.** One flat JSON file per language in `src/game/stage2/text/`, starting with `en.json`. It holds narration, banner titles, tracker goals, the three hint tiers, bark lines and the generic fallback barks. Adding a language is adding a file; a missing key falls back to English and is reported once.
+- **Keys** (built only by `text/keys.ts`, so code never types a key by hand): `objective.<id>.title | narration | outro`; `item.<id>.goal`; `item.<id>.hint.1 | 2 | 3`; `bark.<action>.<group>.right | wrong`; `bark.generic.<action>.right | wrong`; `bark.neutral.1..4`.
+- **Placeholders.** `{name}` in a line is filled from `text/params.ts`, which reads the story file and the evidence image (`{task1}`, `{wdogPath}`, `{port1}`, `{docName1}`, `{recoveredDir}`, ...). A renamed task or port changes the hints with the data and needs no text edit. `{{` and `}}` are literal braces. A test checks both directions: every placeholder has a value, and every value is used.
+- **Loader.** `createText(params, { locale })` returns `get(key)` and `has(key)`. A missing key returns the key itself and logs one warning; the tests make that case impossible for shipped keys.
+- **Readable copy.** `npm run text:export` renders all lines next to the objective and bark structure as markdown. It is generated and not committed, so `en.json` is the one source of truth. `content.md` holds structure and story facts only.
+- **Rules, enforced by `tests/game/stage2-text.test.ts`, each failure naming the key and the rule:**
+  1. every key used in code exists in `en.json` (checked on the objective and bark definitions, and on key literals in `src/`);
+  2. `en.json` has no unused key;
+  3. every item has a goal and three hint tiers;
+  4. hint tiers 1 and 2 contain no command syntax (a flag such as `/v` or `-r`, a shell operator, or a command line inside a code span); tier 3 may;
+  5. no bark uses the words correct, wrong, incorrect or right;
+  6. tracker goals contain no command syntax, banner titles carry no "New Objective!" wording, narration is one short line, a bark is one line.
+- **Not text.** Logs, file contents, event descriptions and the Terminal's output belong to the story file and the commands, not to these tables.
+- **Predicates and discovery ids** that have no slice yet (database, web, the Forensic Viewer's loaded disk) use ids from `discoveries.ts`; the game module records them when the matching command succeeds.
 
 ### Banner and tracker DOM
 

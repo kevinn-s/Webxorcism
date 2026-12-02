@@ -28,6 +28,26 @@ export const EXAMINER = 'A. Reyes (IR analyst)';
 export const BACKUP_DRIVE = 'E:';
 export const RECOVERED_DIR = 'E:/Recovered';
 
+/** Names the Phase 3 and Phase 4 objectives refer to. */
+export const PHASE_NAMES = Object.freeze({
+  /** The dated backup set and the SQL dump that comes with it (one set covers files and database). */
+  backupArchive: 'web_clean_12nov.zip',
+  cleanDump: 'db_clean.sql',
+  /** Defanged copies in the Triage folder get this extension. */
+  triageFolder: 'Triage',
+  sampleExtension: '.malsample',
+  /** The Stage 1 hole the backup still carries, and the config file that holds the keys. */
+  vulnerablePlugin: 'jsmol2wp',
+  wpConfig: 'wp-config.php',
+  /** The database account only root could create (Stage 1 step 16). */
+  rogueDbAccount: 'backup@%',
+  /** What the Forensic Viewer's Add Data Source dialog calls the server disk. */
+  localDiskLabel: 'Local Disk (C:) [Read-Only]',
+  /** Where the web server and the file server keep their data (volume form). */
+  webRoot: 'C:/var/www/html',
+  pluginsDir: 'C:/var/www/html/wp-content/plugins'
+});
+
 /** Addresses and the Stage 1 web attack (apps/log-viewer/data/access-log.js tells that story). */
 export const NETWORK = Object.freeze({
   serverIp: '192.168.1.20',

@@ -242,3 +242,15 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 #### Acceptance Criteria
 
 1. THE following are DEFERRED and SHALL NOT count toward completion: boot screens, 4:3 view mode (Core Req 22, 22.7), picture filter (Core Req 23), the Nokia SMS briefing (Stage 1 only), the banner skin artwork (supplied by the author), haunting effects layer, Registry Editor patch P-06 and Scheduled Tasks patch P-07 (PENDING), the parked fail-state, and Stage 1 gameplay.
+
+### Requirement 19: Player-facing text lives in string tables
+
+**User Story:** As the author, I want every line the player reads in one place per language, so that I can edit and translate the text without touching the code.
+
+#### Acceptance Criteria
+
+1. THE narration, banner titles, tracker goals, hint tiers, bark lines and generic fallback barks SHALL be stored in one string table file per language under `src/game/stage2/text/`, starting with `en.json`.
+2. THE objective and bark definitions SHALL refer to text only by key and SHALL hold structure only: ids, predicates, dependencies and bark triggers.
+3. A line MAY contain `{placeholders}` for names that come from the story file, and THE values SHALL be read from the story data, so the text follows the data.
+4. THE tests SHALL fail, naming the key and the rule, WHEN a key used in code is missing from `en.json`, WHEN `en.json` has a key no code uses, WHEN an item lacks a goal or one of its three hint tiers, WHEN hint tier 1 or 2 contains command syntax, or WHEN a bark uses the word correct, wrong, incorrect or right.
+5. THE project SHALL keep one source of truth for the text. Any readable copy SHALL be generated from the string table.

@@ -35,14 +35,14 @@ Pending decisions to ask before the increment that needs them are in `design.md`
 - [ ] 5. Objective engine (pure)
   - [ ] 5.1 Types, `evaluate`, latches, dependencies, `reach` on completion
   - [ ] 5.2 Hint tiers: `openHint`, `idleItems`
-  - [ ] 5.3 Objective definitions from `content.md` as data in `src/game/stage2/objectives.ts`
-  - [ ] 5.4 Properties S2-P1 to S2-P5; test that the story file contains three hint tiers per item and that tiers 1 and 2 contain no command syntax
-  - [ ] 5.5 Ask P4 (tier 3) before writing tier 3 text into the data
+  - [x] 5.3 Objective definitions as structure only in `src/game/stage2/objectives.ts` (ids, kinds, predicates, dependencies, watched selectors and paths, text keys), types in `src/core/objectives/types.ts`. All player-facing text is in `src/game/stage2/text/en.json`, found by key, with `{placeholders}` filled from the story (`text/params.ts`). Decision 22. Done ahead of the engine; 5.1 and 5.2 remain
+  - [ ] 5.4 Properties S2-P1 to S2-P5 (engine). The text rules are already tested in `tests/game/stage2-text.test.ts`: every key used exists, no unused key, three hint tiers per item, no command syntax in tiers 1 and 2, no banned word in a bark; each failure names the key and the rule
+  - [ ] 5.5 Ask P4 (tier 3 gives the exact answer, on request only) before the tier 3 lines are final. They are drafted in `en.json`
 
 - [ ] 6. Bark engine
   - [ ] 6.1 `planBark`, `BarkQueue`, generic fallbacks
-  - [ ] 6.2 Barks as data next to the records in the story file
-  - [ ] 6.3 Properties S2-P6 and S2-P7 (a test scans the story file for the banned words)
+  - [x] 6.2 Bark triggers as structure only in `src/game/stage2/barks.ts` (action, records, detail, outcome, key; generic and neutral fallbacks). The lines are in `text/en.json` under `bark.*`. Done ahead of the planner; 6.1 remains
+  - [ ] 6.3 Property S2-P6 (queue bounds). S2-P7 (banned words) is already tested in `tests/game/stage2-text.test.ts` over every `bark.*` line
 
 - [ ] 7. HUD overlay, STOP AND REPORT
   - [ ] 7.1 Ask P2 (banner dismissal) and, if still open, P3 (tracker star icon). Build the banner skin slot with plain text; the author supplies the skin later

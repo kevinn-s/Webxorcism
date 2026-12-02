@@ -15,6 +15,7 @@
     "e2e:game-bridge": "node tools/e2e-game-bridge.mjs",
     "e2e:stage-prod": "node tools/e2e-stage-prod.mjs",
     "stage": "node tools/stage.mjs",
+    "text:export": "node tools/export-text.mjs",
     "test:stage": "node tools/test-stage.mjs",
     "check:apps": "node tools/check-apps.mjs",
     "e2e:sentinel": "node tools/e2e-sentinel.mjs",
