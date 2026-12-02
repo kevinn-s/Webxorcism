@@ -2,6 +2,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EVIDENCE } from '../../apps/forensics/data/evidence.js';
+import { registerCoreCommands } from '../../apps/terminal/core/commands.js';
+import { parse } from '../../apps/terminal/core/parse.js';
+import { createRegistry } from '../../apps/terminal/core/registry.js';
+import { tokenize } from '../../apps/terminal/core/tokenize.js';
 import { applyCheckpoint, resolveCheckpoint } from '../../src/core/checkpoint';
 import { defaultGameState } from '../../src/core/game-state';
 import { SELECTORS, type SelectorName } from '../../src/core/selectors';
@@ -14,6 +18,7 @@ import { STAGE2_RULES } from '../../src/game/stage2/rules';
 import { PLANTED, REQUIRED } from '../../src/game/stage2/salvage';
 import { seedStage2Sim } from '../../src/game/stage2/sim-seed';
 import * as story from '../../src/game/stage2/story';
+import { STAGE2_COMMAND_NAMES, stage2Command } from '../../src/game/stage2/terminal-commands';
 import { TEXT_TABLES, createText, formatText, placeholdersOf } from '../../src/game/stage2/text';
 import en from '../../src/game/stage2/text/en.json';
 import { textKey } from '../../src/game/stage2/text/keys';
@@ -334,7 +339,6 @@ describe('placeholders follow the story', () => {
       task2Minutes: String(tasks[1]!.everyMinutes),
       service1: services[0]!.name,
       service2: services[1]!.name,
-      service2Display: services[1]!.displayName,
       runValue: story.REGISTRY_ITEMS.run.name,
       bootEntry: story.REGISTRY_ITEMS.bootExecute.entry,
       account: story.ROGUE_ACCOUNT.name,
@@ -345,9 +349,9 @@ describe('placeholders follow the story', () => {
       recoveredDir: 'E:\\Recovered',
     });
     // A renamed task shows up in the hint text without touching en.json.
-    expect(text('item.er-4.hint.3')).toBe('Delete `NetInterfaceCheck`, `DiskCacheCleanup` and `WinTimeSyncCheck`, without the confirmation prompt.');
+    expect(text('item.er-4.hint.3')).toContain('$ schtasks /delete /tn NetInterfaceCheck /f');
     const renamed = createText({ ...params, task1: 'RenamedTask' }, { onProblem: () => { } });
-    expect(renamed.get('item.er-4.hint.3')).toContain('`RenamedTask`');
+    expect(renamed.get('item.er-4.hint.3')).toContain('/tn RenamedTask /f');
   });
 });
 
@@ -451,5 +455,96 @@ describe('objective structure', () => {
     for (const id of ['doc-q4', 'doc-invoice-batch', 'pic-0733', 'pic-0784', 'del-clientdb']) expect(REQUIRED, id).toContain(id);
     expect(REQUIRED).not.toContain('del-ssn');
     expect(PLANTED).toHaveLength(8);
+  });
+});
+
+describe('tier 3 command lines run through the Terminal (decision 23, 24)', () => {
+  // The names of the commands the Terminal already ships (increment 9 adds the Stage 2 set; see the manifest).
+  const coreNames: ReadonlySet<string> = (() => {
+    const reg = createRegistry();
+    registerCoreCommands(reg);
+    return new Set((reg.list({ includeHidden: true }) as { name: string }[]).map((d) => d.name));
+  })();
+
+  /** The `$ ...` command lines inside a rendered hint (a code span that starts with a prompt). */
+  const commandLinesOf = (s: string): string[] => {
+    const out: string[] = [];
+    for (const m of s.matchAll(/`([^`]*)`/g)) if (m[1]!.startsWith('$ ')) out.push(m[1]!.slice(2).trim());
+    return out;
+  };
+
+  /** A flag token: `-x`, `--xyz`, or `/x` with a single segment (so a POSIX path `/WINDOWS/...` is not a flag). */
+  const isFlag = (tok: string) => /^-{1,2}[A-Za-z]/.test(tok) || /^\/[A-Za-z][A-Za-z0-9]*$/.test(tok);
+
+  const argvsOf = (script: { items: { first: { commands: { argv: string[] }[] }; rest: { pipeline: { commands: { argv: string[] }[] } }[] }[] }): string[][] => {
+    const out: string[][] = [];
+    for (const item of script.items) for (const p of [item.first, ...item.rest.map((r) => r.pipeline)]) for (const c of p.commands) out.push(c.argv);
+    return out;
+  };
+
+  /** Validate one command line against the live tokenizer, parser and the known command set. */
+  function validateLine(line: string): string[] {
+    const toks = tokenize(line, {});
+    if (!toks.ok) return [`does not tokenize (${toks.error.message})`];
+    const tree = parse(toks.value);
+    if (!tree.ok) return [`does not parse (${tree.error.message})`];
+    const argvs = argvsOf(tree.value);
+    if (argvs.length === 0) return ['has no command'];
+    const problems: string[] = [];
+    for (const argv of argvs) {
+      const name = argv[0]!;
+      const spec = stage2Command(name);
+      if (!coreNames.has(name) && !STAGE2_COMMAND_NAMES.has(name)) {
+        problems.push(`command "${name}" does not exist (not a core built-in or a Stage 2 command)`);
+        continue;
+      }
+      if (spec) {
+        for (const tok of argv.slice(1)) {
+          if (isFlag(tok) && !spec.flags.includes(tok)) problems.push(`"${name}" does not accept the flag "${tok}" (accepts: ${spec.flags.join(' ') || 'none'})`);
+        }
+      }
+    }
+    return problems;
+  }
+
+  it('the checks catch a bad flag, an unknown command and a parse error (self-test)', () => {
+    expect(validateLine('sfc /scannow')).toEqual([]);
+    expect(validateLine('chkdsk C: /f')).toEqual([]);
+    expect(validateLine('cat /WINDOWS/system32/drivers/etc/hosts')).toEqual([]); // core command, POSIX path is not a flag
+    expect(validateLine('mysql wordpress -e "source E:\\x.sql"')).toEqual([]);
+    expect(validateLine('sfc /nope')[0]).toMatch(/does not accept the flag/);
+    expect(validateLine('frobnicate x')[0]).toMatch(/does not exist/);
+    expect(validateLine("rm 'unterminated")[0]).toMatch(/does not tokenize/);
+  });
+
+  it('every command line in a tier 3 hint parses and uses a command that exists with accepted flags', () => {
+    const violations: string[] = [];
+    let total = 0;
+    for (const item of ALL_ITEMS) {
+      const line = text(textKey.itemHint(item.id, 3));
+      for (const cmd of commandLinesOf(line)) {
+        total += 1;
+        for (const problem of validateLine(cmd)) violations.push(`item.${item.id}.hint.3: \`${cmd}\` — ${problem}`);
+      }
+    }
+    expectNoViolations(violations);
+    // Guard against the extraction silently finding nothing.
+    expect(total).toBeGreaterThanOrEqual(25);
+  });
+
+  it('every Terminal item shows its exact command line in tier 3 (decision 24)', () => {
+    const terminalItems = ['pe-1', 'pe-2', 'pe-3', 'pe-4', 'pe-5', 'pe-6', 'er-1', 'er-2', 'er-3', 'er-4', 'er-5', 'er-6', 'er-7', 're-1', 're-3', 're-4', 're-5', 're-6', 're-7', 'rc-2', 'rc-3', 'rc-6'];
+    const violations = terminalItems
+      .filter((id) => commandLinesOf(text(textKey.itemHint(id, 3))).length === 0)
+      .map((id) => `item.${id}.hint.3: a Terminal item must show at least one \`$ ...\` command line (decision 24)`);
+    expectNoViolations(violations);
+  });
+
+  it('the user-named examples read exactly as asked', () => {
+    expect(text('item.re-4.hint.3')).toContain('$ sfc /scannow');
+    expect(text('item.re-4.hint.3')).toContain('$ chkdsk C: /f');
+    expect(text('item.re-4.hint.3')).toContain('$ bootrec /fixboot');
+    expect(text('item.rc-6.hint.3')).toContain('$ netstat -ano');
+    expect(text('item.pe-1.hint.3')).toContain('$ tasklist /svc');
   });
 });

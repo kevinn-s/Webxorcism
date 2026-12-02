@@ -8,6 +8,7 @@ import {
   ATTACK_WINDOW,
   BACKDOOR_RULES,
   BINARIES,
+  HOSTS_PATH,
   PHASE_NAMES,
   POISONED_HOSTS,
   RECOVERED_DIR,
@@ -27,7 +28,6 @@ const binary = (name: string): Binary => {
   if (!b) throw new Error(`Story has no binary ${name}`);
   return b;
 };
-const dirOf = (winPath: string) => winPath.slice(0, winPath.lastIndexOf('\\'));
 const toWin = (volumePath: string) => volumePath.replaceAll('/', '\\');
 
 export function stage2Params(): Record<string, string> {
@@ -39,14 +39,18 @@ export function stage2Params(): Record<string, string> {
   const services = SERVICES as readonly (Named & { displayName: string })[];
   const rules = BACKDOOR_RULES as readonly { port: number }[];
   const cutoff = formatIso(ATTACK_WINDOW.start).slice(11, 16);
+  const backupDirWin = toWin(PHASE_NAMES.backupDir);
   return {
     // The planted programs
     stagerName: stager.name,
+    stagerPath: stager.winPath,
     payloadName: payload.name,
+    payloadPath: payload.winPath,
     wdogName: wdog.name,
     wdogPath: wdog.winPath,
     helperName: helper.name,
-    tempDir: dirOf(wdog.winPath),
+    helperPath: helper.winPath,
+    triagePath: toWin(PHASE_NAMES.triageDir),
     // Persistence
     task1: tasks[0]!.name,
     task2: tasks[1]!.name,
@@ -54,13 +58,15 @@ export function stage2Params(): Record<string, string> {
     task2Minutes: String(tasks[1]!.everyMinutes),
     service1: services[0]!.name,
     service2: services[1]!.name,
-    service2Display: services[1]!.displayName,
+    runKey: REGISTRY_ITEMS.run.key,
     runValue: REGISTRY_ITEMS.run.name,
-    ifeoProgram: REGISTRY_ITEMS.ifeo.key.split('\\').pop()!,
+    ifeoKey: REGISTRY_ITEMS.ifeo.key,
     ifeoValue: REGISTRY_ITEMS.ifeo.name,
+    sessionKey: REGISTRY_ITEMS.bootExecute.key,
     bootEntry: REGISTRY_ITEMS.bootExecute.entry,
     account: ROGUE_ACCOUNT.name,
     loopback: POISONED_HOSTS.entries[0]!.ip,
+    hostsPathPosix: HOSTS_PATH.replace(/^C:/i, ''),
     port1: String(rules[0]!.port),
     port2: String(rules[1]!.port),
     cutoffClock: cutoff,
@@ -75,13 +81,20 @@ export function stage2Params(): Record<string, string> {
     structuralName: evidenceName('doc-structural'),
     // Phase 3 and 4
     recoveredDir: toWin(RECOVERED_DIR),
+    webRoot: toWin(PHASE_NAMES.webRoot),
+    pluginPath: `${toWin(PHASE_NAMES.pluginsDir)}\\${PHASE_NAMES.vulnerablePlugin}`,
     backupArchive: PHASE_NAMES.backupArchive,
+    backupArchivePath: `${backupDirWin}\\${PHASE_NAMES.backupArchive}`,
+    backupLog: PHASE_NAMES.backupLog,
     cleanDump: PHASE_NAMES.cleanDump,
+    cleanDumpPath: `${backupDirWin}\\${PHASE_NAMES.cleanDump}`,
     triageFolder: PHASE_NAMES.triageFolder,
     sampleExt: PHASE_NAMES.sampleExtension,
     vulnPlugin: PHASE_NAMES.vulnerablePlugin,
     wpConfig: PHASE_NAMES.wpConfig,
-    rogueDbAccount: PHASE_NAMES.rogueDbAccount,
+    dbName: PHASE_NAMES.dbName,
+    rogueDbUser: PHASE_NAMES.rogueDbUser,
+    rogueDbHost: PHASE_NAMES.rogueDbHost,
     localDiskLabel: PHASE_NAMES.localDiskLabel,
   };
 }

@@ -45,8 +45,23 @@ export const PHASE_NAMES = Object.freeze({
   localDiskLabel: 'Local Disk (C:) [Read-Only]',
   /** Where the web server and the file server keep their data (volume form). */
   webRoot: 'C:/var/www/html',
-  pluginsDir: 'C:/var/www/html/wp-content/plugins'
+  pluginsDir: 'C:/var/www/html/wp-content/plugins',
+  /** Where the player keeps the defanged samples (volume form). The player creates it. */
+  triageDir: 'C:/Triage',
+  /** The dated backup set on the external drive, and the log with its hashes (volume form). */
+  backupDir: 'E:/Backups',
+  backupLog: 'backup.log',
+  /** The database the site uses, its own account, and the WordPress admin login (Stage 1 facts the backup restores). */
+  dbName: 'wordpress',
+  dbSiteUser: 'wpuser',
+  wpAdminLogin: 'admin',
+  /** The database account only root could create (Stage 1 step 16), as user and host. */
+  rogueDbUser: 'backup',
+  rogueDbHost: '%'
 });
+
+/** The hosts file (volume form). */
+export const HOSTS_PATH = 'C:/WINDOWS/system32/drivers/etc/hosts';
 
 /** Addresses and the Stage 1 web attack (apps/log-viewer/data/access-log.js tells that story). */
 export const NETWORK = Object.freeze({

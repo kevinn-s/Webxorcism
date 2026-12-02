@@ -9,7 +9,7 @@
  * The facts are flags for now. Increment 4 seeds the sim from them (boot mode, LAN, accounts) and adds the
  * planted files once the story file names them (stage2 design open items 3 and 7).
  */
-import { BINARIES, poisonedHostsText } from '../../apps/story/index.js';
+import { BINARIES, HOSTS_PATH, poisonedHostsText } from '../../apps/story/index.js';
 import type { CheckpointDef } from '../core/checkpoint';
 
 /** Volume path form of a story path: `C:/WINDOWS/Temp/wdog.exe` becomes `/WINDOWS/Temp/wdog.exe`. */
@@ -18,7 +18,7 @@ const posixOf = (volumePath: string) => volumePath.replace(/^C:/i, '');
 /** The files the intruder left on disk, written by the stage jump through PosixFs (stage2 content.md "Story facts"). */
 const MALWARE_FILES: Record<string, string> = {
   ...Object.fromEntries(BINARIES.map((b) => [posixOf(b.path), b.content])),
-  '/WINDOWS/system32/drivers/etc/hosts': poisonedHostsText(),
+  [posixOf(HOSTS_PATH)]: poisonedHostsText(),
 };
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [

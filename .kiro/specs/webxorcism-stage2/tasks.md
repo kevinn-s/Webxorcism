@@ -37,12 +37,12 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [x] 5.2 `src/core/objectives/hints.ts`: `openHint` (one tier, open items only), `openedHintKeys`, `idleItems`, `refreshActivity`, `IDLE_HINT_MS`
   - [x] 5.3 Objective definitions as structure only in `src/game/stage2/objectives.ts` (ids, kinds, predicates, dependencies, watched selectors and paths, text keys), types in `src/core/objectives/types.ts`. All player-facing text is in `src/game/stage2/text/en.json`, found by key, with `{placeholders}` filled from the story (`text/params.ts`). Decision 22. Done ahead of the engine; 5.1 and 5.2 remain
   - [x] 5.4 Properties S2-P1 to S2-P5 and the engine tests in `tests/core/objectives.test.ts`, including a full scripted playthrough of all ten objectives. The text rules are in `tests/game/stage2-text.test.ts`: every key used exists, no unused key, three hint tiers per item, tier 1 names an app or area and no command, no command syntax in tiers 1 and 2, no banned word (correct, wrong, incorrect) in a bark, a fallback test with a partial in-memory table; each failure names the key and the rule
-  - [ ] 5.5 The author reads the tier 3 lines (`item.<id>.hint.3` in `en.json`; `npm run text:export` shows them all). Tier 3 gives the exact answer on request only (decision 23); the lines are final once read
+  - [x] 5.5 Tier 3 gives the exact answer on request only (decision 23). Terminal items (`pe-1,2,3,4,5,6`, `er-1..7`, `re-1,3,4,5,6,7`, `rc-2,3,6`) show the full literal command line in a `$ ...` code span, with names and paths drawn from the story (decision 24). `tests/game/stage2-text.test.ts` runs every `$ ...` line through the real Terminal tokenizer and parser and checks it parses, the command exists (core built-in or the Stage 2 manifest `src/game/stage2/terminal-commands.ts`), and every flag is one the command accepts. The author reads the lines with `npm run text:export`
 
-- [ ] 6. Bark engine
-  - [ ] 6.1 `planBark`, `BarkQueue`, generic fallbacks
-  - [x] 6.2 Bark triggers as structure only in `src/game/stage2/barks.ts` (action, records, detail, outcome, key; generic and neutral fallbacks). The lines are in `text/en.json` under `bark.*`. Done ahead of the planner; 6.1 remains
-  - [ ] 6.3 Property S2-P6 (queue bounds). S2-P7 (banned words) is already tested in `tests/game/stage2-text.test.ts` over every `bark.*` line
+- [x] 6. Bark engine
+  - [x] 6.1 `src/core/barks/`: `planBark` (pure, outcome and key for a judgement), `createBarkQueue` (dedupe, rate limit, one pending, narration gate, neutral rotation), generic fallbacks. Wired by `src/game/stage2/bark-runtime.ts` (bark index, expected pins, event mapping, `createBarkController`); the HUD polls it in increment 7
+  - [x] 6.2 Bark triggers as structure only in `src/game/stage2/barks.ts` (action, records, detail, outcome, key; generic and neutral fallbacks). The lines are in `text/en.json` under `bark.*`
+  - [x] 6.3 Property S2-P6 (queue bounds) in `tests/core/barks.test.ts`; S2-P7 (banned words) in `tests/game/stage2-text.test.ts` over every `bark.*` line
 
 - [ ] 7. HUD overlay, STOP AND REPORT
   - [ ] 7.1 Ask P2 (banner dismissal) and, if still open, P3 (tracker star icon). Build the banner skin slot with plain text; the author supplies the skin later
@@ -89,3 +89,7 @@ Pending decisions to ask before the increment that needs them are in `design.md`
 - [ ] 12. Close the spec
   - [ ] 12.1 Update this spec to match what was built; list remaining open items
   - [ ] 12.2 `npm run check`, `npm run build && npm run e2e`, all scenarios green
+  - [ ] 12.3 Check the production bundle size before deploy. The objective predicates pull the evidence image
+        (`apps/forensics/data/evidence.js`) into the main chunk through `salvage.ts`, and the string tables and
+        story file add weight. If the chunk is too large, generate the salvage sets at build time or split the
+        story data out of the main chunk. Deferred per the user's note; do not optimize before then.

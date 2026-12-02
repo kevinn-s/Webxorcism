@@ -50,12 +50,13 @@ src/
     bus.ts store.ts save.ts checkpoint.ts      from the core spec (increments 2 and 3)
     sim/                        model.ts step.ts select.ts fixtures.ts (increment 4)
     objectives/                 types.ts engine.ts hints.ts (increment 5)
-    barks/                      types.ts planner.ts queue.ts (increment 6)
+    barks/                      types.ts planner.ts queue.ts index.ts (increment 6)
     hud-layout.ts               computeHudLayout (increment 7)
     boot.ts                     boot state machine (increment 8)
   game/
     stage2/                     game content: story.ts (typed view of apps/story), objectives.ts and barks.ts (structure only),
-                                salvage.ts, discoveries.ts, sim-seed.ts, rules.ts, module.ts (increment 9)
+                                salvage.ts, discoveries.ts, sim-seed.ts, rules.ts, bark-runtime.ts,
+                                terminal-commands.ts (the increment-9 command manifest), module.ts (increment 9)
       text/                     string tables: en.json (one file per language), keys.ts, params.ts, index.ts (loader), reference.ts
   hud/                          DOM: narration, banner, tracker, hint (increment 7)
   bridge/
@@ -175,6 +176,13 @@ interface BarkQueue { push(b: Bark, now: number): void; next(now: number): Bark 
 - Queue: dedupe key `action|record|outcome`; a repeat inside `BARK_DEDUPE_MS` is dropped; minimum gap `BARK_MIN_GAP_MS` between subtitles; at most one pending bark (a newer one replaces an older pending one); a narration line is never interrupted and blocks barks while shown.
 - Constants (initial): `BARK_MIN_GAP_MS = 2500`, `BARK_DEDUPE_MS = 30000`, subtitle on-screen time `max(2500, 60 ms per character)`.
 - Only barks with `outcome = 'right'` use the uneasy tone, except where the story wants a trap to read as ordinary (the tone is in the text, not in the engine). Text never uses the words "correct", "wrong" or "incorrect" (decision 25); `tests/game/stage2-text.test.ts` scans every `bark.*` line of the language file.
+
+**As built (increment 6).** The engine is pure in `src/core/barks/` and takes its content as an argument, the way the objective engine does:
+
+- `planBark(ev, expected, index)` resolves the outcome and the text key. A pin is right when the record is in the slot it was pinned to (`expected`); every other action takes the outcome of the scripted bark that matches `(action, record, detail)`, and with no scripted match it is wrong and neutral (a mundane action reads as ordinary). The returned `Bark` carries `{ key, action, record, outcome, neutral }`.
+- `createBarkQueue({ minGapMs, dedupeMs, neutral })` is the queue: `push(bark, now)`, `poll(now)`, `setNarration(active)`, `pendingCount()`. It drops a repeat of the same `(action, record, outcome)` within `dedupeMs`, keeps at most one pending (a newer push wins), spaces displayed barks by `minGapMs`, and shows nothing while narration is active. A neutral bark's displayed line rotates through the `neutral` variant keys, so repeated wrong actions do not read identically. The clock is injected (`now`), so it is testable and the HUD drives it.
+- `src/game/stage2/bark-runtime.ts` is the wiring: `BARK_INDEX` (from `barks.ts`), `EXPECTED_PINS` (from the story), the event mapping (`barkEventForAction`, `barkEventForSim`, `barkEventForDenied`), and `createBarkController({ bus, store, now })`, which listens to `game:action`, `sim:changed` and `sim:denied`, plans, and pushes. Barks fire only for successful, state-changing actions, because the bridge and the sim kernel emit those events only then. The HUD polls the controller and shows the line (increment 7).
+- Only sim changes with a scripted bark (`net/set-lan` unplugged, `power/on`) produce one; every other sim change plans to null, because there is no generic `sim` fallback.
 
 ### HUD layout (`src/core/hud-layout.ts`, pure)
 
