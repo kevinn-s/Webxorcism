@@ -2,6 +2,8 @@ import { APP_ID, PRODUCT_NAME, createTerminalWindow } from './app/terminal-windo
 import { registerIcon } from './ui/icon.js';
 import { createPosixFs } from './core/volume-fs.js';
 import { BRAND } from './core/brand.js';
+import { createRegistry } from './core/registry.js';
+import { registerCoreCommands } from './core/commands.js';
 
 export { APP_ID, PRODUCT_NAME };
 
@@ -52,6 +54,9 @@ export function registerTerminal(sys) {
     console.error('Terminal home seed failed', e);
   }
 
+  // One registry for every window, so a game module can register commands once and each window sees them.
+  const registry = createRegistry();
+  registerCoreCommands(registry);
   /** @type {null | ReturnType<typeof createTerminalWindow>} */
   let current = null;
 
@@ -69,6 +74,7 @@ export function registerTerminal(sys) {
       const made = createTerminalWindow({
         sys,
         args,
+        registry,
         onClosed: () => {
           if (current && current.win.closed) current = null;
         },
@@ -83,6 +89,7 @@ export function registerTerminal(sys) {
   sys.refreshDesktop?.();
 
   const api = {
+    commands: registry,
     open: args => sys.open(APP_ID, args),
     get openWindows() {
       return sys.wm.list().filter(w => w.appId === APP_ID).length;

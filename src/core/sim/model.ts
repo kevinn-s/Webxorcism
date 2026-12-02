@@ -145,6 +145,23 @@ export interface SimDamage {
   readonly diskErrors: number;
   readonly bootSector: boolean;
   readonly lockedDirs: readonly string[];
+  /** Locked directories the operator has taken ownership of (`takeown`). Unlocking needs this first. */
+  readonly ownedDirs: readonly string[];
+}
+
+/** A MySQL account. `rotated` is true once its password was changed after the intrusion. */
+export interface SimDbAccount {
+  readonly user: string;
+  readonly host: string;
+  readonly rotated: boolean;
+}
+
+/** The database slice: server accounts, WordPress admin logins, and the dumps imported so far. */
+export interface SimDb {
+  readonly accounts: readonly SimDbAccount[];
+  readonly wpUsers: readonly { readonly login: string; readonly rotated: boolean }[];
+  /** Volume paths of the SQL files imported with `source`, in order. */
+  readonly imports: readonly string[];
 }
 
 export interface SimState {
@@ -167,6 +184,7 @@ export interface SimState {
   readonly drives: readonly SimDrive[];
   readonly shadowCopies: readonly SimShadowCopy[];
   readonly damage: SimDamage;
+  readonly db: SimDb;
 }
 
 /** A neutral sim for tests and for states created before the story seed is applied. */
@@ -193,6 +211,7 @@ export function emptySim(): SimState {
     binaries: [],
     drives: [],
     shadowCopies: [],
-    damage: { systemFiles: [], diskErrors: 0, bootSector: false, lockedDirs: [] },
+    damage: { systemFiles: [], diskErrors: 0, bootSector: false, lockedDirs: [], ownedDirs: [] },
+    db: { accounts: [], wpUsers: [], imports: [] },
   };
 }

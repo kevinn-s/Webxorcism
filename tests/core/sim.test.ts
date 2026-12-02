@@ -131,7 +131,7 @@ describe('simStep', () => {
     const sfc = run([{ t: 'repair/sfc' }]);
     expect(sfc.damage.systemFiles).toEqual([]);
     expect(sfc.shadowCopies).toEqual([]);
-    const boot = run([{ t: 'repair/bootrec' }, { t: 'repair/unlock-dir', path: 'c:/var/www/html' }]);
+    const boot = run([{ t: 'repair/bootrec' }, { t: 'repair/take-ownership', path: 'c:/var/www/html' }, { t: 'repair/unlock-dir', path: 'c:/var/www/html' }]);
     expect(boot.damage).toMatchObject({ bootSector: false, lockedDirs: ['C:/srv/fileserver'] });
     expect(boot.shadowCopies).toHaveLength(1);
     // Repairing a healthy disk costs nothing.
@@ -203,7 +203,8 @@ describe('sim kernel (Core Req 14.3)', () => {
     const bus = createBus<SeraEvents>({ onError: () => {} });
     const changed: string[] = [];
     const denied: { type: string; reason: string; code?: string }[] = [];
-    bus.on('sim:changed', (e) => changed.push(e.type));
+    const actions: unknown[] = [];
+    bus.on('sim:changed', (e) => (changed.push(e.type), actions.push(e.action)));
     bus.on('sim:denied', (e) => denied.push(e));
     const kernel = createSimKernel({ store, bus, rules: STAGE2_RULES });
 
@@ -212,8 +213,57 @@ describe('sim kernel (Core Req 14.3)', () => {
     expect(kernel.step({ t: 'binary/delete', path: 'C:/WINDOWS/Temp/msupd32.exe' })).toMatchObject({ ok: false, code: 'evidence-not-kept' });
     expect(kernel.step({ t: 'fw/set', on: false }).ok).toBe(true); // already off: no change, no event
     expect(changed).toEqual(['power/on']);
+    expect(actions).toEqual([{ t: 'power/on' }]); // the payload carries the action itself
     expect(denied.map((d) => d.type)).toEqual(['power/on', 'binary/delete']);
     expect(denied[1]).toMatchObject({ reason: 'Access is denied.', code: 'evidence-not-kept' });
     expect(store.getState().simLog).toEqual([{ t: 'power/on' }]);
+  });
+});
+
+describe('ownership and the database slice (increment 9)', () => {
+  it('unlock-dir needs take-ownership first, and take-ownership needs a locked directory', () => {
+    const dir = 'C:/var/www/html';
+    expect(simStep(baseline, { t: 'repair/unlock-dir', path: dir }, STAGE2_RULES).result).toMatchObject({ ok: false, code: 'not-owner' });
+    expect(simStep(baseline, { t: 'repair/take-ownership', path: 'C:/home' }, STAGE2_RULES).result.ok).toBe(false);
+    const owned = run([{ t: 'repair/take-ownership', path: 'c:/var/www/html' }]);
+    expect(owned.damage.ownedDirs).toEqual([dir]);
+    expect(owned.damage.lockedDirs).toContain(dir); // owning does not unlock
+    expect(run([{ t: 'repair/take-ownership', path: dir }, { t: 'repair/take-ownership', path: dir }]).damage.ownedDirs).toEqual([dir]);
+    expect(run([{ t: 'repair/take-ownership', path: dir }, { t: 'repair/unlock-dir', path: dir }]).damage.lockedDirs).toEqual(['C:/srv/fileserver']);
+  });
+
+  it('the seed holds root, the site account, the rogue backup account, and the admin login', () => {
+    expect(baseline.db.accounts.map((a) => `${a.user}@${a.host}`)).toEqual(['root@localhost', 'wpuser@localhost', 'backup@%']);
+    expect(baseline.db.accounts.every((a) => !a.rotated)).toBe(true);
+    expect(baseline.db.wpUsers).toEqual([{ login: 'admin', rotated: false }]);
+    expect(baseline.db.imports).toEqual([]);
+  });
+
+  it('drop-user, set-password, wp-password and import change only the db slice', () => {
+    const after = run([
+      { t: 'db/drop-user', user: 'backup', host: '%' },
+      { t: 'db/set-password', user: 'root', host: 'localhost' },
+      { t: 'db/wp-password', login: 'admin' },
+      { t: 'db/import', file: 'E:/Backups/db_clean.sql' },
+      { t: 'db/import', file: 'E:/Backups/db_clean.sql' },
+    ]);
+    expect(after.db.accounts).toEqual([{ user: 'root', host: 'localhost', rotated: true }, { user: 'wpuser', host: 'localhost', rotated: false }]);
+    expect(after.db.wpUsers).toEqual([{ login: 'admin', rotated: true }]);
+    expect(after.db.imports).toEqual(['E:/Backups/db_clean.sql']);
+    expect({ ...after, db: baseline.db }).toEqual({ ...baseline, db: baseline.db });
+  });
+
+  it('refuses unknown accounts and the root account', () => {
+    expect(simStep(baseline, { t: 'db/drop-user', user: 'backup', host: 'localhost' }).result.ok).toBe(false);
+    expect(simStep(baseline, { t: 'db/drop-user', user: 'root', host: 'localhost' }).result).toMatchObject({ ok: false, code: 'protected-account' });
+    expect(simStep(baseline, { t: 'db/set-password', user: 'nobody', host: '%' }).result.ok).toBe(false);
+    expect(simStep(baseline, { t: 'db/wp-password', login: 'ghost' }).result.ok).toBe(false);
+  });
+
+  it('the new actions validate their fields', () => {
+    expect(parseSimAction({ t: 'db/drop-user', user: 'backup', host: '%' }).ok).toBe(true);
+    for (const bad of [{ t: 'db/drop-user', user: '', host: '%' }, { t: 'db/drop-user', user: 'a' }, { t: 'db/wp-password' }, { t: 'db/import', file: 3 }, { t: 'repair/take-ownership' }]) {
+      expect(parseSimAction(bad).ok).toBe(false);
+    }
   });
 });

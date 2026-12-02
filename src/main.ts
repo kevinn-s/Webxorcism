@@ -1,6 +1,8 @@
 import backdropUrl from '../assets/background/monitor_level_10_light.png?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
+import { installTerminalCommands } from './bridge/terminal';
+import { createCommandEnv } from './game/stage2/commands/env';
 import { whenDesktopReady } from './bridge/host';
 import { createBus } from './core/bus';
 import { applyCheckpoint, resolveCheckpoint } from './core/checkpoint';
@@ -106,6 +108,8 @@ async function boot(): Promise<void> {
 
   whenDesktopReady(scene.osFrame, (sys) => {
     installGameBridge(sys, bridge);
+    const commandEnv = createCommandEnv({ store, kernel: sim, rules: STAGE2_RULES, dispatch: (a) => bridge.dispatch(a) });
+    if (!installTerminalCommands(sys, commandEnv)) console.warn('The Terminal is not registered: the Stage 2 commands were not installed.');
     const failed = Array.isArray(sys.errors)
       ? (sys.errors as { module?: unknown }[]).map((e) => String(e.module ?? '')).filter(Boolean)
       : [];

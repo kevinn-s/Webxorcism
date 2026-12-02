@@ -96,6 +96,13 @@ export const arbSimAction: fc.Arbitrary<SimAction> = fc.oneof(
   arbBinPath.map((path): SimAction => ({ t: 'binary/delete', path })),
   arbBinPath.map((path): SimAction => ({ t: 'sample/keep', path })),
   fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/unlock-dir', path })),
+  fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/take-ownership', path })),
+  fc.constantFrom<SimAction>(
+    { t: 'db/drop-user', user: 'backup', host: '%' },
+    { t: 'db/set-password', user: 'root', host: 'localhost' },
+    { t: 'db/wp-password', login: 'admin' },
+    { t: 'db/import', file: 'C:/Recovered/db_clean.sql' },
+  ),
 );
 
 export const arbGameState: fc.Arbitrary<GameState> = fc

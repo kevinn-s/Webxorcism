@@ -93,6 +93,8 @@ export function stage2Params(): Record<string, string> {
     vulnPlugin: PHASE_NAMES.vulnerablePlugin,
     wpConfig: PHASE_NAMES.wpConfig,
     dbName: PHASE_NAMES.dbName,
+    dbSiteUser: PHASE_NAMES.dbSiteUser,
+    wpAdminLogin: PHASE_NAMES.wpAdminLogin,
     rogueDbUser: PHASE_NAMES.rogueDbUser,
     rogueDbHost: PHASE_NAMES.rogueDbHost,
     localDiskLabel: PHASE_NAMES.localDiskLabel,

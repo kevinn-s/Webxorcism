@@ -10,6 +10,7 @@ import type { ObjectiveDef } from '../../src/core/objectives/types';
 import { decodeSave, encodeSave } from '../../src/core/save';
 import { applySim } from '../../src/core/sim/kernel';
 import type { SimAction } from '../../src/core/sim/actions';
+import { simStep } from '../../src/core/sim/step';
 import { createStore, deepFreeze } from '../../src/core/store';
 import { CHECKPOINTS } from '../../src/game/checkpoints';
 import { DISCOVERY } from '../../src/game/stage2/discoveries';
@@ -234,6 +235,8 @@ describe('a full playthrough of Stage 2 from the Safe Mode start', () => {
     S({ t: 'repair/chkdsk' });
     S({ t: 'repair/bootrec' });
     expect(objectivesOf(s).itemDone['re-4']).toBeUndefined();
+    expect(simStep(s.sim, { t: 'repair/unlock-dir', path: s.sim.damage.lockedDirs[0]! }).result.ok).toBe(false); // ownership first
+    for (const dir of s.sim.damage.lockedDirs) S({ t: 'repair/take-ownership', path: dir });
     for (const dir of s.sim.damage.lockedDirs) S({ t: 'repair/unlock-dir', path: dir });
     expect(objectivesOf(s).itemDone['re-3']).toBe(true);
     expect(objectivesOf(s).itemDone['re-4']).toBe(true);
@@ -246,8 +249,12 @@ describe('a full playthrough of Stage 2 from the Safe Mode start', () => {
 
     // 4 Recover.
     W(Object.fromEntries(watchPaths('rc-1').map((p) => [p, true])));
-    for (const id of [DISCOVERY.dbCleanImported, DISCOVERY.dbBackupUserDropped, DISCOVERY.dbRootPasswordRotated, DISCOVERY.dbSitePasswordRotated, DISCOVERY.wpAdminPasswordRotated, DISCOVERY.wpKeysRotated])
-      discover(id);
+    S({ t: 'db/import', file: 'C:/Recovered/db_clean.sql' });
+    S({ t: 'db/drop-user', user: 'backup', host: '%' });
+    S({ t: 'db/set-password', user: 'root', host: 'localhost' });
+    S({ t: 'db/set-password', user: 'wpuser', host: 'localhost' });
+    S({ t: 'db/wp-password', login: 'admin' });
+    discover(DISCOVERY.wpKeysRotated);
     expect(objectivesOf(s).active).toBe('s2-recover');
     discover(DISCOVERY.netstatClean);
     phase('s2-close', 's2-recover');

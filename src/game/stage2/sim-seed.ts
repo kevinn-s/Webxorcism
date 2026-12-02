@@ -17,6 +17,7 @@ import {
   DAMAGE,
   DEFAULT_SEED,
   DRIVES,
+  PHASE_NAMES,
   POISONED_HOSTS,
   REGISTRY_ITEMS,
   ROGUE_ACCOUNT,
@@ -110,6 +111,17 @@ export function seedStage2Sim(seed: number = DEFAULT_SEED): SimState {
       diskErrors: DAMAGE.diskErrors,
       bootSector: DAMAGE.bootSector,
       lockedDirs: [...DAMAGE.lockedDirs],
+      ownedDirs: [],
+    },
+    db: {
+      // Server accounts as the intruder left them: the site account, root, and the rogue backup user (any host).
+      accounts: [
+        { user: 'root', host: 'localhost', rotated: false },
+        { user: PHASE_NAMES.dbSiteUser, host: 'localhost', rotated: false },
+        { user: PHASE_NAMES.rogueDbUser, host: PHASE_NAMES.rogueDbHost, rotated: false },
+      ],
+      wpUsers: [{ login: PHASE_NAMES.wpAdminLogin, rotated: false }],
+      imports: [],
     },
   };
 }

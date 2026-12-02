@@ -6,8 +6,9 @@
  */
 
 import { BRAND, UNAME_ALL } from './brand.js';
-import { basename, resolvePath, toVolume } from './posix-path.js';
+import { basename, resolvePath, resolveUserPath, toVolume } from './posix-path.js';
 import { formatFsError } from './result.js';
+import { FILE_COMMANDS } from './commands-files.js';
 
 /** Split argv into flags (short, combinable) and positional operands, stopping flag parsing after `--`. */
 function splitArgs(argv, flagChars) {
@@ -30,7 +31,7 @@ function splitArgs(argv, flagChars) {
   return { flags, operands };
 }
 
-const abs = (ctx, p) => resolvePath(ctx.session.cwd, p, ctx.session.home);
+const abs = (ctx, p) => resolveUserPath(ctx.session.cwd, p, ctx.session.home);
 
 /** Column formatting for `ls -l`. */
 function longLine(node) {
@@ -493,6 +494,6 @@ export const CORE_COMMANDS = [
 
 /** Register every core built-in into a registry. Returns an unregister-all function. */
 export function registerCoreCommands(registry) {
-  const offs = CORE_COMMANDS.map(def => registry.register(def));
+  const offs = [...CORE_COMMANDS, ...FILE_COMMANDS].map(def => registry.register(def));
   return () => offs.forEach(off => off());
 }

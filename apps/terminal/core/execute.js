@@ -5,7 +5,7 @@
  * 127 command not found.
  */
 
-import { resolvePath } from './posix-path.js';
+import { resolveUserPath } from './posix-path.js';
 import { formatFsError } from './result.js';
 
 /**
@@ -53,7 +53,7 @@ function makeContext(cmd, stdin, buf, session, deps, setSession, requestClear, r
 /** Write a command's stdout to its redirect targets. Returns ok or an FsError. */
 function applyRedirects(redirects, out, session, deps) {
   for (const r of redirects) {
-    const abs = resolvePath(session.cwd, r.target, session.home);
+    const abs = resolveUserPath(session.cwd, r.target, session.home);
     const res = deps.fs.writeFile(abs, out, { append: r.op === '>>' });
     if (!res.ok) return res;
   }

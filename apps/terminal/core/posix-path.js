@@ -7,7 +7,7 @@
  * (`/mnt/a/x` <-> `A:/x`); the name `mnt` directly under `C:` is reserved.
  */
 
-import { ok, err } from './result.js';
+import { err, ok } from './result.js';
 
 /** A path segment: 1..255 UTF-16 units, not `.`/`..`, and none of `/ \ \0`. */
 export function isValidSegment(s) {
@@ -39,6 +39,21 @@ export function resolvePath(cwd, input, home) {
     out.push(seg);
   }
   return '/' + out.join('/');
+}
+
+/**
+ * Like `resolvePath`, but also accepts a Windows drive path (`C:\a\b`, `e:/x`), which maps through `toPosix`.
+ * A drive path that cannot be mapped falls back to plain resolution so the caller sees an ordinary "no such file".
+ * @param {string} cwd
+ * @param {string} input
+ * @param {string} home
+ */
+export function resolveUserPath(cwd, input, home) {
+  if (DRIVE_RE.test(input)) {
+    const r = toPosix(input);
+    if (r.ok) return r.value;
+  }
+  return resolvePath(cwd, input, home);
 }
 
 /** Canonical parent of an AbsPath. `dirname('/')` is `/`. */

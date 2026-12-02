@@ -5,7 +5,7 @@
  * out of scope and are literal word characters. Never throws; returns a syntax error with a column instead.
  */
 
-import { ok, err } from './result.js';
+import { err, ok } from './result.js';
 
 const isBlank = c => c === ' ' || c === '\t';
 
@@ -59,9 +59,14 @@ export function tokenize(line, env = {}) {
     }
     const start = i;
     let word = '';
+    // An unquoted word that starts like `C:\` is a Windows path: its backslashes are kept (bash would eat them).
+    const drivePath = /^[A-Za-z]:\\/.test(line.slice(i, i + 3));
     while (i < line.length && !isBlank(line[i]) && !matchOperator(line, i)) {
       const c = line[i];
-      if (c === '\\') {
+      if (c === '\\' && drivePath) {
+        word += c;
+        i++;
+      } else if (c === '\\') {
         if (i + 1 >= line.length) return err({ message: 'unexpected end of line after \\', col: i });
         word += line[i + 1];
         i += 2;

@@ -7,6 +7,7 @@ import type { EventBus, Unsubscribe } from '../../core/bus';
 import type { SeraEvents } from '../../core/events';
 import type { GameAction } from '../../core/game-actions';
 import type { GameState } from '../../core/game-state';
+import type { SimAction } from '../../core/sim/actions';
 import type { Store } from '../../core/store';
 import { createBarkQueue, planBark, type BarkEvent, type BarkIndex, type BarkQueue, type ExpectedPins } from '../../core/barks';
 import { BARKS, GENERIC_BARKS, NEUTRAL_BARK_KEYS } from './barks';
@@ -34,8 +35,9 @@ export function barkEventForAction(action: GameAction): BarkEvent | null {
 }
 
 /** Map a sim change to a bark event. Only changes with a scripted bark produce one (the planner returns null otherwise). */
-export function barkEventForSim(type: string, sim: GameState['sim']): BarkEvent | null {
+export function barkEventForSim(type: string, sim: GameState['sim'], action?: SimAction): BarkEvent | null {
   if (type === 'net/set-lan') return { action: 'sim', record: 'net/set-lan', detail: sim.network.link.plugged ? 'plugged' : 'unplugged' };
+  if (action?.t === 'db/drop-user') return { action: 'sim', record: type, detail: `${action.user}@${action.host}` };
   return { action: 'sim', record: type };
 }
 
@@ -72,7 +74,7 @@ export function createBarkController(deps: {
     deps.bus.on('game:action', ({ action, result }) => {
       if (result.ok) offer(barkEventForAction(action));
     }),
-    deps.bus.on('sim:changed', ({ type }) => offer(barkEventForSim(type, deps.store.getState().sim))),
+    deps.bus.on('sim:changed', ({ type, action }) => offer(barkEventForSim(type, deps.store.getState().sim, action))),
     deps.bus.on('sim:denied', ({ code }) => offer(barkEventForDenied(code))),
   ];
 

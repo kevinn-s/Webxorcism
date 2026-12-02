@@ -50,7 +50,7 @@ export function createSimKernel(deps: { store: Store<GameState>; bus: EventBus<S
       if (!res.result.ok) {
         deps.bus.emit('sim:denied', { type: action.t, reason: res.result.reason, ...(res.result.code ? { code: res.result.code } : {}) });
       } else if (res.changed) {
-        deps.bus.emit('sim:changed', { type: action.t });
+        deps.bus.emit('sim:changed', { type: action.t, action });
       }
       return res.result;
     },

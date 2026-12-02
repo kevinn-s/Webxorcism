@@ -56,10 +56,12 @@ Pending decisions to ask before the increment that needs them are in `design.md`
 
 - [ ] 9. Stage 2 Terminal commands
   - [x] 9.1 P6 answered (decisions 29 to 32): `bash:` prefix; POSIX and `C:\...` paths, mapped with `toPosix`; one web server process, unit `apache2` in `systemctl` and image `httpd.exe` in `tasklist` and the event log, same pid; no file-time setter in Stage 2
-  - [ ] 9.2 Share one command registry across Terminal windows and expose it on `sys.terminal`
-  - [ ] 9.3 Add `cp`, `tail`, `wc`, `find` (with `-mtime`) to the core built-ins where Stage 2 needs them (Core Req 10.5)
-  - [ ] 9.4 Game module `src/game/stage2/module.ts` with the commands of Req 14; each through `simStep`
-  - [ ] 9.5 Discoveries recorded from command output; hash, zip extract and `mysql` subset
+  - [x] 9.2 Share one command registry across Terminal windows and expose it on `sys.terminal`
+  - [x] 9.3 Add `cp`, `tail`, `wc`, `find` (with `-mtime`) to the core built-ins where Stage 2 needs them (Core Req 10.5)
+  - [x] 9.4 Commands of Req 14 in `src/game/stage2/commands/` (not a single `module.ts`), each through `simStep`; sim additions `repair/take-ownership` and the `db` slice
+  - [x] 9.5 Discoveries recorded from command output; hash, zip extract and `mysql` subset (see design.md "Increment 9 as built")
+  - [ ] Known limitation for 10 and 11: a delete in Explorer bypasses the Terminal's protection of the planted binaries and locked directories (`removeGuarded`). Decide in increment 10 whether Explorer deletes go through `sys.game`.
+  - [ ] For 11b: seed `E:/Backups` (`web_clean_12nov.zip` in the archive format, `backup.log` with its hash, `db_clean.sql`) when the backup drive is connected.
 
 - [ ] 10. Move app state into GameState
   - [ ] 10.1 Event Viewer: real events from the story file, `expectedRecordIds`, pins through `sys.game`
@@ -72,14 +74,10 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [ ] 11a. Phase 2 (`s2-timeline`, `s2-origin`, `s2-persistence`, `s2-salvage`), STOP AND REPORT
   - [ ] 11b. Phase 3 (`s2-eradicate`, `s2-restore`), STOP AND REPORT. Ask P7 first
   - [ ] 11c. Phase 4 (`s2-recover`), STOP AND REPORT
-    - [ ] Replace the stand-in discovery ids with real state once the database slice exists (decision 27). Each is a placeholder in `src/game/stage2/discoveries.ts` that nothing records yet:
-      - `db:clean-imported` (item rc-2): the `mysql` import of `db_clean.sql` removes the rogue WordPress admin and restores the edited post, so the predicate reads `wp_users` and `wp_posts` in the db slice.
-      - `db:backup-user-dropped` (rc-3): the predicate reads `backup@%` absent from the db accounts.
-      - `cred:db-root-rotated`, `cred:db-site-rotated`, `cred:wp-admin-rotated` (rc-4): the predicates read the three passwords differ from the originals.
-      - `cred:wp-config-keys-rotated` (rc-5): the predicate reads all eight keys and the database password line in `wp-config.php` differ from the originals (a `watch` hash of the file, or a parsed copy).
-      - `audit:netstat-clean` (rc-6): recorded when `netstat -ano` runs with no unauthorized connection and only expected listening ports. It needs the sim's `connections`, which the sim does not model yet (design.md "Shared contract").
-      - Remove each id from `discoveries.ts` as its predicate moves to a selector, and update `tests/core/objectives.test.ts` (the playthrough discovers them today).
-    - [ ] Also recorded by commands or apps, not stand-ins for a missing slice, and still to be wired: `scan:processes` (item pe-1, recorded by `tasklist` in increment 9), `source:local-disk-c` (sa-1, recorded by the Forensic Viewer in increment 10), `hash:web_clean_12nov` (re-1, recorded by the hash command in increment 9).
+    - [x] Done in increment 9: rc-3 (`backup@%` absent from `sim.db.accounts`), rc-4 (root and `wpuser` rotated, admin login rotated) and the clean-dump part of rc-2 (`db_clean.sql` in `sim.db.imports`) read the db slice; `audit:netstat-clean` (rc-6) is recorded by `netstat`. Their stand-in ids are removed.
+    - [ ] Still to do in 11c, with the user: rc-2 also says the import removes the rogue WordPress admin and restores the edited post. That needs a `wp_users` / `wp_posts` model with the rogue admin's name and the edited post names, which are not defined yet (ASK BEFORE 11c). Today `wpUsers` holds only `admin`.
+    - [ ] Still a stand-in: `cred:wp-config-keys-rotated` (rc-5). The predicate should read all eight keys and the database password line in `wp-config.php` differ from the originals (a `watch` hash of the file, or a parsed copy).
+    - [ ] Wire the app-recorded id: `source:local-disk-c` (sa-1, recorded by the Forensic Viewer in increment 10).
   - [ ] 11d. Phase 5 (`s2-close`, Incident Report app), STOP AND REPORT
     - [ ] Replace the stand-in `web:verified` (item cl-2) with a predicate over the sim web server (`siteHealth()`: no 404 page and no injected page) plus a record that the Browser requested the home page after the recovery. The sim has no web slice yet (design.md "Shared contract: simulated system model", `SimWebServer`).
 

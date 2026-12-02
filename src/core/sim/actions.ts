@@ -26,10 +26,15 @@ export type SimAction =
   | { t: 'binary/attrib'; path: string; readonly?: boolean; system?: boolean; hidden?: boolean }
   | { t: 'binary/delete'; path: string }
   | { t: 'sample/keep'; path: string }
+  | { t: 'repair/take-ownership'; path: string }
   | { t: 'repair/unlock-dir'; path: string }
   | { t: 'repair/sfc' }
   | { t: 'repair/chkdsk' }
-  | { t: 'repair/bootrec' };
+  | { t: 'repair/bootrec' }
+  | { t: 'db/drop-user'; user: string; host: string }
+  | { t: 'db/set-password'; user: string; host: string }
+  | { t: 'db/wp-password'; login: string }
+  | { t: 'db/import'; file: string };
 
 export type SimActionType = SimAction['t'];
 
@@ -37,7 +42,8 @@ export const SIM_ACTION_TYPES: readonly SimActionType[] = [
   'power/on', 'power/off', 'boot', 'net/set-lan', 'net/set-adapter', 'fw/set', 'fw/set-rule-enabled', 'fw/delete-rule',
   'proc/end', 'service/stop', 'service/delete', 'task/delete', 'reg/delete-value', 'reg/delete-entry', 'account/delete',
   'hosts/set-from-text', 'drive/mount', 'drive/unmount', 'binary/attrib', 'binary/delete', 'sample/keep',
-  'repair/unlock-dir', 'repair/sfc', 'repair/chkdsk', 'repair/bootrec',
+  'repair/take-ownership', 'repair/unlock-dir', 'repair/sfc', 'repair/chkdsk', 'repair/bootrec',
+  'db/drop-user', 'db/set-password', 'db/wp-password', 'db/import',
 ];
 
 export const MAX_SIM_LOG = 5000;
@@ -112,8 +118,17 @@ export function parseSimAction(x: unknown): ParsedSimAction {
     }
     case 'binary/delete':
     case 'sample/keep':
+    case 'repair/take-ownership':
     case 'repair/unlock-dir':
       return str(x.path) ? { ok: true, action: { t, path: x.path } } : bad('path');
+    case 'db/drop-user':
+    case 'db/set-password':
+      if (!str(x.user, 64)) return bad('user');
+      return str(x.host, 255) ? { ok: true, action: { t, user: x.user, host: x.host } } : bad('host');
+    case 'db/wp-password':
+      return str(x.login, 64) ? { ok: true, action: { t, login: x.login } } : bad('login');
+    case 'db/import':
+      return str(x.file) ? { ok: true, action: { t, file: x.file } } : bad('file');
     default:
       return { ok: false, reason: `unknown action ${String(x.t).slice(0, 40)}` };
   }

@@ -19,9 +19,9 @@ const MAX_LINES = 2000;
 const MAX_HISTORY = 200;
 
 /**
- * @param {{ sys: any, args?: { cwd?: string, command?: string, x?: number, y?: number }, onClosed?: () => void }} config
+ * @param {{ sys: any, args?: { cwd?: string, command?: string, x?: number, y?: number }, onClosed?: () => void, registry?: any }} config
  */
-export function createTerminalWindow({ sys, args = {}, onClosed }) {
+export function createTerminalWindow({ sys, args = {}, onClosed, registry }) {
   const win = sys.wm.create({
     title: PRODUCT_NAME,
     icon: 'terminal',
@@ -36,7 +36,7 @@ export function createTerminalWindow({ sys, args = {}, onClosed }) {
 
   const fs = createPosixFs(sys.vfs);
   const startCwd = args.cwd && fs.exists(args.cwd) ? args.cwd : fs.exists(BRAND.home) ? BRAND.home : '/';
-  const shell = createShell({ fs, host: narrowHost(sys), session: createSession({ cwd: startCwd }) });
+  const shell = createShell({ fs, host: narrowHost(sys), registry, session: createSession({ cwd: startCwd }) });
 
   // --- DOM ---
   const terminal = h('div', { class: 'term-screen', tabIndex: -1, 'aria-label': PRODUCT_NAME });

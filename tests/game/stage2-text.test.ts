@@ -534,7 +534,7 @@ describe('tier 3 command lines run through the Terminal (decision 23, 24)', () =
   });
 
   it('every Terminal item shows its exact command line in tier 3 (decision 24)', () => {
-    const terminalItems = ['pe-1', 'pe-2', 'pe-3', 'pe-4', 'pe-5', 'pe-6', 'er-1', 'er-2', 'er-3', 'er-4', 'er-5', 'er-6', 'er-7', 're-1', 're-3', 're-4', 're-5', 're-6', 're-7', 'rc-2', 'rc-3', 'rc-6'];
+    const terminalItems = ['pe-1', 'pe-2', 'pe-3', 'pe-4', 'pe-5', 'pe-6', 'er-1', 'er-2', 'er-3', 'er-4', 'er-5', 'er-6', 'er-7', 're-1', 're-3', 're-4', 're-5', 're-6', 're-7', 'rc-2', 'rc-3', 'rc-4', 'rc-6'];
     const violations = terminalItems
       .filter((id) => commandLinesOf(text(textKey.itemHint(id, 3))).length === 0)
       .map((id) => `item.${id}.hint.3: a Terminal item must show at least one \`$ ...\` command line (decision 24)`);

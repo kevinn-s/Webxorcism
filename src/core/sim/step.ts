@@ -247,9 +247,16 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
     }
 
     // ---- repair
+    case 'repair/take-ownership': {
+      const dir = s.damage.lockedDirs.find((d) => same(d, a.path));
+      if (!dir) return refuse(s, 'The directory is not locked.');
+      if (s.damage.ownedDirs.some((d) => same(d, dir))) return done(s);
+      return done({ ...s, damage: { ...s.damage, ownedDirs: [...s.damage.ownedDirs, dir] } });
+    }
     case 'repair/unlock-dir': {
       const dir = s.damage.lockedDirs.find((d) => same(d, a.path));
       if (!dir) return refuse(s, 'The directory is not locked.');
+      if (!s.damage.ownedDirs.some((d) => same(d, dir))) return refuse(s, 'Access is denied.', 'not-owner');
       return done({ ...s, damage: { ...s.damage, lockedDirs: s.damage.lockedDirs.filter((d) => d !== dir) } });
     }
     case 'repair/sfc':
@@ -258,6 +265,28 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
       return s.damage.diskErrors ? done({ ...s, damage: { ...s.damage, diskErrors: 0 } }) : done(s);
     case 'repair/bootrec':
       return s.damage.bootSector ? done({ ...s, damage: { ...s.damage, bootSector: false } }) : done(s);
+
+    // ---- database
+    case 'db/drop-user': {
+      const acc = s.db.accounts.find((x) => x.user === a.user && x.host === a.host);
+      if (!acc) return refuse(s, `Operation DROP USER failed for '${a.user}'@'${a.host}'`, 'no-such-user');
+      if (acc.user === 'root') return refuse(s, "Access denied; you cannot drop the root account.", 'protected-account');
+      return done({ ...s, db: { ...s.db, accounts: s.db.accounts.filter((x) => x !== acc) } });
+    }
+    case 'db/set-password': {
+      const i = s.db.accounts.findIndex((x) => x.user === a.user && x.host === a.host);
+      if (i < 0) return refuse(s, `Operation ALTER USER failed for '${a.user}'@'${a.host}'`, 'no-such-user');
+      const acc = s.db.accounts[i]!;
+      return acc.rotated ? done(s) : done({ ...s, db: { ...s.db, accounts: updateAt(s.db.accounts, i, { ...acc, rotated: true }) } });
+    }
+    case 'db/wp-password': {
+      const i = s.db.wpUsers.findIndex((x) => x.login === a.login);
+      if (i < 0) return refuse(s, 'No such WordPress user.', 'no-such-user');
+      const u = s.db.wpUsers[i]!;
+      return u.rotated ? done(s) : done({ ...s, db: { ...s.db, wpUsers: updateAt(s.db.wpUsers, i, { ...u, rotated: true }) } });
+    }
+    case 'db/import':
+      return s.db.imports.includes(a.file) ? done(s) : done({ ...s, db: { ...s.db, imports: [...s.db.imports, a.file] } });
   }
 }
 

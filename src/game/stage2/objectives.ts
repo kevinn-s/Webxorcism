@@ -259,12 +259,16 @@ const phase4and5: ObjectiveDef[] = [
     text: objectiveText('s2-recover'),
     items: [
       item('rc-1', { kind: 'set', watches: ['watch'], watchPaths: ORIGINAL_FILES, done: (read) => ORIGINAL_FILES.every((p) => existsAt(read, p)) }),
-      item('rc-2', { kind: 'single', watches: ['discoveries'], dependsOn: ['rc-1'], done: (read) => discovered(read, DISCOVERY.dbCleanImported) }),
-      item('rc-3', { kind: 'single', watches: ['discoveries'], done: (read) => discovered(read, DISCOVERY.dbBackupUserDropped) }),
+      item('rc-2', { kind: 'single', watches: ['db'], dependsOn: ['rc-1'], done: (read) => read('db').imports.some((f) => lower(f.split(/[\\/]/).pop()!) === lower(PHASE_NAMES.cleanDump)) }),
+      item('rc-3', { kind: 'single', watches: ['db'], done: (read) => !read('db').accounts.some((a) => a.user === PHASE_NAMES.rogueDbUser && a.host === PHASE_NAMES.rogueDbHost) }),
       item('rc-4', {
         kind: 'set',
-        watches: ['discoveries'],
-        done: (read) => allDiscovered(read, [DISCOVERY.dbRootPasswordRotated, DISCOVERY.dbSitePasswordRotated, DISCOVERY.wpAdminPasswordRotated]),
+        watches: ['db'],
+        done: (read) => {
+          const db = read('db');
+          const rotated = (user: string) => db.accounts.some((a) => a.user === user && a.host === 'localhost' && a.rotated);
+          return rotated('root') && rotated(PHASE_NAMES.dbSiteUser) && db.wpUsers.some((u) => u.login === PHASE_NAMES.wpAdminLogin && u.rotated);
+        },
       }),
       item('rc-5', { kind: 'single', watches: ['discoveries'], dependsOn: ['rc-4'], done: (read) => discovered(read, DISCOVERY.wpKeysRotated) }),
       item('rc-6', { kind: 'discovery', watches: ['discoveries'], dependsOn: ['rc-3'], done: (read) => discovered(read, DISCOVERY.netstatClean) }),

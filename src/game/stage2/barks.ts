@@ -8,7 +8,7 @@
  */
 import { DISCOVERY } from './discoveries';
 import { OVERWRITTEN_PHOTOS, TRAP_DOCUMENTS } from './salvage';
-import { BACKDOOR_RULES, POISONED_HOSTS, REGISTRY_ITEMS, ROGUE_ACCOUNT, SERVICES, TASKS } from './story';
+import { BACKDOOR_RULES, PHASE_NAMES, POISONED_HOSTS, REGISTRY_ITEMS, ROGUE_ACCOUNT, SERVICES, TASKS } from './story';
 import { NEUTRAL_VARIANTS, textKey, type BarkAction, type BarkOutcome } from './text/keys';
 
 export interface BarkDef {
@@ -80,12 +80,12 @@ const discoveries: BarkDef[] = [
   entry('discover', 'hosts', 'right', [POISONED_HOSTS.discovery]),
   entry('discover', 'ports', 'right', (BACKDOOR_RULES as readonly { discovery: string }[]).map((r) => r.discovery)),
   entry('discover', 'backup-hash', 'right', [DISCOVERY.backupHashVerified]),
-  entry('discover', 'db-account-dropped', 'right', [DISCOVERY.dbBackupUserDropped]),
 ];
 
 /** Sim changes that get a line (Phase 1) and refusals the player should hear about. */
 const sim: BarkDef[] = [
   entry('sim', 'lan-unplugged', 'right', ['net/set-lan'], ['unplugged']),
+  entry('sim', 'db-account-dropped', 'right', ['db/drop-user'], [`${PHASE_NAMES.rogueDbUser}@${PHASE_NAMES.rogueDbHost}`]),
   entry('sim', 'power-on', 'wrong', ['power/on']),
   entry('denied', 'evidence-not-kept', 'wrong', ['evidence-not-kept']),
   entry('denied', 'protected-attrs', 'wrong', ['protected-attrs']),

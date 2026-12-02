@@ -33,6 +33,7 @@ export const SELECTORS = {
   drives: (s: GameState) => s.sim.drives,
   shadowCopies: (s: GameState) => s.sim.shadowCopies,
   damage: (s: GameState) => s.sim.damage,
+  db: (s: GameState) => s.sim.db,
 } as const;
 
 export type SelectorName = keyof typeof SELECTORS;
