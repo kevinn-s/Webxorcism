@@ -118,7 +118,7 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 #### Acceptance Criteria
 
 1. WHEN the free space on the left or right of the screen rect is at least `HUD_SIDE_MIN_PX`, THE layout SHALL use the wide form: tracker and banner in side columns, subtitles in the bottom band.
-2. OTHERWISE THE layout SHALL use the compact form: banner, a one-line tracker and subtitles in the top and bottom bands, with the tracker list scrolling inside its band.
+2. OTHERWISE THE layout SHALL use the compact form: the subtitle and the banner prefer the top and bottom bands and fall back to the side columns, and the tracker takes the largest room left, its list scrolling inside it. (Changed in increment 7: at 569x320 the bottom band is 26px, too small for the first draft's "everything in the bands".)
 3. FOR every viewport of 440x320 and above, THE layout SHALL keep every HUD rectangle inside the viewport, outside the screen rect and free of overlap with other HUD rectangles.
 4. FOR every viewport of 440x320 and above, THE subtitle rectangle SHALL hold two lines at the minimum HUD font size.
 5. THE HUD font size SHALL NOT go below `HUD_FONT_MIN_PX`.

@@ -189,26 +189,33 @@ interface BarkQueue { push(b: Bark, now: number): void; next(now: number): Bark 
 ```ts
 type HudMode = 'monitor' | 'fourThree';
 interface HudLayout {
-  mode: HudMode; form: 'wide' | 'compact';
-  subtitle: Rect; banner: Rect; tracker: Rect; hint: Rect;   // viewport px
-  fontPx: number;
+  mode: HudMode; form: 'wide' | 'compact' | 'fourThree';
+  screen: HudRect; subtitle: HudRect; banner: HudRect; tracker: HudRect;   // viewport px
+  fontPx: number; lineHeightPx: number;
+  fits: boolean;   // false only below 440x320
 }
 function computeHudLayout(viewport: Size, mode: HudMode): HudLayout;
 ```
 
-Monitor mode:
+There is no separate `hint` rectangle: the opened hint tiers show inside the tracker, under their item.
 
-1. `fit = computeSceneFit(viewport, IMAGE_SIZE)`; the screen rect `S` in viewport px is `SCREEN_RECT * fit.scale + offset`.
-2. Free area = viewport minus `S`: left column width `S.x`, right column `viewport.width - S.right`, top band `S.y`, bottom band `viewport.height - S.bottom`. Letterbox space counts as free.
-3. If the larger side column is at least `HUD_SIDE_MIN_PX` (initial 220), the form is `wide`. Tracker goes to the wider column (left on a tie). Banner goes to the other column if it also fits, otherwise above the tracker. Subtitle goes to the bottom band, centred, width at most 720 px.
-4. Otherwise the form is `compact`. Subtitle goes to the larger of the top and bottom bands. Banner (one line) and the tracker chip go to the other band. The tracker list scrolls inside its rectangle. Nothing overlaps `S`.
-5. `fontPx` is 14 in `wide`, 13 in `compact`, never below `HUD_FONT_MIN_PX = 13`.
+Monitor mode, as built:
 
-At 440x320 the scene scale is about 0.229. Bands are about 74 px (top) and 56 px (bottom), side columns about 99 and 89 px. Two subtitle lines at 13 px need about 47 px, so the layout fits. The unit test checks this with the real constants.
+1. The screen rect `S` in viewport px comes from `computeSceneFit` and `SCREEN_RECT` (`screenRectInViewport`), the same constants as the scene.
+2. The free area is four disjoint regions: the left and right columns (full viewport height, letterbox included) and the top and bottom bands (the screen's width). Each region is inset by `HUD_MARGIN_PX = 8`, so a box never touches `S` or the viewport edge, and boxes in one region are stacked with the same gap.
+3. **Wide form** when the larger column is at least `HUD_SIDE_MIN_PX = 220`: the tracker has that column; the subtitle prefers the bottom band, then the top band, then the other column; the banner prefers the other column, then the top band, then the bottom band.
+4. **Compact form** otherwise: the subtitle prefers the larger band, the banner the other band, each falling back to the columns; the tracker takes the largest room left. This differs from the first draft ("banner and a one-line tracker in the bands"): at 569x320 the bottom band is 26px, too small for anything, so the compact form uses whichever regions have room. Requirement 7.2 is updated to match.
+5. The subtitle and banner are placed first, then the tracker takes all the room left in its region. A subtitle holds at least two lines (`subtitleMinHeight`), and up to six in a column under 300px wide, three elsewhere.
+6. `fontPx` is 14 in the wide form and 13 in the compact form (`HUD_FONT_MIN_PX`). The box padding is 3px, which keeps a two-line subtitle in the 62px bottom band at 1366x768.
+7. Property S2-P8 (`tests/core/hud-layout.prop.test.ts`) checks random viewports from 440x320 to 5000x3000 and a dense grid near the edge cases: every box inside the viewport, off `S`, clear of the others, at least 80px wide, and at its minimum height.
+
+Measured at 440x320: the subtitle is in the top band (235x58), the banner in the bottom band (235x30) and the tracker in the left column (83x245). At 1920x1080 and 1366x768 the subtitle is under the monitor, the tracker in the left column and the banner at the top of the right column.
 
 `fourThree` mode: desktop area `D` is the largest 4:3 rectangle in the viewport; tracker top left inside `D`, banner top centre, subtitle bottom of `D`. It is not tested and not in the definition of done.
 
-DOM: a `#hud` container fixed to the viewport, `pointer-events: none`, with children positioned from the layout and recomputed on resize (one update per animation frame, as in Core Req 2.1). The HUD is above `#stage` and below nothing else. Interactive children set `pointer-events: auto`.
+DOM: a `#hud` container fixed to the viewport (`z-index: 4`, below the intro's 5), `pointer-events: none`, with children positioned from the layout and recomputed on resize (one update per animation frame, as in Core Req 2.1). Only the tracker sets `pointer-events: auto`, and it is outside `S` in monitor mode. `mountHud` creates its own elements, so `index.html` needs no HUD markup.
+
+**HUD model and timing (as built).** `src/hud/hud-model.ts` is DOM-free and decides what shows at `now()`: the active objective's narration as a subtitle for `barkDurationMs(text)`, then its banner for `BANNER_MS`, then the tracker. Each step is recorded with `markIntroduced` only once it has been shown, so a reload mid-narration replays it and a reload after it replays nothing. While a narration shows, the bark queue is gated; a narration replaces a bark that is showing. `src/hud/hud.ts` renders the view every 200ms. The HUD starts when the desktop is ready (`src/game/stage2/hud-start.ts`, called from `main.ts`). In stage mode, `window.__webxorcism.time.advance(ms)` moves the HUD clock and `__webxorcism.hud().render()` renders at once, so checks need not wait out a narration.
 
 ### Text (string tables, localization style)
 
@@ -232,15 +239,15 @@ All player-facing text is outside the code. `objectives.ts` and `barks.ts` keep 
 
 ### Banner and tracker DOM
 
-- **Banner**: `<div id="hud-banner"><div class="skin" data-slot="banner-skin"><p class="title"></p></div></div>`. The title is set with `textContent`. The `.skin` element is the slot: the author's design replaces its CSS (and, if it needs one, a background image under `assets/`) without any change to the HUD code. Until then it is an undecorated block with the title. Dismissal timing is the constant `BANNER_MS` (open question P2). No label element and no badge element exist.
-- **Tracker**: `<section id="hud-tracker"><h2>objective name</h2><ul>` with one `<li>` per item. Each `<li>` holds a box element (`aria-hidden`), the goal text, a visually hidden "done" or "not done" text, and the "Need a hint?" button. A locked item shows its box dimmed with the text "locked". The box is filled and shows a check mark when the item is done, so state does not depend on colour. The header has no icon unless P3 says so. No count of done or total items is rendered anywhere, so there is no code path that formats a number for progress.
+- **Banner**: `<div id="hud-banner"><div class="skin" data-slot="banner-skin"><p class="title"></p></div></div>`. The title is set with `textContent`. The `.skin` element is the slot: the author's design replaces its CSS (and, if it needs one, a background image under `assets/`) without any change to the HUD code. Until then it is an undecorated block with the title. It dismisses itself after `BANNER_MS = 4000` (decision 14). No label element, badge or logo exists (decision 12).
+- **Tracker**: `<section id="hud-tracker"><h2>objective name</h2><ul>` with one `<li>` per item. Each `<li>` holds a box element (`aria-hidden`), the goal text, a visually hidden "done" or "not done" text, and the "Need a hint?" button. A locked item shows its box dimmed with the text "locked". The box is filled and shows a check mark when the item is done, so state does not depend on colour. The header is text only (decision 15). No count of done or total items is rendered anywhere, so there is no code path that formats a number for progress. Opened hint tiers show as a numbered list under the item; backtick spans become `<code>` elements, built as nodes. Rows are kept by item id and updated in place, so focus on a hint button survives a re-render. The interface words ("Need a hint?", the item states, the ARIA labels) are text keys under `hud.*` in `en.json`.
 
 ### Typography and CSP
 
-- Files: `assets/fonts/crimson-pro/CrimsonPro-{Regular,Italic,SemiBold}.woff2` (latin subset) plus `OFL.txt`. They are downloaded once by the developer from the upstream release, not at run time. The licence file is checked at download time for reserved font names.
-- `@font-face` rules live in `src/styles/hud.css`, with `font-display: swap` and a serif fallback stack.
-- `THIRD_PARTY_NOTICES.md` (listed in the core layout, not yet created) gets the OFL text and attribution.
-- `index.html` has no CSP meta tag yet. The font increment adds the policy from the core design (now with `font-src 'self'`) and checks the console. The e2e check fails on any `securitypolicyviolation` event.
+- Files (as built): `assets/fonts/crimson-pro/crimson-pro-latin-{400,600}-{normal,italic}.woff2` (Latin subset, about 75 KB together) plus `OFL.txt`, taken once from the Fontsource package `@fontsource/crimson-pro` 5.3.0, not loaded from Google Fonts. The licence declares no Reserved Font Name.
+- `@font-face` rules live in `src/hud/hud.css`, with `font-display: swap` and a serif fallback stack. Vite bundles the files, so they are served from our own origin.
+- `THIRD_PARTY_NOTICES.md` holds the attribution and the full OFL text.
+- `index.html` carries the core design's policy with `font-src 'self'`. `tools/e2e-hud.mjs` records `securitypolicyviolation` events from the first byte and fails on any, after waiting for the font to load; it also checks the font loaded from our origin and that the desktop iframe keeps its own font.
 
 ### Boot state machine (`src/core/boot.ts`, pure)
 

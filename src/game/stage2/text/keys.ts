@@ -28,6 +28,17 @@ export const textKey = {
   neutralBark: (n: number) => `bark.neutral.${n}`,
 } as const;
 
+/** The HUD's own interface words: labels, the hint action and the item states read by screen readers. */
+export const HUD_TEXT_KEYS = {
+  trackerLabel: 'hud.tracker.label',
+  subtitleLabel: 'hud.subtitle.label',
+  hintAction: 'hud.hint.action',
+  hintListLabel: 'hud.hint.list',
+  itemDone: 'hud.item.done',
+  itemOpen: 'hud.item.open',
+  itemLocked: 'hud.item.locked',
+} as const;
+
 export const objectiveText = (id: string, withOutro = false): ObjectiveText => ({
   title: textKey.objectiveTitle(id),
   narration: textKey.objectiveNarration(id),

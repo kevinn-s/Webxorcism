@@ -129,7 +129,7 @@ describe('en.json against the code', () => {
   });
 
   it('code uses no key twice under different definitions, and every key follows the naming scheme', () => {
-    const scheme = /^(objective\.[a-z0-9-]+\.(title|narration|outro)|item\.[a-z0-9-]+\.(goal|hint\.[123])|bark\.(generic\.[a-z-]+|[a-z-]+\.[a-z0-9-]+|neutral)\.(right|wrong|[1-9]))$/;
+    const scheme = /^(objective\.[a-z0-9-]+\.(title|narration|outro)|item\.[a-z0-9-]+\.(goal|hint\.[123])|bark\.(generic\.[a-z-]+|[a-z-]+\.[a-z0-9-]+|neutral)\.(right|wrong|[1-9])|hud\.[a-z]+\.[a-z]+)$/;
     expectNoViolations(Object.keys(table).filter((k) => !scheme.test(k)).map((k) => `${k}: does not follow the key scheme (objective.<id>.*, item.<id>.*, bark.<action>.<group>.<outcome>)`));
     expect(new Set(used).size).toBe(used.length);
   });
@@ -144,10 +144,11 @@ describe('en.json against the code', () => {
       }
     };
     walk(join(process.cwd(), 'src'));
-    const literal = /['"`]((?:objective|item|bark)\.[a-z0-9][a-z0-9.-]*)['"`]/g;
+    const literal = /['"`]((?:objective|item|bark|hud)\.[a-z0-9][a-z0-9.-]*)['"`]/g;
     const violations: string[] = [];
     for (const file of files) {
       for (const m of readFileSync(file, 'utf8').matchAll(literal)) {
+        if (/\.(ts|tsx|js|mjs|css|json|html)$/.test(m[1]!)) continue; // a file name in a comment, not a text key
         if (!(m[1]! in table)) violations.push(`${m[1]}: written in ${relative(process.cwd(), file)} but missing from en.json (every key used in code must exist)`);
       }
     }

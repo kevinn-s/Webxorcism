@@ -44,13 +44,13 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [x] 6.2 Bark triggers as structure only in `src/game/stage2/barks.ts` (action, records, detail, outcome, key; generic and neutral fallbacks). The lines are in `text/en.json` under `bark.*`
   - [x] 6.3 Property S2-P6 (queue bounds) in `tests/core/barks.test.ts`; S2-P7 (banned words) in `tests/game/stage2-text.test.ts` over every `bark.*` line
 
-- [ ] 7. HUD overlay, STOP AND REPORT
-  - [ ] 7.1 Ask P2 (banner dismissal) and, if still open, P3 (tracker star icon). Build the banner skin slot with plain text; the author supplies the skin later
-  - [ ] 7.2 `src/core/hud-layout.ts` and property S2-P8 including 440x320; `fourThree` branch marked untested
-  - [ ] 7.3 Fonts: download Crimson Pro `.woff2` and licence to `assets/fonts/crimson-pro/`, `@font-face`, notices file
-  - [ ] 7.4 Add the CSP meta tag from the core design with `font-src 'self'`; verify no `securitypolicyviolation` in the console before committing
-  - [ ] 7.5 `src/hud/`: narration and bark subtitles, banner, tracker, hint action, reduced motion, `aria-live`, focus, contrast check
-  - [ ] 7.6 e2e `tools/e2e-hud.mjs` at 1920x1080, 1366x768 and 440x320: HUD never intersects the screen rect, pointer clicks reach the desktop, the hint action opens one tier
+- [x] 7. HUD overlay, STOP AND REPORT
+  - [x] 7.1 Banner dismisses itself after `BANNER_MS = 4000` (decision 14); tracker header is text only, no icon (decision 15); the banner shows the title only in the `data-slot="banner-skin"` slot, no label, badge or logo (decision 12)
+  - [x] 7.2 `src/core/hud-layout.ts` (`computeHudLayout`, one function for both modes) and property S2-P8 in `tests/core/hud-layout.prop.test.ts` (random viewports from 440x320 up, plus a dense grid); the `fourThree` branch exists and is not tested (decision 3)
+  - [x] 7.3 Crimson Pro 400 and 600, normal and italic, Latin subset (`@fontsource/crimson-pro` 5.3.0) in `assets/fonts/crimson-pro/` with `OFL.txt`; `@font-face` in `src/hud/hud.css`; attribution and the full OFL text in `THIRD_PARTY_NOTICES.md`
+  - [x] 7.4 CSP meta tag in `index.html` with `font-src 'self'`. `tools/e2e-hud.mjs` records `securitypolicyviolation` events from the first byte and checks there are none after the font has loaded, at all three sizes
+  - [x] 7.5 `src/hud/hud-model.ts` (DOM-free: narration, then banner, then tracker; narration blocks barks; hints; idle highlight) and `src/hud/hud.ts` (DOM: `textContent` only, `aria-live` subtitle, keyed rows that keep focus, reduced motion). Started by `src/game/stage2/hud-start.ts` when the desktop is ready. HUD interface words are in `en.json` under `hud.*`. Tests: `tests/hud/hud-model.test.ts`
+  - [x] 7.6 `npm run e2e:hud` (`tools/e2e-hud.mjs`) at 1920x1080, 1366x768 and 440x320: the order narration, banner, tracker; boxes inside the viewport, off the screen rect and clear of each other; text wraps inside the tracker; desktop clicks reach the desktop; the hint action opens one tier; a right pin shows a bark; no numeric progress; contrast at least 4.5:1; font and CSP; reduced motion
 
 - [ ] 8. Boot state machine (pure, unwired)
   - [ ] 8.1 `src/core/boot.ts` per `design.md`

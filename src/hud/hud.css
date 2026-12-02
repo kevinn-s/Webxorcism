@@ -1,0 +1,238 @@
+/*
+ * The HUD around the monitor (stage2 Req 6, 9, 10). Crimson Pro is self-hosted (SIL OFL 1.1, see
+ * THIRD_PARTY_NOTICES.md); the desktop keeps its own bitmap font, because this stylesheet lives in the outer page.
+ */
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('../../assets/fonts/crimson-pro/crimson-pro-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('../../assets/fonts/crimson-pro/crimson-pro-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('../../assets/fonts/crimson-pro/crimson-pro-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('../../assets/fonts/crimson-pro/crimson-pro-latin-600-italic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+#hud {
+  /* Long words and paths break rather than spill out of a narrow box. */
+  overflow-wrap: anywhere;
+  --hud-ink: #ece6d6;
+  --hud-ink-muted: #bdb6a6;
+  --hud-panel: rgba(6, 8, 10, 0.86);
+  --hud-edge: rgba(236, 230, 214, 0.22);
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  /* The overlay never takes input; only the tracker does, and it sits outside the screen rect. */
+  pointer-events: none;
+  font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  font-size: var(--hud-font, 14px);
+  line-height: 1.35;
+  color: var(--hud-ink);
+}
+#hud > * {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+}
+#hud [hidden] {
+  display: none !important;
+}
+.hud-panel {
+  background: var(--hud-panel);
+  border: 1px solid var(--hud-edge);
+}
+#hud code {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.92em;
+  padding: 0 0.2em;
+  background: rgba(236, 230, 214, 0.1);
+  overflow-wrap: anywhere;
+}
+
+/* Subtitle: narration and barks, centred in its slot. */
+#hud-subtitle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+#hud-subtitle .hud-line {
+  margin: 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 3px 10px;
+  text-align: center;
+}
+#hud-subtitle[data-kind='narration'] .hud-line {
+  font-style: italic;
+}
+
+/* Banner: the objective title only, inside the skin slot the author's design replaces. */
+#hud-banner {
+  display: flex;
+  justify-content: center;
+  animation: hud-fade-in 300ms ease-out;
+}
+#hud-banner .skin {
+  padding: 3px 14px;
+  max-height: 100%;
+  overflow: hidden;
+}
+#hud-banner .title {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Tracker: the objective name, then one row per item with a checkbox. */
+#hud-tracker {
+  pointer-events: auto;
+  overflow-y: auto;
+  padding: 6px 10px 8px;
+  animation: hud-fade-in 300ms ease-out;
+}
+#hud-tracker h2 {
+  margin: 0 0 4px;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+#hud-tracker ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#hud-tracker > ul > li {
+  display: grid;
+  /* minmax(0, 1fr): the text column may shrink below its longest word in a narrow column, and then wraps. */
+  grid-template-columns: 1.1em minmax(0, 1fr);
+  column-gap: 0.45em;
+  padding: 3px 0;
+}
+#hud-tracker .box {
+  grid-row: 1;
+  box-sizing: border-box;
+  width: 0.95em;
+  height: 0.95em;
+  margin-top: 0.22em;
+  border: 1px solid var(--hud-ink);
+  font-size: 1em;
+  line-height: 0.9em;
+  text-align: center;
+}
+/* A done item is filled and shows a check mark, so its state never depends on colour alone (Req 9.4). */
+#hud-tracker li[data-status='done'] .box {
+  background: var(--hud-ink);
+}
+#hud-tracker li[data-status='done'] .box::after {
+  content: '\2713';
+  color: #0a0c0e;
+  font-weight: 600;
+}
+#hud-tracker li[data-status='done'] .goal {
+  color: var(--hud-ink-muted);
+}
+#hud-tracker li[data-status='locked'] .box {
+  border-style: dashed;
+  border-color: var(--hud-ink-muted);
+}
+#hud-tracker li[data-status='locked'] .goal {
+  color: var(--hud-ink-muted);
+}
+#hud-tracker .goal {
+  grid-column: 2;
+}
+/* The state word is read by screen readers; for a locked item it is also shown. */
+#hud-tracker .state {
+  grid-column: 2;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#hud-tracker li[data-status='locked'] .state {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 0.85em;
+  font-style: italic;
+  color: var(--hud-ink-muted);
+}
+#hud-tracker .hint {
+  grid-column: 2;
+  justify-self: start;
+  margin: 2px 0 0;
+  padding: 2px 6px;
+  min-height: 24px;
+  border: 1px solid var(--hud-edge);
+  background: transparent;
+  color: var(--hud-ink);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+#hud-tracker .hint:hover {
+  border-color: var(--hud-ink);
+}
+#hud-tracker .hint:focus-visible {
+  outline: 2px solid var(--hud-ink);
+  outline-offset: 2px;
+}
+/* Idle: the hint action is highlighted, never opened (Req 4.4). */
+#hud-tracker .hint.is-idle {
+  border-color: var(--hud-ink);
+  animation: hud-idle 1.6s ease-in-out infinite;
+}
+#hud-tracker .hints {
+  grid-column: 2;
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+  color: var(--hud-ink);
+  font-size: 0.92em;
+}
+#hud-tracker .hints li {
+  padding: 1px 0;
+}
+
+@keyframes hud-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hud-idle {
+  50% {
+    box-shadow: 0 0 0 2px rgba(236, 230, 214, 0.35);
+  }
+}
+/* Reduced motion: no fade and no pulse; the idle highlight stays as a static border (Req 4.5, 9.1). */
+@media (prefers-reduced-motion: reduce) {
+  #hud-banner,
+  #hud-tracker,
+  #hud-tracker .hint.is-idle {
+    animation: none;
+  }
+}

@@ -15,6 +15,9 @@ import { OBJECTIVES } from './game/stage2/objectives';
 import { STAGE2_RULES } from './game/stage2/rules';
 import { seedStage2Sim } from './game/stage2/sim-seed';
 import { STORY } from './game/stage2/story';
+import { createBarkController } from './game/stage2/bark-runtime';
+import { startHud } from './game/stage2/hud-start';
+import type { HudHandle } from './hud/hud';
 import { mountScene } from './scene/scene';
 import { deleteIndexedDb, planBoot, showStageError, VOLUME_DB } from './scene/stage';
 import './styles/main.css';
@@ -77,12 +80,20 @@ async function boot(): Promise<void> {
   // Objectives progress from game state alone: after every update the engine latches finished items and moves on.
   bindObjectives(store, OBJECTIVES, CHECKPOINTS, { onError: (itemId, e) => console.warn(`Objective item ${itemId} failed`, e) });
 
+  // HUD clock. Stage mode can move it forward (`__webxorcism.time.advance`) so checks need not wait out a narration.
+  let hudTimeOffset = 0;
+  const hudNow = () => Date.now() + hudTimeOffset;
+  const barks = createBarkController({ bus, store, now: hudNow });
+  let hud: HudHandle | null = null;
+
   // Test hook for stage scenarios (rule 6). It never exists outside stage mode.
   const hook = stage
     ? {
       store,
       bus,
       sim,
+      time: { advance: (ms: number) => void (hudTimeOffset += ms) },
+      hud: () => hud,
       applied: null as null | { id: string; problems: string[] },
       checkpoints: { list: CHECKPOINTS, resolve: (id: string) => resolveCheckpoint(CHECKPOINTS, id) },
     }
@@ -100,6 +111,8 @@ async function boot(): Promise<void> {
       : [];
     store.update((s) => ({ ...s, host: { ready: true, packagesFailed: failed } }));
     bus.emit('host:ready', { packagesFailed: failed });
+    // The HUD starts with the desktop, so the first narration plays when the player can see the machine.
+    if (!hud) hud = startHud({ store, barks, now: hudNow });
     if (checkpoint) {
       void applyCheckpointToDesktop(sys as unknown as DesktopLike, checkpoint).then((problems) => {
         if (problems.length) console.warn(`Checkpoint ${checkpoint.id} applied with problems:`, problems);

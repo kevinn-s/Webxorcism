@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050708" />
+    <!-- Core design "Security Considerations" (Core Req 18.4), with font-src for the self-hosted HUD font (stage2 Req 10.4). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-src 'self' https:; media-src 'self' data: blob:"
+    />
     <title>WEBXORCISM</title>
     <link rel="icon" href="data:," />
   </head>
