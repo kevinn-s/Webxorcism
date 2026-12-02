@@ -19,6 +19,9 @@ import type {
   SimState,
 } from './model';
 
+/** The most processes the sim holds. A fork stops at this. */
+export const MAX_PROCESSES = 200;
+
 export type SimResult = { ok: true } | { ok: false; reason: string; code?: string };
 
 export interface SimRule {
@@ -161,6 +164,15 @@ export function defaultReduce(s: SimState, a: SimAction): { state: SimState; res
       if (!p) return refuse(s, `The process "${a.pid}" not found.`);
       if (p.user === 'SYSTEM') return refuse(s, 'Access is denied.', 'access-denied');
       return done({ ...s, processes: s.processes.filter((x) => x.pid !== a.pid) });
+    }
+    case 'proc/spawn': {
+      // A fork: `count` copies of one process, each with a new pid. The machine holds at most MAX_PROCESSES.
+      const parent = s.processes.find((x) => x.pid === a.pid);
+      if (!parent) return refuse(s, `The process "${a.pid}" not found.`);
+      if (s.processes.length + a.count > MAX_PROCESSES) return refuse(s, 'The system cannot create another process.', 'process-limit');
+      let pid = s.processes.reduce((m, p) => Math.max(m, p.pid), 0);
+      const copies: SimProcess[] = Array.from({ length: a.count }, () => ({ ...parent, pid: (pid += 4), parentPid: parent.pid }));
+      return done({ ...s, processes: [...s.processes, ...copies] });
     }
     case 'service/stop': {
       const i = s.services.findIndex((x) => same(x.name, a.name));

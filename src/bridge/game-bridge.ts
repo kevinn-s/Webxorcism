@@ -14,6 +14,7 @@ import type { SeraEvents } from '../core/events';
 import { dispatchGameAction, type ActionResult } from '../core/game-actions';
 import type { GameState } from '../core/game-state';
 import { SELECTORS, changedSelectors, isSelectorName, type SelectorName, type SelectorResult } from '../core/selectors';
+import type { SimKernel } from '../core/sim/kernel';
 import type { Store } from '../core/store';
 
 export interface GameBridge {
@@ -21,6 +22,11 @@ export interface GameBridge {
   select<K extends SelectorName>(name: K): SelectorResult<K>;
   dispatch(action: unknown): ActionResult;
   subscribe(fn: (changed: readonly SelectorName[]) => void): Unsubscribe;
+  /**
+   * End a process from the Task Manager (`proc/end`, `by: 'gui'`). The sim decides; a refusal returns its reason
+   * ("Access is denied."). Apps get this one sim action only, not the sim kernel.
+   */
+  endProcess(pid: number): { ok: true } | { ok: false; reason: string };
 }
 
 export interface GameBridgeDeps {
@@ -28,6 +34,8 @@ export interface GameBridgeDeps {
   bus: EventBus<SeraEvents>;
   now: () => number;
   examiner: string;
+  /** The sim kernel, for `endProcess`. Without it, `endProcess` always refuses. */
+  sim?: SimKernel;
   onListenerError?: (e: unknown) => void;
 }
 
@@ -68,6 +76,12 @@ export function createGameBridge(deps: GameBridgeDeps): GameBridge {
       else if (!res.result.ok) bus.emit('game:action-refused', { reason: res.result.reason });
       // Return a fresh plain object: the caller lives in another realm and must not hold our internals.
       return res.result.ok ? { ok: true, changed: res.result.changed } : { ok: false, reason: res.result.reason };
+    },
+    endProcess(pid) {
+      if (!deps.sim) return { ok: false, reason: 'The process list is not available.' };
+      if (typeof pid !== 'number' || !Number.isInteger(pid) || pid < 0) return { ok: false, reason: 'The process id is not valid.' };
+      const res = deps.sim.step({ t: 'proc/end', pid, by: 'gui' });
+      return res.ok ? { ok: true } : { ok: false, reason: res.reason };
     },
     subscribe(fn) {
       if (typeof fn !== 'function') throw new TypeError('sys.game.subscribe: listener must be a function');

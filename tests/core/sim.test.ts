@@ -267,3 +267,34 @@ describe('ownership and the database slice (increment 9)', () => {
     }
   });
 });
+
+describe('proc/spawn (a fork)', () => {
+  const booted = run([{ t: 'net/set-lan', plugged: false }, { t: 'power/on' }, { t: 'boot', mode: 'normal' }]);
+  const web = booted.processes.find((p) => p.name === 'httpd.exe')!;
+
+  it('adds count copies of the parent with new, distinct pids', () => {
+    const out = simStep(booted, { t: 'proc/spawn', pid: web.pid, count: 3 }, STAGE2_RULES);
+    expect(out.result.ok).toBe(true);
+    const added = out.state.processes.slice(booted.processes.length);
+    expect(added).toHaveLength(3);
+    expect(added.every((p) => p.name === 'httpd.exe' && p.user === web.user && p.parentPid === web.pid)).toBe(true);
+    const pids = out.state.processes.map((p) => p.pid);
+    expect(new Set(pids).size).toBe(pids.length);
+  });
+
+  it('refuses a missing parent and a process table that would overflow', () => {
+    expect(simStep(booted, { t: 'proc/spawn', pid: 99999, count: 1 }).result.ok).toBe(false);
+    let s = booted;
+    for (let i = 0; i < 4; i++) s = simStep(s, { t: 'proc/spawn', pid: web.pid, count: 50 }).state;
+    expect(s.processes.length).toBeLessThanOrEqual(200);
+    expect(simStep(s, { t: 'proc/spawn', pid: web.pid, count: 50 }).result).toMatchObject({ ok: false, code: 'process-limit' });
+  });
+
+  it('a reboot clears the copies; validation bounds the count', () => {
+    const forked = simStep(booted, { t: 'proc/spawn', pid: web.pid, count: 5 }).state;
+    const again = replaySim(forked, [{ t: 'power/off' }, { t: 'power/on' }, { t: 'boot', mode: 'normal' }]);
+    expect(again.processes).toHaveLength(booted.processes.length);
+    for (const count of [0, 51, 1.5, '3']) expect(parseSimAction({ t: 'proc/spawn', pid: 4, count }).ok).toBe(false);
+    expect(parseSimAction({ t: 'proc/spawn', pid: 4, count: 50 }).ok).toBe(true);
+  });
+});

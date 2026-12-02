@@ -77,8 +77,8 @@ async function boot(): Promise<void> {
   });
   window.addEventListener('pagehide', () => autosave.flush());
 
-  const bridge = createGameBridge({ store, bus, now: () => Date.now(), examiner: STORY.examiner });
   const sim = createSimKernel({ store, bus, rules: STAGE2_RULES });
+  const bridge = createGameBridge({ store, bus, now: () => Date.now(), examiner: STORY.examiner, sim });
   // Objectives progress from game state alone: after every update the engine latches finished items and moves on.
   bindObjectives(store, OBJECTIVES, CHECKPOINTS, { onError: (itemId, e) => console.warn(`Objective item ${itemId} failed`, e) });
 

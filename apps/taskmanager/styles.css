@@ -1,0 +1,171 @@
+/*
+  Task Manager styles. Every selector starts with .tm so nothing leaks into the Win98 desktop or other apps.
+  Colours come from the host variables (--surface, --text) where they exist.
+*/
+.tm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 4px;
+  gap: 4px;
+}
+.tm *,
+.tm *::before,
+.tm *::after {
+  box-sizing: border-box;
+}
+.tm button {
+  font: inherit;
+  color: var(--text);
+}
+.tm [hidden] {
+  display: none !important;
+}
+.tm :focus-visible {
+  outline: 1px dotted var(--text);
+  outline-offset: -3px;
+}
+.tm-tabs {
+  display: flex;
+  gap: 2px;
+  padding-left: 4px;
+}
+.tm-tab {
+  padding: 3px 10px;
+  border: 2px solid;
+  border-color: #fff #404040 transparent #fff;
+  background: var(--surface);
+  margin-bottom: -2px;
+  position: relative;
+}
+.tm-tab.active {
+  z-index: 1;
+  padding-bottom: 5px;
+  font-weight: bold;
+}
+.tm-panels {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  padding: 6px;
+}
+.tm-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tm-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  color: #000;
+  border: 2px solid;
+  border-color: #404040 #fff #fff #404040;
+}
+.tm-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tm-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font-weight: normal;
+  padding: 2px 6px;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  white-space: nowrap;
+}
+.tm-sortable {
+  cursor: default;
+}
+.tm-sortable[aria-sort='ascending']::after {
+  content: ' \25B2';
+  font-size: 8px;
+}
+.tm-sortable[aria-sort='descending']::after {
+  content: ' \25BC';
+  font-size: 8px;
+}
+.tm-table td {
+  padding: 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tm-table tr.selected td {
+  background: #000080;
+  color: #fff;
+}
+.tm-col-status {
+  width: 120px;
+}
+.tm-col-image {
+  width: 36%;
+}
+.tm-col-user {
+  width: 20%;
+}
+.tm-col-num {
+  width: 14%;
+  text-align: right;
+}
+.tm-hung {
+  font-weight: bold;
+}
+.tm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.tm-button {
+  min-width: 80px;
+  padding: 3px 8px;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: var(--surface);
+}
+.tm-button:disabled {
+  color: #808080;
+}
+.tm-perf {
+  gap: 8px;
+}
+.tm-group {
+  margin: 0;
+  padding: 4px 8px 8px;
+  border: 1px solid #808080;
+}
+.tm-graph {
+  display: block;
+  width: 100%;
+  height: 80px;
+  border: 2px solid;
+  border-color: #404040 #fff #fff #404040;
+  background: #000;
+}
+.tm-meter-text {
+  margin-top: 4px;
+}
+.tm-status {
+  padding: 2px 6px;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

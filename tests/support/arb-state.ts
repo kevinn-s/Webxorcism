@@ -82,6 +82,7 @@ export const arbSimAction: fc.Arbitrary<SimAction> = fc.oneof(
   fc.tuple(fc.constantFrom('backdoor-1337', 'backdoor-4444', 'builtin-http', 'nope'), arbBool).map(([id, enabled]): SimAction => ({ t: 'fw/set-rule-enabled', id, enabled })),
   fc.constantFrom('backdoor-1337', 'backdoor-4444', 'builtin-http', 'nope').map((id): SimAction => ({ t: 'fw/delete-rule', id })),
   fc.tuple(fc.constantFrom(4, 28, 32, 100, 9999), fc.constantFrom<'gui' | 'kill'>('gui', 'kill')).map(([pid, by]): SimAction => ({ t: 'proc/end', pid, by })),
+  fc.record({ pid: fc.constantFrom(4, 28, 100, 9999), count: fc.integer({ min: 1, max: 50 }) }).map(({ pid, count }): SimAction => ({ t: 'proc/spawn', pid, count })),
   arbName.map((name): SimAction => ({ t: 'service/delete', name })),
   arbName.map((name): SimAction => ({ t: 'service/stop', name })),
   arbName.map((name): SimAction => ({ t: 'task/delete', name })),

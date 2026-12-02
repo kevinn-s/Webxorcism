@@ -448,7 +448,7 @@ async function boot() {
   registerExplorer(sys);
   registerBrowser(sys);
   installShell(sys);
-  const modules = [['accessories', 'registerAccessories'], ['paint', 'registerPaint'], ['games', 'registerGames'], ['media', 'registerMedia'], ['system', 'registerSystem'], ['utilities', 'registerUtilities'], ['centaury-sentinel', 'registerCentaurySentinel'], ['log-viewer', 'registerLogViewer'], ['forensics', 'registerForensics'], ['event-viewer', 'registerEventViewer'], ['netpanel', 'registerNetPanel'], ['terminal', 'registerTerminal']];
+  const modules = [['accessories', 'registerAccessories'], ['paint', 'registerPaint'], ['games', 'registerGames'], ['media', 'registerMedia'], ['system', 'registerSystem'], ['utilities', 'registerUtilities'], ['centaury-sentinel', 'registerCentaurySentinel'], ['log-viewer', 'registerLogViewer'], ['forensics', 'registerForensics'], ['event-viewer', 'registerEventViewer'], ['netpanel', 'registerNetPanel'], ['terminal', 'registerTerminal'], ['taskmanager', 'registerTaskManager']];
   const results = await Promise.allSettled(modules.map(async ([name, method]) => {
     const m = await import('./packages/' + name + '/index.js');
     m[method](sys);
