@@ -29,7 +29,12 @@ Approved by the user. These are fixed; change them only by asking.
 | 20 | Phase 3 order: copy the `.bat` and `msupd32.exe` to Triage and defang, delete the live originals, then delete `wdog.exe` and `apache_helper.exe` after `attrib -r -s -h`. Both services get a 7045 inside the window, and Persistence accepts either. | Approved |
 | 21 | Housekeeping: one commit per increment. The stale `dummy-non-existing-folder/` is deleted in its own commit. | Approved |
 | 22 | Player-facing text lives in string tables, one file per language under `src/game/stage2/text/` (`en.json` first). Code refers to text by key only; `objectives.ts` and `barks.ts` keep structure. Placeholders such as `{task}` and `{path}` follow the story data. One source of truth: `content.md` keeps structure only, and a generated copy is available with `npm run text:export`. | Approved |
-| P4 | Hint tier 3 may give the exact answer, on request only. | PENDING. Provisional: yes. |
+| 23 | Hint tier 3 gives the exact answer, on request only. The drafted tier 3 lines (`item.<id>.hint.3` in `en.json`) are final once the author has read them. | Approved. Lines await the author's read (task 5.5) |
+| 24 | Hint tiers: tier 1 names the app or area to use (Terminal, Forensic Viewer, Event Viewer, ...) and never a command name; command names start in tier 2; tiers 1 and 2 contain no command syntax (flags, operators, command lines); tier 3 may. The tests enforce each part with a message naming the key. | Approved |
+| 25 | The banned bark words are `correct`, `wrong` and `incorrect`. `right` is allowed. | Approved |
+| 26 | Gameplay rules from increment 4: repairing the disk before the salvage erases the surviving Shadow Copy; the first power-on ignores F8; the dropper and the payload cannot be deleted until a defanged copy exists; Account Creation also accepts the two `net.exe` process records; the other drafted behaviours in the increment 4 report. | Approved |
+| 27 | The stand-in discovery ids in `src/game/stage2/discoveries.ts` (database, credential, netstat and web ids) are placeholders for slices that do not exist yet. They are replaced when those slices exist: see tasks 11c and 11d. | Approved |
+| P4 | Hint tier 3 may give the exact answer, on request only. | Resolved by decision 23. |
 | P5 | HUD stays outside the 4:3 picture filter. | PENDING. Applies only once Core Req 23 exists. |
 | P6 | Core Open Questions 11 (error prefix `bash:`), 12 (accept `C:\...` paths by translating to the POSIX mapping), 14 (`apache2` and `httpd.exe` as one process with two names), 15 (settable file times). | PENDING. Ask before increment 9. |
 | P7 | Registry Editor (P-06) and Scheduled Tasks (P-07): needed, or Terminal only? | PENDING. Provisional: Terminal only. Ask before increment 11. |
@@ -144,6 +149,18 @@ function idleItems(s: GameState, lastChange: Readonly<Record<ItemId, number>>, n
 
 The idle timer lives in the HUD layer with an injected `Clock`. It records the last time any selector in an item's `watches` changed value, and `idleItems` returns items past the idle time. The tracker only uses that list to highlight the hint action.
 
+**As built (increment 5, `src/core/objectives/`).** Differences from the sketch above:
+
+- `evaluate(defs, state, checkpoints, opts)` takes the checkpoint list and needs no `Selectors` argument: a predicate gets `read(selectorName)`, built from `core/selectors.ts`. A predicate that throws counts as not done and is reported through `opts.onError`.
+- **A reached checkpoint completes its objectives.** An objective whose checkpoint order is at or below `core:checkpoint` is complete and its items are latched. A stage jump therefore starts with the earlier objectives done and needs no replay, and the Phase 1 start state (`s2-safe-mode`) is complete without a player. The Phase 1 predicates are also true in the sim at that checkpoint (a test checks both).
+- **One call can cascade.** After an objective completes, the next one is evaluated in the same call, so several already-satisfied objectives finish together. `active` is the first objective that is not complete, or null at the end.
+- **Items unlock each other in one pass.** Latching repeats until nothing changes, so an item whose dependency latches in the same pass is evaluated too. A locked item is never latched, even if its predicate is already true.
+- `openHint(defs, state, itemId)` opens one tier, and only for an item that is open now: in the active objective, not done, not locked. It returns `{ ok, state, tier }` or `{ ok: false, reason }` with `unknown-item`, `not-available` or `all-open`. `openedHintKeys(item, state)` returns the tiers opened so far. Nothing else writes `game.hints`.
+- `idleItems` returns open items with a tier left whose watched state has not changed for `IDLE_HINT_MS` (4 minutes). `refreshActivity` keeps the per-item last-change times: it stamps an open item the first time it is seen and again when a selector in `watches` changes. An item with no stamp is never idle.
+- `pendingIntro` and `markIntroduced` give the HUD the order narration, then banner, then nothing. The banner cannot be recorded before the narration. The record is in the save, so a reload replays nothing.
+- `bindObjectives(store, defs, checkpoints)` runs `evaluate` after every store update; `main.ts` binds it. `GameState.game.watch` is read by predicates but is filled by the volume bridge in increment 10 and 11; until then the Phase 3 and 4 file checks are exercised by tests that set it directly.
+- The bundle now carries the evidence image data (`apps/forensics/data/evidence.js`) through `salvage.ts`. If its size matters, the salvage sets can be generated at build time later.
+
 ### Bark engine (pure planner, then queue)
 
 ```ts
@@ -157,7 +174,7 @@ interface BarkQueue { push(b: Bark, now: number): void; next(now: number): Bark 
 - Lookup order: the entry for (action, record, detail, outcome), then the generic line `bark.generic.<action>.<outcome>`; repeated wrong actions rotate through `bark.neutral.1..4` without repeating the last line.
 - Queue: dedupe key `action|record|outcome`; a repeat inside `BARK_DEDUPE_MS` is dropped; minimum gap `BARK_MIN_GAP_MS` between subtitles; at most one pending bark (a newer one replaces an older pending one); a narration line is never interrupted and blocks barks while shown.
 - Constants (initial): `BARK_MIN_GAP_MS = 2500`, `BARK_DEDUPE_MS = 30000`, subtitle on-screen time `max(2500, 60 ms per character)`.
-- Only barks with `outcome = 'right'` use the uneasy tone, except where the story wants a trap to read as ordinary (the tone is in the text, not in the engine). Text never uses the words "correct", "wrong", "right", "incorrect"; `tests/game/stage2-text.test.ts` scans every `bark.*` line of every language file.
+- Only barks with `outcome = 'right'` use the uneasy tone, except where the story wants a trap to read as ordinary (the tone is in the text, not in the engine). Text never uses the words "correct", "wrong" or "incorrect" (decision 25); `tests/game/stage2-text.test.ts` scans every `bark.*` line of the language file.
 
 ### HUD layout (`src/core/hud-layout.ts`, pure)
 
@@ -199,8 +216,9 @@ All player-facing text is outside the code. `objectives.ts` and `barks.ts` keep 
   2. `en.json` has no unused key;
   3. every item has a goal and three hint tiers;
   4. hint tiers 1 and 2 contain no command syntax (a flag such as `/v` or `-r`, a shell operator, or a command line inside a code span); tier 3 may;
-  5. no bark uses the words correct, wrong, incorrect or right;
-  6. tracker goals contain no command syntax, banner titles carry no "New Objective!" wording, narration is one short line, a bark is one line.
+  5. hint tier 1 names an app or area (the Terminal, the Forensic Viewer, the Event Viewer, ...) and never a command name; command names start in tier 2 (decision 24);
+  6. no bark uses the words correct, wrong or incorrect (decision 25);
+  7. tracker goals contain no command syntax, banner titles carry no "New Objective!" wording, narration is one short line, a bark is one line.
 - **Not text.** Logs, file contents, event descriptions and the Terminal's output belong to the story file and the commands, not to these tables.
 - **Predicates and discovery ids** that have no slice yet (database, web, the Forensic Viewer's loaded disk) use ids from `discoveries.ts`; the game module records them when the matching command succeeds.
 
@@ -281,7 +299,7 @@ Each checkpoint holds the seeded state plus, for later ones, the delta that the 
 - **S2-P4 Set items**: a set item is done iff the chosen set contains every required id and no forbidden id.
 - **S2-P5 One hint tier at a time**: `openHint` raises the tier by exactly 1 up to 3 and never lowers it; no other function changes `hints`.
 - **S2-P6 Bark queue bounds**: for every input sequence, displayed barks are at least `BARK_MIN_GAP_MS` apart, no key repeats inside `BARK_DEDUPE_MS`, pending length is at most 1, and no bark is shown during a narration line.
-- **S2-P7 Bark wording**: no bark text contains the words "correct", "wrong", "incorrect" or "right" (case-insensitive, whole word).
+- **S2-P7 Bark wording**: no bark text contains the words "correct", "wrong" or "incorrect" (case-insensitive, whole word).
 - **S2-P8 HUD layout**: for every viewport of at least 440x320, in monitor mode every rectangle lies inside the viewport, does not intersect the screen rect and does not intersect another HUD rectangle; the subtitle rectangle holds two lines at `fontPx`.
 - **S2-P9 Boot machine closure**: from any event sequence, the state is a valid `BootState`; `ready` is reachable only through `loading`; a `loading` of 15 s or more without `desktop-ready` ends in `fatal`; with `skipPost` the `post` state is never entered.
 - **S2-P10 Boot Stage 2 flow**: attempt 1 with `f8-pressed` still reaches `hang`; after a hold of at least 5000 ms and a second power-on, `f8-pressed` then `menu-choose safe` reaches `ready` with mode `safe`.
@@ -294,11 +312,11 @@ Each checkpoint holds the seeded state plus, for later ones, the delta that the 
 2. ~~Execution slot versus s2-origin~~: resolved by decision 17.
 3. ~~No malware samples in the evidence image~~: resolved in increment 4. The evidence image has the stager and the three MZ files under `WINDOWS\Temp` and `WINDOWS\system32`; the checkpoint writes them to the volume. The Triage folder is created by the player.
 4. **Repair items.** `sfc`, `chkdsk`, `bootrec` and the directory unlock are in the plot's Phase 3 but not in the draft table's done-when. `content.md` adds them to `s2-restore`.
-5. **F8 on the first boot** is ignored (plot: "flashes and passes"). Confirm.
-6. **Deleting a binary before keeping a sample** is denied by a sim rule. Confirm that denial is the wanted behaviour and not a free choice with consequences.
+5. ~~F8 on the first boot~~: resolved by decision 26 (ignored).
+6. ~~Deleting a binary before keeping a sample~~: resolved by decision 26 (denied by a sim rule).
 7. ~~Task and service names~~: resolved by decision 19.
 8. **Checkpoint order values** (0, 1 to 99, 100 and up) are a proposal.
-9. **Repair erases the Shadow Copies.** Increment 4 implements the plot's reason for salvaging first (2.4): a `sfc` or `chkdsk` that repairs something erases the surviving Shadow Copy. Confirm this is wanted, and what the player should see in the Forensic Viewer if they repair early (increment 10).
+9. **Repair erases the Shadow Copies.** Increment 4 implements the plot's reason for salvaging first (2.4): a `sfc` or `chkdsk` that repairs something erases the surviving Shadow Copy. Approved by decision 26. Still open for increment 10: what the player sees in the Forensic Viewer if they repair early (the Previous Versions tab is empty).
 10. **Removing one Boot Execute entry.** `reg delete` has no syntax for one entry of a multi-string value. Increment 9 picks the form (for example `reg delete <key> /v BootExecute /d "autocheck apache_helper"`).
 11. **Netpanel placeholder data.** `apps/netpanel/data/network.js` still has the placeholder rules. Increment 10 seeds the panel from the sim slice.
 12. **Boot hang and `lanAtPowerOn`.** The sim records the cable state at the latest power-on. The objective `iso-1` latches the first time it is true, so a later power cycle with the cable back in cannot undo it.

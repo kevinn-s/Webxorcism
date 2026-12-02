@@ -34,8 +34,24 @@ function expectNoViolations(violations: string[]) {
 // ---------------------------------------------------------------------------------------------------------
 // The rules, as functions, so each can be tested on its own
 
-const BANNED_WORDS = /\b(correct|wrong|incorrect|right)\b/i;
+const BANNED_WORDS = /\b(correct|wrong|incorrect)\b/i;
 const bannedWord = (s: string) => BANNED_WORDS.exec(s)?.[1] ?? null;
+
+/**
+ * Command names. Names that are not English words are flagged anywhere; names that are ("find", "copy", "net",
+ * "move") only as "the X command" or inside a code span, so "Copy before you delete." is fine in tier 1.
+ */
+const DISTINCT_COMMANDS = 'schtasks|tasklist|attrib|takeown|icacls|sfc|chkdsk|bootrec|rmdir|netstat|mysql|mysqldump|vssadmin|grep|regedit';
+const SHARED_COMMANDS = 'sc|reg|net|find|del|cat|ls|cp|mv|rm|hash|unzip|copy|move|md5sum|sha1sum';
+const COMMAND_NAME = new RegExp(
+  `\\b(?:${DISTINCT_COMMANDS})\\b|\\b(?:${SHARED_COMMANDS})\\s+command\\b|\`(?:${DISTINCT_COMMANDS}|${SHARED_COMMANDS})\``,
+  'i',
+);
+const commandName = (s: string) => COMMAND_NAME.exec(s)?.[0] ?? null;
+
+/** The apps and areas a tier 1 hint may point at. */
+const AREA_NAME = /\b(Terminal|Event Viewer|Forensic Viewer|Network & Firewall|Notepad|Explorer|Incident Report|Browser|boot menu|behind the machine)\b/;
+const areaName = (s: string) => AREA_NAME.exec(s)?.[1] ?? null;
 
 const COMMANDS = 'schtasks|tasklist|sc|reg|net|attrib|takeown|icacls|sfc|chkdsk|bootrec|rmdir|netstat|mysql|vssadmin|find|grep|cat|ls|cp|mv|rm|del|hash|unzip';
 const FLAG = /(?:^|\s)(\/[A-Za-z]{1,2}|-{1,2}[A-Za-z][A-Za-z0-9-]*)(?=\s|$|[.,;:)`"])/;
@@ -59,9 +75,38 @@ describe('the rule checks catch what they are meant to catch', () => {
       expect(commandSyntax(ok), ok).toBeNull();
   });
 
-  it('banned words: whole words only, any case', () => {
-    for (const bad of ['That is correct.', 'Wrong one.', 'Right away', 'an incorrect guess']) expect(bannedWord(bad), bad).not.toBeNull();
-    for (const ok of ['Copyrighted', 'Strange...', 'It is a normal request.', 'Brighten up', 'corrected']) expect(bannedWord(ok), ok).toBeNull();
+  it('banned words: correct, wrong and incorrect, as whole words, any case', () => {
+    for (const bad of ['That is correct.', 'Wrong one.', 'an incorrect guess', 'WRONG']) expect(bannedWord(bad), bad).not.toBeNull();
+    for (const ok of ['Copyrighted', 'Strange...', 'It is a normal request.', 'corrected', 'Right away', 'The right door.', 'wrongdoing']) expect(bannedWord(ok), ok).toBeNull();
+  });
+
+  it('command names: found as bare names, "the X command" and code spans; ordinary words are not', () => {
+    for (const bad of [
+      'Run schtasks and look.',
+      'Accounts are removed with the net command.',
+      'The find command can do that.',
+      'Use `reg` for it.',
+      'The mysql client reads it.',
+      'Then chkdsk.',
+    ])
+      expect(commandName(bad), bad).not.toBeNull();
+    for (const ok of [
+      'Copy before you delete.',
+      'Find the account the attacker created.',
+      'The Terminal can list what is running.',
+      'The database client in the Terminal.',
+      'The Network & Firewall panel.',
+      'Look for a net of connections, and the move you want to make.',
+      'The registry holds three places.',
+    ])
+      expect(commandName(ok), ok).toBeNull();
+  });
+
+  it('areas: the apps and places a tier 1 hint may point at', () => {
+    for (const ok of ['The Terminal can show it.', 'The Forensic Viewer shows bytes.', 'The cables behind the machine.', 'The boot menu, early in startup.', 'The Network & Firewall panel.'])
+      expect(areaName(ok), ok).not.toBeNull();
+    for (const bad of ['Some folders refuse you.', 'Services that start with the machine.', 'A text file that rewrites names.'])
+      expect(areaName(bad), bad).toBeNull();
   });
 });
 
@@ -134,10 +179,28 @@ describe('items and objectives', () => {
       ([1, 2] as const).forEach((tier) => {
         const key = textKey.itemHint(item.id, tier);
         const found = commandSyntax(text(key));
-        if (found) violations.push(`${key}: tier ${tier} contains command syntax "${found}" (tiers 1 and 2 give direction and method, not commands)`);
+        if (found) violations.push(`${key}: tier ${tier} contains command syntax "${found}" (tiers 1 and 2 give direction and method, not flags, operators or command lines)`);
       });
     }
     expectNoViolations(violations);
+  });
+
+  it('hint tier 1 names the app or area and never a command name; command names start in tier 2', () => {
+    const violations: string[] = [];
+    for (const item of ALL_ITEMS) {
+      const key = textKey.itemHint(item.id, 1);
+      const line = text(key);
+      const command = commandName(line);
+      if (command) violations.push(`${key}: tier 1 names the command "${command}" (tier 1 names the app or area only; move command names to tier 2)`);
+      if (!areaName(line))
+        violations.push(`${key}: tier 1 names no app or area (tier 1 says where to look, for example the Terminal, the Forensic Viewer or the Event Viewer)`);
+    }
+    expectNoViolations(violations);
+  });
+
+  it('at least some tier 2 lines name the command to use, so the move from tier 1 to tier 2 adds something', () => {
+    const named = ALL_ITEMS.filter((i) => commandName(text(textKey.itemHint(i.id, 2))));
+    expect(named.length).toBeGreaterThanOrEqual(15);
   });
 
   it('every objective has a title and a one-line narration, and only the last has an outro', () => {
@@ -164,11 +227,11 @@ describe('items and objectives', () => {
 describe('barks', () => {
   const barkKeys = Object.keys(table).filter((k) => k.startsWith('bark.'));
 
-  it('no bark uses a banned word (correct, wrong, incorrect, right)', () => {
+  it('no bark uses a banned word (correct, wrong, incorrect)', () => {
     expectNoViolations(
       barkKeys.flatMap((k) => {
         const hit = bannedWord(text(k));
-        return hit ? [`${k}: bark says "${hit}" (barks never say correct, wrong, incorrect or right)`] : [];
+        return hit ? [`${k}: bark says "${hit}" (barks never say correct, wrong or incorrect)`] : [];
       }),
     );
   });
@@ -309,14 +372,28 @@ describe('the text loader', () => {
 
   it('a missing key returns the key and is reported once; another language falls back to English', () => {
     const problems: string[] = [];
-    const t = createText({}, { onProblem: (m) => problems.push(m), tables: { en: { 'a.b': 'English' }, de: { 'c.d': 'Deutsch' } }, locale: 'de' });
-    expect(t.get('c.d')).toBe('Deutsch');
+    const t = createText({}, { onProblem: (m) => problems.push(m), tables: { en: { 'a.b': 'English' }, xx: { 'c.d': 'Other' } }, locale: 'xx' });
+    expect(t.get('c.d')).toBe('Other');
     expect(t.get('a.b')).toBe('English');
     expect(t.get('x.y')).toBe('x.y');
     expect(t.get('x.y')).toBe('x.y');
     expect(problems).toHaveLength(1);
     expect(t.has('x.y')).toBe(false);
     expect(Object.keys(TEXT_TABLES)).toEqual(['en']);
+  });
+});
+
+describe('the English fallback with a partial in-memory table', () => {
+  it('a table that defines one key overrides it, and every other real key still resolves from English without a warning', () => {
+    const problems: string[] = [];
+    const partial = { 'item.pe-2.goal': 'Override used only by this test' };
+    const t = createText(params, { locale: 'partial', tables: { en: table, partial }, onProblem: (m) => problems.push(m) });
+    expect(t.get('item.pe-2.goal')).toBe('Override used only by this test');
+    expect(t.get('item.pe-3.goal')).toBe(text('item.pe-3.goal'));
+    expect(t.get('item.er-4.hint.3')).toBe(text('item.er-4.hint.3')); // placeholders are filled on the fallback path too
+    expect(t.has('item.pe-3.goal')).toBe(true);
+    expect(problems).toEqual([]);
+    expect(Object.keys(TEXT_TABLES)).toEqual(['en']); // no second language ships
   });
 });
 

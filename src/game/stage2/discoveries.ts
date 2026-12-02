@@ -2,8 +2,11 @@
  * Discovery ids that are not part of the malware catalog. A discovery is a recorded fact that the player surfaced
  * something (stage2 Req 2.5); the catalog items carry their own ids (`task:NetInterfaceCheck`, `port:1337`, ...).
  *
- * The Phase 4 ids stand in for the database and web slices, which come with their phase (increment 11c, 11d):
- * the game module records them when the matching command or provider succeeds.
+ * STAND-INS: `dbCleanImported`, `dbBackupUserDropped`, the three `*PasswordRotated` ids, `wpKeysRotated`,
+ * `netstatClean` and `siteVerified` replace state the sim does not have yet (database, credentials, connections,
+ * web server). They are replaced by predicates over those slices in tasks 11c and 11d (decision 27); nothing records
+ * them today. `processesChecked`, `diskSourceAdded` and `backupHashVerified` are real facts that a command or an app
+ * will record (increments 9 and 10).
  */
 export const DISCOVERY = {
   /** `tasklist /svc` ran and showed no rogue process. */

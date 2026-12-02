@@ -76,12 +76,13 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 
 #### Acceptance Criteria
 
-1. EACH item SHALL have three hint tiers: 1 direction (which tool), 2 method (what to look for), 3 answer.
+1. EACH item SHALL have three hint tiers: 1 direction, 2 method, 3 answer. TIER 1 SHALL name the app or area to use (for example the Terminal, the Forensic Viewer or the Event Viewer) and SHALL NOT name a command. TIER 2 SHALL say what to look for and MAY name a command, but SHALL contain no command syntax (flags, operators or command lines). TIER 3 MAY give the exact answer.
 2. THE tracker SHALL show a "Need a hint?" action per item. EACH use SHALL open the next tier of that item only.
 3. THE game SHALL store the highest opened tier per item in GameState, and an opened tier SHALL stay readable.
 4. WHEN an item has had no change in the state it watches for the idle time (default 4 minutes), THE tracker MAY highlight the hint action. THE tracker SHALL NOT open or reveal any tier on its own.
 5. WHERE the idle highlight is shown and the player has chosen reduced motion, THE highlight SHALL be static.
-6. THE tier 3 text MAY state the exact answer. It SHALL be shown only on request. (Decision 5 is PENDING, see the decision record.)
+6. THE tier 3 text states the exact answer. It SHALL be shown only on request (decision 23).
+7. AN item SHALL offer a hint only while it is open: in the active objective, not done, and not locked by a dependency.
 
 ### Requirement 5: Barks (diegetic feedback)
 
@@ -252,5 +253,5 @@ Out of scope here: the boot screens (the user has not made them), the 4:3 view m
 1. THE narration, banner titles, tracker goals, hint tiers, bark lines and generic fallback barks SHALL be stored in one string table file per language under `src/game/stage2/text/`, starting with `en.json`.
 2. THE objective and bark definitions SHALL refer to text only by key and SHALL hold structure only: ids, predicates, dependencies and bark triggers.
 3. A line MAY contain `{placeholders}` for names that come from the story file, and THE values SHALL be read from the story data, so the text follows the data.
-4. THE tests SHALL fail, naming the key and the rule, WHEN a key used in code is missing from `en.json`, WHEN `en.json` has a key no code uses, WHEN an item lacks a goal or one of its three hint tiers, WHEN hint tier 1 or 2 contains command syntax, or WHEN a bark uses the word correct, wrong, incorrect or right.
+4. THE tests SHALL fail, naming the key and the rule, WHEN a key used in code is missing from `en.json`, WHEN `en.json` has a key no code uses, WHEN an item lacks a goal or one of its three hint tiers, WHEN hint tier 1 or 2 contains command syntax, or WHEN a bark uses the word correct, wrong or incorrect, or WHEN hint tier 1 names no app or area or names a command.
 5. THE project SHALL keep one source of truth for the text. Any readable copy SHALL be generated from the string table.

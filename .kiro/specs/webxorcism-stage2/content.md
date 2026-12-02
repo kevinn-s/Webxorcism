@@ -13,7 +13,7 @@ To read all the text in order, next to the structure: `npm run text:export > /tm
 | `src/game/stage2/text/keys.ts` | The key scheme: `objective.<id>.title`, `item.<id>.hint.3`, `bark.<action>.<group>.right`, ... |
 | `apps/story/` | The story file: names, paths, times, event logs |
 
-Rules the tests enforce (`tests/game/stage2-text.test.ts`): every key used in code exists in `en.json`; `en.json` has no unused key; every item has a goal and three hint tiers; tiers 1 and 2 contain no command syntax; no bark uses the words correct, wrong, incorrect or right; every placeholder has a parameter and every parameter is used. Each failure names the key and the rule.
+Rules the tests enforce (`tests/game/stage2-text.test.ts`): every key used in code exists in `en.json`; `en.json` has no unused key; every item has a goal and three hint tiers; tiers 1 and 2 contain no command syntax; tier 1 names an app or area and never a command name; no bark uses the words correct, wrong or incorrect; every placeholder has a parameter and every parameter is used. Each failure names the key and the rule.
 
 ## Objectives
 

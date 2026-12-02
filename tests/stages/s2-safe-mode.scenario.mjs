@@ -27,7 +27,12 @@ export default {
     const saved = await page.evaluate(() => localStorage.getItem('webxorcism-stage:save') ?? '');
     check('the save keeps the sim action log, not the sim', saved.includes('"task/delete"') && !saved.includes('ev-sec-528-attacker') && saved.length < 20000, String(saved.length));
     const game = await page.evaluate(() => window.__webxorcism.store.getState().game);
-    check('no judgement or objective progress yet', Object.keys(game.judgements.tags).length === 0 && Object.keys(game.objectives.done).length === 0);
+    check('no judgement has been made yet', Object.keys(game.judgements.tags).length === 0 && Object.keys(game.judgements.pins).length === 0);
+    check(
+      'Phase 1 is complete and the timeline objective is active, narration not yet shown',
+      game.objectives.active === 's2-timeline' && Object.keys(game.objectives.done).sort().join() === 's2-isolate,s2-safe-mode' && Object.keys(game.objectives.introduced).length === 0,
+      JSON.stringify(game.objectives),
+    );
 
     check('the desktop uses the stage volume database', frame.url().includes('db=webxorcism-volume-stage'), frame.url());
 

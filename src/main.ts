@@ -6,10 +6,12 @@ import { createBus } from './core/bus';
 import { applyCheckpoint, resolveCheckpoint } from './core/checkpoint';
 import type { SeraEvents } from './core/events';
 import { defaultGameState, withPersisted, type GameState } from './core/game-state';
+import { bindObjectives } from './core/objectives/bind';
 import { bindAutosave, loadSave, type KeyValueStorage } from './core/save';
 import { createSimKernel, hydrateSim } from './core/sim/kernel';
 import { createStore } from './core/store';
 import { CHECKPOINTS } from './game/checkpoints';
+import { OBJECTIVES } from './game/stage2/objectives';
 import { STAGE2_RULES } from './game/stage2/rules';
 import { seedStage2Sim } from './game/stage2/sim-seed';
 import { STORY } from './game/stage2/story';
@@ -72,6 +74,8 @@ async function boot(): Promise<void> {
 
   const bridge = createGameBridge({ store, bus, now: () => Date.now(), examiner: STORY.examiner });
   const sim = createSimKernel({ store, bus, rules: STAGE2_RULES });
+  // Objectives progress from game state alone: after every update the engine latches finished items and moves on.
+  bindObjectives(store, OBJECTIVES, CHECKPOINTS, { onError: (itemId, e) => console.warn(`Objective item ${itemId} failed`, e) });
 
   // Test hook for stage scenarios (rule 6). It never exists outside stage mode.
   const hook = stage

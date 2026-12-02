@@ -33,11 +33,11 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [x] 4.6 Names approved (decisions 19 and 20). The seed: planted files and the poisoned `hosts` file in the `s2-isolate` checkpoint, evidence nodes for the four planted files, sim seed in `src/game/stage2/sim-seed.ts`. The Triage folder is not seeded: the player creates it
 
 - [ ] 5. Objective engine (pure)
-  - [ ] 5.1 Types, `evaluate`, latches, dependencies, `reach` on completion
-  - [ ] 5.2 Hint tiers: `openHint`, `idleItems`
+  - [x] 5.1 `src/core/objectives/engine.ts`: `evaluate` (latches, dependencies, `reach` on completion, a reached checkpoint completes its objectives), `itemStatus`, `pendingIntro`, `markIntroduced`; `bind.ts` runs it after every store update and `main.ts` binds it. Live check: `tests/stages/s2-timeline.scenario.mjs`
+  - [x] 5.2 `src/core/objectives/hints.ts`: `openHint` (one tier, open items only), `openedHintKeys`, `idleItems`, `refreshActivity`, `IDLE_HINT_MS`
   - [x] 5.3 Objective definitions as structure only in `src/game/stage2/objectives.ts` (ids, kinds, predicates, dependencies, watched selectors and paths, text keys), types in `src/core/objectives/types.ts`. All player-facing text is in `src/game/stage2/text/en.json`, found by key, with `{placeholders}` filled from the story (`text/params.ts`). Decision 22. Done ahead of the engine; 5.1 and 5.2 remain
-  - [ ] 5.4 Properties S2-P1 to S2-P5 (engine). The text rules are already tested in `tests/game/stage2-text.test.ts`: every key used exists, no unused key, three hint tiers per item, no command syntax in tiers 1 and 2, no banned word in a bark; each failure names the key and the rule
-  - [ ] 5.5 Ask P4 (tier 3 gives the exact answer, on request only) before the tier 3 lines are final. They are drafted in `en.json`
+  - [x] 5.4 Properties S2-P1 to S2-P5 and the engine tests in `tests/core/objectives.test.ts`, including a full scripted playthrough of all ten objectives. The text rules are in `tests/game/stage2-text.test.ts`: every key used exists, no unused key, three hint tiers per item, tier 1 names an app or area and no command, no command syntax in tiers 1 and 2, no banned word (correct, wrong, incorrect) in a bark, a fallback test with a partial in-memory table; each failure names the key and the rule
+  - [ ] 5.5 The author reads the tier 3 lines (`item.<id>.hint.3` in `en.json`; `npm run text:export` shows them all). Tier 3 gives the exact answer on request only (decision 23); the lines are final once read
 
 - [ ] 6. Bark engine
   - [ ] 6.1 `planBark`, `BarkQueue`, generic fallbacks
@@ -75,7 +75,16 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [ ] 11a. Phase 2 (`s2-timeline`, `s2-origin`, `s2-persistence`, `s2-salvage`), STOP AND REPORT
   - [ ] 11b. Phase 3 (`s2-eradicate`, `s2-restore`), STOP AND REPORT. Ask P7 first
   - [ ] 11c. Phase 4 (`s2-recover`), STOP AND REPORT
+    - [ ] Replace the stand-in discovery ids with real state once the database slice exists (decision 27). Each is a placeholder in `src/game/stage2/discoveries.ts` that nothing records yet:
+      - `db:clean-imported` (item rc-2): the `mysql` import of `db_clean.sql` removes the rogue WordPress admin and restores the edited post, so the predicate reads `wp_users` and `wp_posts` in the db slice.
+      - `db:backup-user-dropped` (rc-3): the predicate reads `backup@%` absent from the db accounts.
+      - `cred:db-root-rotated`, `cred:db-site-rotated`, `cred:wp-admin-rotated` (rc-4): the predicates read the three passwords differ from the originals.
+      - `cred:wp-config-keys-rotated` (rc-5): the predicate reads all eight keys and the database password line in `wp-config.php` differ from the originals (a `watch` hash of the file, or a parsed copy).
+      - `audit:netstat-clean` (rc-6): recorded when `netstat -ano` runs with no unauthorized connection and only expected listening ports. It needs the sim's `connections`, which the sim does not model yet (design.md "Shared contract").
+      - Remove each id from `discoveries.ts` as its predicate moves to a selector, and update `tests/core/objectives.test.ts` (the playthrough discovers them today).
+    - [ ] Also recorded by commands or apps, not stand-ins for a missing slice, and still to be wired: `scan:processes` (item pe-1, recorded by `tasklist` in increment 9), `source:local-disk-c` (sa-1, recorded by the Forensic Viewer in increment 10), `hash:web_clean_12nov` (re-1, recorded by the hash command in increment 9).
   - [ ] 11d. Phase 5 (`s2-close`, Incident Report app), STOP AND REPORT
+    - [ ] Replace the stand-in `web:verified` (item cl-2) with a predicate over the sim web server (`siteHealth()`: no 404 page and no injected page) plus a record that the Browser requested the home page after the recovery. The sim has no web slice yet (design.md "Shared contract: simulated system model", `SimWebServer`).
 
 - [ ] 12. Close the spec
   - [ ] 12.1 Update this spec to match what was built; list remaining open items
