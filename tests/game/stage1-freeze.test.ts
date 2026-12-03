@@ -3,7 +3,7 @@ import { SUFFIX, freezeWindow, isFrozen, unfreezeWindow, type FreezableWindow } 
 import { defaultGameState, type GameState } from '../../src/core/game-state';
 import { createStore } from '../../src/core/store';
 import { startFreezeWatch } from '../../src/game/stage1/freeze-start';
-import { FREEZE_MAX_MS, FREEZE_MIN_MS, HORROR_SEEN_FLAG, SITE_FIXED_FLAG, freezeDelay, isHorrorUrl, siteIsModified } from '../../src/game/stage1/site';
+import { FREEZE_MAX_MS, FREEZE_MIN_MS, HORROR_SEEN_FLAG, SITE_FIXED_FLAG, freezeDelay, siteIsModified } from '../../src/game/stage1/site';
 
 /** Just enough of an element for the freeze code. */
 function fakeEl() {
@@ -91,12 +91,6 @@ describe('freezeWindow', () => {
 });
 
 describe('the site and the delay', () => {
-  it('recognises the horror pages of the placeholder site and nothing else', () => {
-    for (const url of ['C:/var/www/html/index.html', 'c:\\var\\www\\html\\about.html', 'file:///C:/var/www/html/news.htm', 'http://sera-ws01/', 'https://www.sera-ws01:8080/x']) expect(isHorrorUrl(url), url).toBe(true);
-    // the gallery shows an error, a missing page shows the Browser's own message, and other places are not the site
-    for (const url of ['C:/var/www/html/gallery.html', 'C:/var/www/html/contact.html', 'about:home', 'https://www.wikipedia.org', 'C:/Users/op/page.html', 'C:/var/www/other/index.html']) expect(isHorrorUrl(url), url).toBe(false);
-  });
-
   it('the delay is 4 to 8 seconds, seeded, and varies between loads', () => {
     const delays = Array.from({ length: 200 }, (_, n) => freezeDelay(1, n));
     for (const d of delays) {
@@ -113,6 +107,8 @@ describe('the site and the delay', () => {
     expect(siteIsModified({ 'stage1:complete': true })).toBe(false);
   });
 });
+
+const CURSED = 'http://www.serasoft.local/services.html';
 
 describe('the freeze watch', () => {
   function setup(flags: Record<string, boolean> = {}) {
@@ -131,7 +127,8 @@ describe('the freeze watch', () => {
         if (t) t.live = false;
       },
     };
-    const watch = startFreezeWatch({ sys: { events, wm: { list: () => windows } }, store, timers });
+    // The website says which address shows the cursed page; here it is the one address CURSED.
+    const watch = startFreezeWatch({ sys: { events, wm: { list: () => windows } }, store, timers, isHorrorPage: (url) => url === CURSED });
     const navigate = (url: unknown, windowId: unknown = 'w1') => events.dispatchEvent(new CustomEvent('browser:navigate', { detail: { url, windowId } }));
     const fire = () => queue.filter((q) => q.live).forEach((q) => ((q.live = false), q.fn()));
     return { windows, store, queue, watch, navigate, fire, events };
@@ -139,7 +136,7 @@ describe('the freeze watch', () => {
 
   it('the site loads, the flag is set, and the window hangs after the delay', () => {
     const t = setup();
-    t.navigate('C:/var/www/html/index.html');
+    t.navigate(CURSED);
     expect(t.store.getState().flags[HORROR_SEEN_FLAG]).toBe(true);
     expect(t.watch.pending()).toBe(1);
     expect(t.queue[0]!.ms).toBeGreaterThanOrEqual(FREEZE_MIN_MS);
@@ -155,7 +152,7 @@ describe('the freeze watch', () => {
     t.navigate('about:home');
     expect(t.watch.pending()).toBe(0);
     expect(t.store.getState().flags[HORROR_SEEN_FLAG]).toBeUndefined();
-    t.navigate('C:/var/www/html/index.html');
+    t.navigate(CURSED);
     t.navigate('about:home');
     t.fire();
     expect(isFrozen(t.windows[0]!)).toBe(false);
@@ -163,41 +160,38 @@ describe('the freeze watch', () => {
 
   it('a window closed before the delay is left alone, and loading the site again hangs the next window too', () => {
     const t = setup();
-    t.navigate('C:/var/www/html/index.html', 'w1');
+    t.navigate(CURSED, 'w1');
     (t.windows[0] as any).closed = true;
     t.fire();
     expect(isFrozen(t.windows[0]!)).toBe(false);
-    t.navigate('C:/var/www/html/index.html', 'w2');
+    t.navigate(CURSED, 'w2');
     t.fire();
     expect(isFrozen(t.windows[1]!)).toBe(true);
   });
 
   it('after the player closes the frozen window, opening and loading the site hangs it again (decision S1-3)', () => {
     const t = setup();
-    t.navigate('C:/var/www/html/index.html', 'w1');
+    t.navigate(CURSED, 'w1');
     t.fire();
     expect(isFrozen(t.windows[0]!)).toBe(true);
     t.windows[0] = fakeWindow('w3');
-    t.navigate('C:/var/www/html/index.html', 'w3');
+    t.navigate(CURSED, 'w3');
     t.fire();
     expect(isFrozen(t.windows[0]!)).toBe(true);
   });
 
-  it('a horror address whose page is missing does not hang the Browser', () => {
-    const events = new EventTarget();
-    const window = fakeWindow('w1');
-    const store = createStore<GameState>({ ...defaultGameState() }, { freeze: true });
-    const queue: unknown[] = [];
-    const watch = startFreezeWatch({ sys: { events, wm: { list: () => [window] } }, store, timers: { set: (fn) => queue.push(fn), clear: () => {} }, pageExists: () => false });
-    events.dispatchEvent(new CustomEvent('browser:navigate', { detail: { url: 'C:/var/www/html/index.html', windowId: 'w1' } }));
-    expect(watch.pending()).toBe(0);
-    expect(store.getState().flags[HORROR_SEEN_FLAG]).toBeUndefined();
+  it('a page of the site that is not the cursed one (the normal main page, a 404) does not hang the Browser', () => {
+    const t = setup();
+    t.navigate('http://www.serasoft.local/about.html');
+    t.navigate('http://www.serasoft.local/', 'w2');
+    expect(t.watch.pending()).toBe(0);
+    expect(t.store.getState().flags[HORROR_SEEN_FLAG]).toBeUndefined();
   });
 
   it('a fixed site, or a finished Stage 1, never hangs the Browser and sets no flag', () => {
     for (const flags of [{ [SITE_FIXED_FLAG]: true }, { 'stage1:complete': true }] as Record<string, boolean>[]) {
       const t = setup(flags);
-      t.navigate('C:/var/www/html/index.html');
+      t.navigate(CURSED);
       expect(t.watch.pending()).toBe(0);
       expect(t.store.getState().flags[HORROR_SEEN_FLAG]).toBeUndefined();
     }
@@ -206,11 +200,11 @@ describe('the freeze watch', () => {
   it('ignores events that are malformed, and stops listening when disposed', () => {
     const t = setup();
     t.navigate(42);
-    t.navigate('C:/var/www/html/index.html', 7);
+    t.navigate(CURSED, 7);
     t.events.dispatchEvent(new CustomEvent('browser:navigate', { detail: null }));
     expect(t.watch.pending()).toBe(0);
     t.watch.dispose();
-    t.navigate('C:/var/www/html/index.html');
+    t.navigate(CURSED);
     expect(t.watch.pending()).toBe(0);
   });
 });

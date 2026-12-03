@@ -19,6 +19,9 @@ export default defineConfig({
         { mount: 'packages/story', source: 'apps/story' },
         { mount: 'packages/terminal', source: 'apps/terminal' },
         { mount: 'packages/taskmanager', source: 'apps/taskmanager' },
+        // The author's construction site (Stage 1). Only the pages and the cursed main page are served; the
+        // abandoned horror drafts (and the images only they use) and the design sources are not.
+        { mount: 'site', source: 'assets/website', exclude: /^(design|normal\/horror|normal\/images\/666)(\/|$)|\.vectorcraft$/ },
       ],
     }),
   ],

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { startSiteRenderer } from '../../src/bridge/site-renderer';
+import { startSiteWatch } from '../../src/bridge/site-renderer';
 import { resolveCheckpoint } from '../../src/core/checkpoint';
 import { CHECKPOINTS } from '../../src/game/checkpoints';
 import { STORY_START, storyNow } from '../../src/game/stage1/clock';
-import { GALLERY_ERROR, MISSING_PAGES, PAGE_PATHS, renderSite, siteStatus } from '../../src/game/stage1/site-render';
+import { siteStatus } from '../../src/game/stage1/site-render';
 import { BACKDOOR, GALLERY_TEMPLATE, GALLERY_TEMPLATE_BODY, PLUGIN_DIR, STOMP_FROM, WEBSHELL_RECENT, WEBSHELL_STOMPED, WEB_ROOT, webrootFixture } from '../../src/game/stage1/webroot';
 import { createPosixFs } from '../../apps/terminal/core/volume-fs.js';
 import { FakeVolume } from '../terminal/fake-volume.js';
@@ -171,51 +171,32 @@ describe('the story clock', () => {
   });
 });
 
-describe('the placeholder site (steps 2 and 13)', () => {
+describe('plot step 13: the web root no longer depends on the plugin', () => {
   const input = (files: Record<string, string>, dirs: string[] = []) => ({
     exists: (p: string) => p in files || dirs.includes(p),
     read: (p: string) => files[p] ?? null,
   });
   const base = { ...fixture.files };
   const dirs = [PLUGIN_DIR];
+  const withoutCall = { ...base, [GALLERY_TEMPLATE]: GALLERY_TEMPLATE_BODY.replace(/<\?php echo do_shortcode[^\n]*\n/, '') };
 
-  it('while the plugin is installed the gallery works; nothing is broken or disabled yet', () => {
-    const s = siteStatus(input(base, dirs));
-    expect(s).toEqual({ pluginInstalled: true, templateCallsPlugin: true, featuresBroken: false, featuresDisabled: false });
-    expect(renderSite(input(base, dirs))[PAGE_PATHS.gallery]).not.toContain(GALLERY_ERROR);
+  it('while the plugin is installed nothing is broken or disabled yet', () => {
+    expect(siteStatus(input(base, dirs))).toEqual({ pluginInstalled: true, templateCallsPlugin: true, featuresBroken: false, featuresDisabled: false });
   });
 
-  it('plugin removed, template unchanged: the gallery throws the PHP error (step 13 is still to do)', () => {
-    const s = siteStatus(input(base, []));
-    expect(s).toMatchObject({ featuresBroken: true, featuresDisabled: false });
-    expect(renderSite(input(base, []))[PAGE_PATHS.gallery]).toContain(GALLERY_ERROR);
+  it('plugin removed, template unchanged: the feature is broken and step 13 is still to do', () => {
+    expect(siteStatus(input(base, []))).toMatchObject({ featuresBroken: true, featuresDisabled: false });
   });
 
-  it('plugin removed and the call taken out of the template: clean, and step 13 is done', () => {
-    const fixed = { ...base, [GALLERY_TEMPLATE]: GALLERY_TEMPLATE_BODY.replace(/<\?php echo do_shortcode[^\n]*\n/, '') };
-    const s = siteStatus(input(fixed, []));
-    expect(s).toMatchObject({ featuresBroken: false, featuresDisabled: true });
-    const html = renderSite(input(fixed, []))[PAGE_PATHS.gallery]!;
-    expect(html).not.toContain('Fatal error');
-    expect(html).not.toContain('jsmol');
+  it('plugin removed and the call taken out of the template: step 13 is done', () => {
+    expect(siteStatus(input(withoutCall, []))).toMatchObject({ featuresBroken: false, featuresDisabled: true });
   });
 
   it('removing only the template call while the plugin stays is not "disabled"', () => {
-    const edited = { ...base, [GALLERY_TEMPLATE]: GALLERY_TEMPLATE_BODY.replace(/<\?php echo do_shortcode[^\n]*\n/, '') };
-    expect(siteStatus(input(edited, dirs)).featuresDisabled).toBe(false);
+    expect(siteStatus(input(withoutCall, dirs)).featuresDisabled).toBe(false);
   });
 
-  it('the cursed pages carry the injected text and a CSS jump scare; contact and shop are missing', () => {
-    const pages = renderSite(input(base, dirs));
-    for (const p of [PAGE_PATHS.index, PAGE_PATHS.about, PAGE_PATHS.news]) {
-      expect(pages[p], p).toContain('class="scare"');
-      expect(pages[p], p).not.toMatch(/<script/i); // the Browser would not run it, and none is needed
-    }
-    expect(pages[PAGE_PATHS.gallery]).not.toContain('class="scare"');
-    for (const missing of MISSING_PAGES) expect(pages[missing]).toBeUndefined();
-  });
-
-  it('the renderer writes the pages, only when they differ, and reports status changes once', () => {
+  it('the watch reports on start and on each change of the status, never writes, and stops when disposed', () => {
     const vol = new FakeVolume();
     const fs = createPosixFs(vol);
     for (const [path, content] of Object.entries(fixture.files)) {
@@ -227,55 +208,22 @@ describe('the placeholder site (steps 2 and 13)', () => {
     const vfs = Object.assign(events, {
       exists: (p: string) => vol.exists(p),
       read: (p: string) => vol.read(p),
-      write: (p: string, c: string) => {
-        writes += 1;
-        const r = vol.write(p, c);
-        events.dispatchEvent(new Event('change'));
-        return r;
-      },
+      write: () => void (writes += 1),
     });
     const seen: boolean[] = [];
-    const r = startSiteRenderer({ vfs: vfs as never, onStatus: (s) => seen.push(s.featuresDisabled) });
-    expect(writes).toBe(4); // index, about, news, gallery
-    expect(vol.read('C:/var/www/html/index.html')).toContain('I SEE YOU');
-    r.refresh();
-    expect(writes).toBe(4); // nothing changed: nothing written
+    const watch = startSiteWatch({ vfs: vfs as never, onStatus: (s) => seen.push(s.featuresDisabled) });
     expect(seen).toEqual([false]);
-
-    // the player removes the plugin: the gallery page now shows the error, through the renderer's own listener
+    watch.refresh();
+    expect(seen).toEqual([false]); // unchanged: not reported again
     vol.delete('C:' + PLUGIN_DIR);
     events.dispatchEvent(new Event('change'));
-    expect(vol.read('C:/var/www/html/gallery.html')).toContain('Fatal error');
-    // then takes the call out of the template
     vol.write('C:' + GALLERY_TEMPLATE, '<?php /* Template Name: Gallery */ ?><h1>Gallery</h1>');
     events.dispatchEvent(new Event('change'));
-    expect(vol.read('C:/var/www/html/gallery.html')).not.toContain('Fatal error');
     expect(seen).toEqual([false, false, true]); // installed, then removed (broken), then the call taken out
-    r.dispose();
+    expect(writes).toBe(0);
+    watch.dispose();
     vol.write('C:' + GALLERY_TEMPLATE, GALLERY_TEMPLATE_BODY);
     events.dispatchEvent(new Event('change'));
-    expect(vol.read('C:/var/www/html/gallery.html')).not.toContain('Fatal error'); // disposed: no longer follows
-  });
-
-  it('no web folder, no pages', () => {
-    const vol = new FakeVolume();
-    const events = new EventTarget();
-    const vfs = Object.assign(events, { exists: (p: string) => vol.exists(p), read: (p: string) => vol.read(p), write: (p: string, c: string) => vol.write(p, c) });
-    startSiteRenderer({ vfs: vfs as never });
-    expect(vol.exists('C:/var/www/html/index.html')).toBe(false);
-  });
-});
-
-describe('localPageExists', () => {
-  it('maps the Browser address forms to the disk, and counts non-local addresses as present', async () => {
-    const { localPageExists } = await import('../../src/bridge/site-renderer');
-    const seen: string[] = [];
-    const vfs = { exists: (p: string) => (seen.push(p), p === 'C:/var/www/html/index.html') };
-    expect(localPageExists(vfs, 'C:/var/www/html/index.html')).toBe(true);
-    expect(localPageExists(vfs, 'c:\\var\\www\\html\\index.html')).toBe(false); // the disk is case-insensitive; this fake is not
-    expect(localPageExists(vfs, 'file:///C:/var/www/html/index.html')).toBe(true);
-    expect(localPageExists(vfs, 'C:/var/www/html/contact.html')).toBe(false);
-    expect(localPageExists(vfs, 'http://sera-ws01/')).toBe(true);
-    expect(seen).toContain('c:/var/www/html/index.html'); // backslashes became slashes
+    expect(seen).toHaveLength(3);
   });
 });

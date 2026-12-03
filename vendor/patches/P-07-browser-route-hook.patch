@@ -1,0 +1,54 @@
+--- a/packages/browser/index.js
++++ b/packages/browser/index.js
+@@ -82,6 +82,29 @@ function browser(sys, {
+     toolbar.querySelector('[data-action=forward]').disabled = index >= history.length - 1;
+     content.replaceChildren();
+     status.textContent = 'Opening page...';
++    // A host can answer for an address itself (sys.browserRoute): it returns { html, title } or nothing.
++    // The page runs in a sandbox with scripts on and no access to this document; it asks for a link with
++    // postMessage({ type: 'browser:link', href }) and the Browser navigates, so the host also routes the link.
++    const routed = typeof sys.browserRoute === 'function' ? await Promise.resolve(sys.browserRoute(value)).catch(() => null) : null;
++    if (current !== value) return;
++    if (routed && typeof routed.html === 'string') {
++      const frame = document.createElement('iframe');
++      title = String(routed.title || value);
++      frame.title = 'Website: ' + title;
++      frame.setAttribute('sandbox', 'allow-scripts');
++      frame.referrerPolicy = 'no-referrer';
++      frame.srcdoc = routed.html;
++      content.append(frame);
++      status.textContent = 'Done';
++      win.setTitle(title + ' - Microsoft Internet Explorer');
++      sys.events?.dispatchEvent(new CustomEvent('browser:navigate', {
++        detail: {
++          url: value,
++          windowId: win.id
++        }
++      }));
++      return;
++    }
+     if (value === 'about:blank') localPage('', 'Blank Page');else if (value === 'about:home') localPage(`<div class="internet-head"><div style="font:13px Arial">Microsoft Internet Explorer</div><h1>Welcome to the Internet</h1></div><table width="100%" cellspacing="0" cellpadding="9"><tr valign="top"><td width="155" bgcolor="#eeeeee"><b>Explore</b><hr><p><a href="#" data-nav="about:guide">Internet Guide</a></p><p><a href="#" data-nav="about:search">Search the Web</a></p><p><a href="#" data-nav="about:favorites">My Favorites</a></p><p><a href="#" data-app="outlook">Read My Mail</a></p><hr><a href="#" data-app="help">Sera Help</a></td><td><h2 style="color:#000080;margin-top:0">Your window to the world.</h2><p>Type an address in the Address bar, and press Enter to visit a website.</p><p>Start exploring with these useful places:</p><ul><li><a href="#" data-nav="https://www.wikipedia.org">Wikipedia</a></li><li><a href="#" data-nav="https://www.archive.org">Internet Archive</a></li><li><a href="#" data-nav="https://www.webdesignmuseum.org">Web Design Museum</a></li></ul><h3 style="color:#000080">Getting started</h3><p>Use <b>Back</b> and <b>Forward</b> to revisit pages. Add your favorite websites to the Favorites menu.</p><p><a href="#" data-nav="about:guide">Learn about browsing in this desktop</a></p></td></tr></table><hr><small>Internet Explorer · Browser edition</small>`, 'Welcome to the Internet');else if (value === 'about:guide') localPage('<h1>Using Internet Explorer</h1><hr><h2>To visit a website</h2><p>Type a website address in the Address bar, then press Enter. External pages open in an embedded browser view.</p><p>Some websites do not allow themselves to be displayed inside another page. Use <b>Open in browser</b> above an external page to open those websites in your regular browser.</p><h2>To open a local document</h2><p>Choose File → Open Local File. HTML files on your virtual disk are displayed in an isolated document frame. Scripts in local files do not run.</p><h2>Favorites and history</h2><p>Use Favorites → Add to Favorites to save the current address. History records addresses visited in this window.</p><p>This browser uses the host browser engine. It does not emulate Trident, ActiveX, Java applets, plug-ins, or legacy Internet Explorer security behavior.</p><a href="#" data-nav="about:home">Back to the home page</a>', 'Internet Guide');else if (value === 'about:search') {
+       localPage('<div class="internet-head"><h1>Search the Web</h1></div><h2>What would you like to find?</h2><form id="web-search"><input aria-label="Search the Web" style="width:72%;height:25px" class="sunken"><button class="win-button">Search</button></form><p>Search results are opened in your browser so all links work normally.</p>', 'Search the Web');
+       content.querySelector('form').onsubmit = e => {
+@@ -427,6 +450,21 @@ function browser(sys, {
+       address.select();
+     }
+   });
++  const onFrameMessage = event => {
++    const frame = content.querySelector('iframe');
++    if (!frame || event.source !== frame.contentWindow) return;
++    const data = event.data;
++    if (!data || data.type !== 'browser:link' || typeof data.href !== 'string') return;
++    let next;
++    try {
++      next = new URL(data.href, current).href;
++    } catch {
++      return;
++    }
++    navigate(next);
++  };
++  window.addEventListener('message', onFrameMessage);
++  win.addCleanup(() => window.removeEventListener('message', onFrameMessage));
+   navigate(path || url);
+   return win;
+ }

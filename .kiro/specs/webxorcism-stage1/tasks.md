@@ -23,7 +23,7 @@ Each increment ends with `npm run check` green and one commit. Stop and report a
 - [x] S1-5. Glitch layer (Requirement 5): `glitchFrame` (pure) and `src/hud/glitch.ts` (an SVG filter on the desktop iframe element plus an overlay in `#screen`)
 - [x] S1-6. Lockout, wiper and QTA (Requirements 7 and 8, property S1-P2): `wipe.ts`, `src/bridge/desktop-lockout.ts`, `src/hud/input-block.ts`, sim action `damage/apply`
 - [x] S1-7. Browser freeze (Requirement 1): `src/bridge/freeze.ts`, `freeze-start.ts`, vendor patch P-04 (`browser:navigate` event)
-  - [ ] 7.2 The real trigger: replace `SITE_URL_PATTERNS` in `src/game/stage1/site.ts` with the author's site address
+  - [x] 7.2 The real trigger: the cursed main page of the author's site (`website.isHorror`)
 - [x] S1-8. Checkpoints, handoff and scenarios (Requirement 9, property S1-P5): `s1-freeze`, `s1-haunting`, `s1-climax`, `s1-lockout`; scenarios for each; the end of Stage 1 equals the Stage 2 seed (tested)
   - [ ] STOP AND REPORT (part 1 done, waiting for the author's review)
   - [ ] Wire a normal run to start in Stage 1 (today a normal run still starts from the Stage 2 seed; only stage jumps use `seedStage1Sim`). This needs the author's start screens and the Nokia SMS hook.
@@ -44,8 +44,7 @@ Each increment ends with `npm run check` green and one commit. Stop and report a
 
 ## Part 4: the website (Requirement 13)
 
-- [x] P4-1 Placeholder site: pages rendered from the web root, 404s by absence, CSS jump scares (`site-render.ts`, `src/bridge/site-renderer.ts`)
-- [x] P4-2 Step 13: the gallery error and the `stage1:features-disabled` flag
-- [x] P4-3 The freeze hangs only on horror pages that exist
-- [ ] BLOCKED on the author: the real site and its cursed version. Replace `site-render.ts`, the patterns in `site.ts` and the fixture contents; keep the mechanisms
-- [ ] Open (author): the vendored Browser opens local pages in a sandbox with scripts off, so links on a page cannot be followed. A real multi-page site needs either a patch to the Browser or the site served as one page
+- [x] P4-1 (first pass) Placeholder pages rendered from the web root. REPLACED by P4-4; only the step 13 status remains (`site-render.ts`, `startSiteWatch`)
+- [x] P4-2 Step 13: the `stage1:features-disabled` flag from the web root
+- [x] P4-4 The author's site: served as overlay `site` (`assets/website`, drafts and design sources excluded), shown at `SITE` through vendor patch P-07 (`sys.browserRoute`), links routed by `website.ts`, cursed main page with a jump scare, 404s, the turn saved, the freeze on the cursed page; scenario `s1-freeze` plays it to End Task and back
+- [ ] Open (author): `assets/website/` is not committed yet (the author's files)

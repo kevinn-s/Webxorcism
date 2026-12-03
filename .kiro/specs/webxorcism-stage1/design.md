@@ -88,6 +88,15 @@ Properties (numbering continues the Stage 2 list):
 - **Reduced motion.** Pop-ups at half rate with a cap of 20, the glitch at most half strength, no bands or flicker. The timings that decide how long the stage lasts do not change.
 - **Not done:** the real site address, and starting a normal run in Stage 1.
 
+## The author's site as built (3 Dec)
+
+- **Serving.** The overlay `site` serves `assets/website/` next to the desktop (`/desktop/site/normal/...`, `/desktop/site/cursed/index.png`) in dev and preview, and the build copies it. Excluded: `design/`, `*.vectorcraft`, `normal/horror/` and `normal/images/666/` (abandoned drafts). A checkout without `assets/website/` still builds.
+- **Showing it (P-07).** The Browser asks `sys.browserRoute(url)` before loading an address. `src/bridge/website.ts` answers for `SITE`: it fetches the author's `index.html` once, adds `<base href>` (so css, js and images load from the served folder) and a small link script, and returns it. The Browser shows it in a frame with `sandbox="allow-scripts"`: the site's own scripts run, the frame cannot reach the desktop, forms cannot submit and nothing can open a popup.
+- **Links.** A frame like that cannot follow a link the game would see, so the link script stops each click and sends `postMessage({ type: 'browser:link', href })`; the Browser checks the sender is its own frame, resolves the link against the address bar, and navigates, which asks `browserRoute` again. `#section` links scroll inside the page; `mailto:` and `javascript:` links do nothing; `onclick="location.href='x'"` buttons are rewritten to links (`data-nav-href`). The address bar and Back work as on any site.
+- **Routing** (`routeSite`, pure): main page normal until cursed; services and gallery curse it (Stage 1 only); everything else is an Apache-style 404 (`Apache/2.0.48 (Sera) Server at www.serasoft.local Port 80`). The cursed page title is `Centaury - Premium Construction 666666` (from the abandoned draft).
+- **Stock photos.** `UNSHIPPED_IMAGES` (`images/photos/`) drops those images' `src` and hides them in place, so nothing is requested and nothing shows broken. Remove the rule when the photos are added.
+- **The freeze** now takes `isHorrorPage(url)` from the website, so it hangs only on the cursed page. The placeholder HTML pages of the first pass are gone; `site.ts` keeps the delay and the flags.
+
 ## Part 2 and 4 as built
 
 - **File times (P-05).** `VirtualFileSystem.setTimes(path, { modified, created })`. `PosixFs.setTimes` wraps it. A checkpoint may carry `times` (path to epoch ms, applied after the files are written, because a write stamps the current time) and `removed` (paths an earlier checkpoint wrote; they leave the folded `files` and `times`). `s2-isolate` removes the whole Stage 1 web root, so Stage 2 checkpoints do not inherit it.

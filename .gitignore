@@ -4,3 +4,5 @@ dist-stage/
 *.log
 .DS_Store
 # NOTE: never ignore .kiro/ (required by the Kiroween rules)
+# Vector design sources (ArtCraft Illustrator): large, kept out of git.
+*.vectorcraft

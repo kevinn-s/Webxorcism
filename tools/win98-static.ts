@@ -21,6 +21,8 @@ export interface Overlay {
   mount: string;
   /** Folder in this project, for example `apps/centaury-sentinel`. */
   source: string;
+  /** Paths inside the folder that are neither served nor copied (matched against the path relative to the folder). */
+  exclude?: RegExp;
 }
 
 const inside = (root: string, file: string) => file === root || file.startsWith(root + sep);
@@ -35,13 +37,15 @@ export function win98Static(options: { source: string; mount?: string; overlays?
   const mount = options.mount ?? 'desktop';
   const root = resolve(options.source);
   const prefix = `/${mount}/`;
-  const overlays = (options.overlays ?? []).map((o) => ({ route: o.mount.replace(/^\/+|\/+$/g, ''), root: resolve(o.source) }));
+  const overlays = (options.overlays ?? []).map((o) => ({ route: o.mount.replace(/^\/+|\/+$/g, ''), root: resolve(o.source), exclude: o.exclude }));
 
   /** Resolve a desktop-relative path to a file on disk, overlays first. Returns null when it escapes its root. */
   const locate = (rel: string): string | null => {
     for (const overlay of overlays) {
       if (rel === overlay.route || rel.startsWith(overlay.route + '/')) {
-        const file = normalize(join(overlay.root, rel.slice(overlay.route.length)));
+        const inner = rel.slice(overlay.route.length).replace(/^\/+/, '');
+        if (overlay.exclude?.test(inner)) return null;
+        const file = normalize(join(overlay.root, inner));
         return inside(overlay.root, file) ? file : null;
       }
     }
@@ -97,9 +101,15 @@ export function win98Static(options: { source: string; mount?: string; overlays?
         filter: (src) => !/[\\/](tests|scripts|\.github|node_modules)([\\/]|$)/.test(src),
       });
       for (const overlay of overlays) {
+        // An optional overlay (the author's website) may not be in a fresh checkout.
+        if (!existsSync(overlay.root)) continue;
         cpSync(overlay.root, join(outDir, mount, overlay.route), {
           recursive: true,
-          filter: (src) => !/[\\/]node_modules([\\/]|$)/.test(src),
+          filter: (src) => {
+            if (/[\\/]node_modules([\\/]|$)/.test(src)) return false;
+            const inner = src.slice(overlay.root.length).replace(/^[\\/]+/, '').replaceAll('\\', '/');
+            return !(inner && overlay.exclude?.test(inner));
+          },
         });
       }
     },

@@ -1,6 +1,5 @@
-// The investigation on the live desktop (webxorcism-stage1 part 2 and the placeholder site of part 4): plot steps 2,
-// 9 to 13 and 17 to 18. Commands run the way a window runs them (the shared registry's own definitions) with the
-// Terminal's story clock; the Browser is the real one.
+// The investigation on the live desktop (webxorcism-stage1 part 2): plot steps 9 to 13 and 17 to 18. Commands run
+// the way a window runs them (the shared registry's own definitions) with the Terminal's story clock.
 export default {
   checkpoint: 's1-freeze',
 
@@ -19,24 +18,6 @@ export default {
         [line, extra],
       );
     const flag = (name) => page.evaluate((n) => window.__webxorcism.store.getState().flags[n], name);
-    const browserPage = (path) =>
-      frame.evaluate(async (p) => {
-        const win = await window.win98.open('internet', { path: p });
-        // A file opens in a sandboxed frame; a page the Browser makes itself (such as "cannot be displayed") is in its own content.
-        const html = win.body.querySelector('iframe')?.srcdoc ?? win.body.querySelector('.ie-page')?.textContent ?? '';
-        return { id: win.id, html, title: win.title };
-      }, path);
-
-    // The pages are on the disk, rendered from the web root.
-    const pages = await frame.evaluate(() => ['index', 'about', 'news', 'gallery', 'contact', 'shop'].map((n) => window.win98.vfs.exists(`C:/var/www/html/${n}.html`)));
-    check('index, about, news and gallery exist; contact and shop do not (the 404s)', pages.join() === 'true,true,true,true,false,false', pages.join());
-    const missing = await browserPage('C:/var/www/html/contact.html');
-    check('a missing page shows the Browser\'s own "cannot be displayed"', missing.html.includes('The page cannot be displayed'), missing.html.slice(0, 80));
-    const home = await browserPage('C:/var/www/html/news.html');
-    check('a cursed page carries the injected text and a jump scare', home.html.includes('everything is new today') && home.html.includes('class="scare"'));
-    const gallery = await browserPage('C:/var/www/html/gallery.html');
-    check('the gallery works while the plugin is installed', gallery.html.includes('Molecule viewer') && !gallery.html.includes('Fatal error'));
-
     // Step 9 to 11: read the plugin, find the backdoor.
     const plugin = await run('cat /var/www/html/wp-content/plugins/jsmol2wp/jsmol.php');
     check('step 9: the plugin source shows file_get_contents on user input', plugin.out.includes('file_get_contents( $query )') && plugin.out.includes("$_GET['query']"), plugin.err);
@@ -48,12 +29,10 @@ export default {
     const cat = await run('cat /var/www/html/wp-content/plugins/hello.php');
     check('step 11: cat shows the base64 blob that is evaluated', /eval\( base64_decode\( '[A-Za-z0-9+/=]{100,}' \) \);/.test(cat.out));
 
-    // Step 10: remove the plugin. The gallery now throws, until the call is taken out (step 13).
+    // Step 10: remove the plugin. The feature is broken until the call is taken out of the template (step 13).
     const rmPlugin = await run('rm -r /var/www/html/wp-content/plugins/jsmol2wp');
     check('step 10: the plugin folder can be removed', rmPlugin.code === 0, rmPlugin.err);
-    await frame.waitForFunction(() => window.win98.vfs.read('C:/var/www/html/gallery.html')?.includes('Fatal error'));
-    const broken = await browserPage('C:/var/www/html/gallery.html');
-    check('step 13 pending: the gallery now shows the PHP error', broken.html.includes('Call to undefined function jsmol_viewer()'));
+    await page.waitForFunction(() => window.__webxorcism.store.getState().flags['stage1:features-disabled'] === false);
     check('and the features are not disabled yet', (await flag('stage1:features-disabled')) === false);
 
     const grepTemplate = await run('grep -rn jsmol /var/www/html/wp-content/themes');
@@ -64,9 +43,7 @@ export default {
       const text = window.win98.vfs.read(path).split('\n').filter((l) => !l.includes('jsmol')).join('\n');
       window.win98.vfs.write(path, text);
     });
-    await frame.waitForFunction(() => !window.win98.vfs.read('C:/var/www/html/gallery.html')?.includes('Fatal error'));
-    const clean = await browserPage('C:/var/www/html/gallery.html');
-    check('step 13: with the call gone the gallery is clean', !clean.html.includes('Fatal error') && !clean.html.includes('jsmol'));
+    await page.waitForFunction(() => window.__webxorcism.store.getState().flags['stage1:features-disabled'] === true, null, { timeout: 5000 });
     check('and the features count as disabled', (await flag('stage1:features-disabled')) === true);
 
     // Step 17: the webshells.
@@ -85,12 +62,5 @@ export default {
     check('steps 12 and 18: the backdoor and both webshells can be deleted', del.code === 0, del.err);
     const left = await run('grep -rnE "eval\\(|passthru\\(" /var/www/html');
     check('nothing dangerous is left', left.out.trim() === '', left.out);
-
-    // The Browser still hangs on the cursed home page (the injected content is in the database until Stage 2).
-    await frame.evaluate(() => window.win98.open('internet', { path: 'C:/var/www/html/index.html' }).then(() => true));
-    await frame.waitForFunction(() => window.win98.wm.list().some((w) => w.appId === 'internet' && w.notResponding), null, { timeout: 12000 });
-    check('the cursed home page still hangs the Browser', true);
-    const hung = await frame.evaluate(() => window.win98.wm.list().filter((w) => w.appId === 'internet' && w.notResponding).map((w) => w.title));
-    check('only the horror pages hang: the 404 and the gallery stay responsive', hung.length >= 1 && hung.every((t) => !/gallery|contact/.test(t)), hung.join(' | '));
   },
 };

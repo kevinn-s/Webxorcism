@@ -12,7 +12,7 @@
  * The facts are flags for now. Increment 4 seeds the sim from them (boot mode, LAN, accounts) and adds the
  * planted files once the story file names them (stage2 design open items 3 and 7).
  */
-import { BINARIES, HOSTS_PATH, poisonedHostsText } from '../../apps/story/index.js';
+import { BINARIES, HOSTS_PATH, SITE, poisonedHostsText } from '../../apps/story/index.js';
 import type { CheckpointDef } from '../core/checkpoint';
 import { webrootFixture, webrootPaths } from './stage1/webroot';
 
@@ -58,8 +58,8 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     summary: 'Stage 1: the machine runs with the malware planted and the site still up. Opens on the desktop with the Browser available.',
     files: { ...MALWARE_FILES, ...WEB.files },
     times: WEB.times,
-    // The Browser opens on the (placeholder) cursed page, which hangs a few seconds later.
-    open: [{ appId: 'internet', args: { path: 'C:/var/www/html/index.html' } }],
+    // The Browser opens on the construction company's site, before the turn (plot step 2).
+    open: [{ appId: 'internet', args: { url: SITE } }],
   },
   {
     id: 's1-haunting',
@@ -87,8 +87,8 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     title: 'Isolate the server',
     summary: 'Stage 2 Phase 1: end of Stage 1 (malware planted, open items open), LAN unplugged before power on.',
     flags: { ...END_OF_STAGE1_FLAGS },
-    // The Stage 1 web root and the pages rendered from it are not part of Stage 2's disk.
-    removed: [...webrootPaths(), '/var/www/html/index.html', '/var/www/html/about.html', '/var/www/html/news.html', '/var/www/html/gallery.html'],
+    // The Stage 1 web root is not part of Stage 2's disk.
+    removed: webrootPaths(),
     // The LAN cable comes out, then the machine powers on (it hangs on a normal boot).
     sim: [{ t: 'net/set-lan', plugged: false }, { t: 'power/on' }],
   },

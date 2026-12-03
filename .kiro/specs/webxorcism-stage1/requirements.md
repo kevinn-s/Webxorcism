@@ -165,17 +165,19 @@ Out of scope here: the website and its cursed version (author's work), the corru
 6. THE story clock SHALL start at 14:00 on 21 Nov 2003 (+0700) when the page starts and run at real speed. A file dated after the clock SHALL match no `-mtime` test, so a 2021 date on a 2003 machine does not look new.
 7. THE web folder itself SHALL stay held while the helper runs (plot step 20), but files and folders inside it SHALL be removable (steps 10, 12 and 18).
 
-### Requirement 13: The placeholder site (Part 4, plot steps 2 and 13)
+### Requirement 13: The construction site and the turn (Part 4, plot step 2)
 
-**User Story:** As a developer, I want a stand-in site now, so that the Browser steps work and the author's site can replace it later without changing the game code.
+**User Story:** As a player, I want to browse the company's site and have it turn into the cursed page under me, so that the haunting starts from something I did.
 
 #### Acceptance Criteria
 
-1. THE game SHALL render `index.html`, `about.html`, `news.html` and `gallery.html` into the web root from the web root's own files, on start and on every change of the disk, writing a page only when it differs. It SHALL render only in Stage 1.
-2. `index`, `about` and `news` SHALL show the injected horror text and a CSS-only jump scare after a few seconds. `contact.html` and `shop.html` SHALL not exist, so the Browser reports them missing (the 404s of step 2).
-3. `gallery.html` SHALL work while the plugin is installed, SHALL show the PHP fatal error once the plugin is removed and the gallery template still calls it, and SHALL be clean once the call is taken out of the template. The flag `stage1:features-disabled` SHALL be true exactly when the plugin is gone and nothing calls it (step 13).
-4. THE Browser SHALL hang only on the horror addresses, and only when their page is on the disk. A missing page or the gallery SHALL NOT hang it.
-5. THE whole placeholder (`site-render.ts`, `site-renderer.ts`, `site.ts` patterns, `webroot.ts` contents) is a stand-in. The author's site replaces it; the mechanisms (the `browser:navigate` event, the freeze, the flags) stay.
+1. THE Browser SHALL show the author's site (`assets/website/normal/`) at the story's address (`SITE`, `http://www.serasoft.local`). Its scripts SHALL run; it SHALL have no access to the desktop.
+2. THE links of the site SHALL go through the game: the main page (`/`, `index.html`) is the normal page; `services.html` and `gallery.html` (with any `#section`) SHALL turn the site into the cursed main page (`assets/website/cursed/index.png`); `about.html`, `blog.html`, `contact.html` and every other path SHALL be the server's 404. A button that sets `location.href` SHALL behave like a link.
+3. THE turn SHALL be saved (`stage1:site-cursed`). From then on the main page SHALL be the cursed page whenever the site loads (decision S1-3). The cursed page SHALL show the picture full width with a jump scare about 1.6 seconds after it appears; with `prefers-reduced-motion` only a short dim.
+4. THE Browser SHALL hang 4 to 8 seconds after the cursed page appears (Requirement 1). A 404 or the normal main page SHALL NOT hang it.
+5. THE turn SHALL happen in Stage 1 only. After Stage 1, `services.html` and `gallery.html` SHALL be 404 like the other pages.
+6. THE stock photos the pages refer to (`images/photos/`) are not shipped (author's decision, 3 Dec): they SHALL not be requested and SHALL keep their space on the page. The abandoned horror drafts (`normal/horror/`, `normal/images/666/`) and the design sources SHALL be neither served nor built.
+7. Plot step 13 (the web root no longer depends on the plugin) SHALL still be read from the web root on the disk (`stage1:features-disabled`); the Browser does not show it.
 
 ### Requirement 11: Blocked and later parts
 

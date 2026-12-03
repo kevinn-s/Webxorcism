@@ -1,7 +1,8 @@
 import backdropUrl from '../assets/background/monitor_level_10_light.png?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
-import { localPageExists, startSiteRenderer } from './bridge/site-renderer';
+import { startSiteWatch } from './bridge/site-renderer';
+import { installWebsite } from './bridge/website';
 import { installTerminalCommands, setTerminalClock } from './bridge/terminal';
 import { createCommandEnv } from './game/stage2/commands/env';
 import { whenDesktopReady } from './bridge/host';
@@ -129,20 +130,22 @@ async function boot(): Promise<void> {
     // The Terminal and the file dates use story time (about 14:00 on 21 Nov 2003), running from the page start.
     const pageStart = Date.now();
     setTerminalClock(sys, () => storyNow(STORY_START, Date.now() - pageStart));
-    // The placeholder site: its pages follow the web root (plot steps 2 and 13). Stage 1 only.
+    // Plot step 13: whether the web root still depends on the plugin. Stage 1 only.
     if (store.getState().flags['stage1:complete'] !== true) {
-      startSiteRenderer({
+      startSiteWatch({
         vfs: sys.vfs as never,
         onStatus: (status) =>
           store.update((s) => (s.flags['stage1:features-disabled'] === status.featuresDisabled ? s : { ...s, flags: { ...s.flags, 'stage1:features-disabled': status.featuresDisabled } })),
       });
     }
-    // The Browser hangs a few seconds after it loads the (modified) site.
+    // The construction company's site in the Browser, at the story's address. It is served next to the desktop.
+    const website = installWebsite({ sys: sys as never, store, siteBase: new URL('site/', scene.osFrame.contentDocument?.baseURI ?? desktopUrl.href).href });
+    // The Browser hangs a few seconds after it shows the cursed main page.
     startFreezeWatch({
       sys: sys as never,
       store,
       timers: { set: (fn, ms) => window.setTimeout(fn, ms), clear: (h) => window.clearTimeout(h as number) },
-      pageExists: (url) => localPageExists(sys.vfs as never, url),
+      isHorrorPage: (url) => website.isHorror(url),
     });
     // The haunting (Stage 1 climax). It waits for the malware's first reply and stays inert once Stage 1 is over.
     const screenEl = document.getElementById('screen');
