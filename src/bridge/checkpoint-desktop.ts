@@ -19,6 +19,7 @@ interface PosixFsLike {
   exists(path: string): boolean;
   mkdir(path: string, opts?: { parents?: boolean }): FsResult;
   writeFile(path: string, content: string): FsResult;
+  setTimes(path: string, modified: number): FsResult;
   flush(): Promise<void>;
 }
 
@@ -39,6 +40,11 @@ export async function applyCheckpointToDesktop(sys: DesktopLike, cp: ResolvedChe
     }
     const res = fs.writeFile(path, content);
     if (!res.ok) problems.push(`write ${path}: ${res.error?.code ?? 'error'}`);
+  }
+  // Times go on after every file is written, because a write stamps the current time.
+  for (const [path, modified] of Object.entries(cp.times)) {
+    const res = fs.setTimes(path, modified);
+    if (!res.ok) problems.push(`time ${path}: ${res.error?.code ?? 'error'}`);
   }
   try {
     await fs.flush();

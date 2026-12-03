@@ -87,6 +87,15 @@ Properties (numbering continues the Stage 2 list):
 - **Reduced motion.** Pop-ups at half rate with a cap of 20, the glitch at most half strength, no bands or flicker. The timings that decide how long the stage lasts do not change.
 - **Not done:** the real site address, and starting a normal run in Stage 1.
 
+## Part 2 and 4 as built
+
+- **File times (P-05).** `VirtualFileSystem.setTimes(path, { modified, created })`. `PosixFs.setTimes` wraps it. A checkpoint may carry `times` (path to epoch ms, applied after the files are written, because a write stamps the current time) and `removed` (paths an earlier checkpoint wrote; they leave the folded `files` and `times`). `s2-isolate` removes the whole Stage 1 web root, so Stage 2 checkpoints do not inherit it.
+- **Story clock.** `sys.terminal.setClock(fn)` (the bridge sets it) feeds `ctx.now` to the commands. It starts at 14:00 on 21 Nov 2003 (+0700) when the page starts and runs at real speed. `date` and `ls -l` print story wall time (+0700); `find -mtime` measures against it.
+- **Future-dated files.** The plot dates the WordPress core files 2021, but the world is 2003. A file dated after the clock matches no `-mtime` test (`+N`, `-N` or `N`). Without this rule `find -mtime -1` would list every 2021 file as "new" and the puzzle would collapse. If you would rather date the core files in 2003, change `CORE_TIME` in `webroot.ts` and drop the rule.
+- **Held folder.** `rm -rf /var/www/html` fails while the helper runs, as before; files and folders inside it are removable (the first version also held everything inside, which blocked plot steps 10, 12 and 18).
+- **Placeholder site.** `renderSite` is a pure function of the web root. The bridge renders on every change of the disk and writes only changed pages. The vendored Browser shows a local file in a sandboxed frame with scripts off and cannot follow a link, so pages are reached by typing their address and the jump scares are CSS animations. The Browser's own page ("cannot be displayed") serves as the 404. The freeze now hangs only on the three horror pages, and only when the file exists (`pageExists`).
+- **Things the plot leaves open (author).** (1) Step 18 deletes `avatar.jpg.php`, but Stage 2's evidence image still holds it (`up-avatar`). That reads as the image of the disk before the cleanup; if it should be the live disk, Stage 1 must not delete it. (2) The injected horror content lives in the database, so the home page still hangs the Browser after step 18; Stage 2's SQL restore is what ends it. (3) Part 3 (logs and database) is not built: the rogue admin's name and the injected post names are still needed.
+
 ## Task Manager (`apps/taskmanager`, plain JS)
 
 Tabs: Applications (windows) and Processes (sim). Reads `sys.game.select('processes')` and the window list from `sys.wm`. End Task on a process dispatches `proc/end` `{ by: 'gui' }`; a refusal shows a Win98 dialog. A window flagged Not Responding by the bridge shows that status and closes without a prompt. The vendor Task Manager entry points are pointed at this app by the registering code (no vendor change). The graphs read CPU and memory sums from `processes`.

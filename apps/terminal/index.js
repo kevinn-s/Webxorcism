@@ -88,8 +88,14 @@ export function registerTerminal(sys) {
   sys.desktopExtras = [...(sys.desktopExtras ?? []), { name: PRODUCT_NAME, icon: 'terminal', id: APP_ID }];
   sys.refreshDesktop?.();
 
+  // The clock the Terminal shows and measures with. The game replaces it with story time (`setClock`).
+  let clock = () => Date.now();
   const api = {
     commands: registry,
+    now: () => clock(),
+    setClock(fn) {
+      if (typeof fn === 'function') clock = fn;
+    },
     open: args => sys.open(APP_ID, args),
     get openWindows() {
       return sys.wm.list().filter(w => w.appId === APP_ID).length;

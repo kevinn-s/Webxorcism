@@ -59,6 +59,8 @@ export function makeHarness(opts: { sim?: readonly SimAction[]; malware?: boolea
     registry,
     denied,
     run: (line: string) => shell.run(line),
+    /** Run one line with the shell clock fixed at `now` (story time), in a fresh session at the home directory. */
+    runAt: (now: number, line: string) => createShell({ fs, registry, now: () => now, session: createSession({ cwd: '/home/op' }) }).run(line),
     sim: () => store.getState().sim,
     discoveries: () => Object.keys(store.getState().game.discoveries),
     step: (a: SimAction) => kernel.step(a),

@@ -151,6 +151,32 @@ Out of scope here: the website and its cursed version (author's work), the corru
 5. THE random parts (pop-up order, glitch seeds) SHALL use the seeded `Rng` so a run replays.
 6. THE bundle SHALL add no new dependency.
 
+### Requirement 12: The investigation (Part 2, plot steps 9 to 18)
+
+**User Story:** As a responder, I want the web root to hold what the plot says it holds, with dates that make the timestomping and `find -mtime` puzzles work, so that I can find and remove each piece with ordinary commands.
+
+#### Acceptance Criteria
+
+1. THE web root SHALL hold WordPress files dated 2021, the site's `wp-config.php` dated 2003, the vulnerable plugin `jsmol2wp` (its `jsmol.php` passes `$_GET['query']` to `file_get_contents`), a backdoor in `wp-content/plugins/hello.php`, and two webshells in `wp-content/uploads/2003/11/`.
+2. THE backdoor SHALL carry the exact modified time of a core file, be much larger than its sibling plugin files, and hide a base64 blob that it `eval`s. THE second webshell (`avatar.jpg.php`) SHALL carry a core file's time too. THE first webshell (`tmp_up.php`) SHALL keep its true time inside the attack window.
+3. A few honest files SHALL match the dangerous-function pattern (a library that decodes base64, a comment that mentions `system()`), so `grep -rnE` returns noise as well as the real files.
+4. THE file times SHALL be settable (vendor patch P-05). A checkpoint SHALL be able to give files times and to take away files an earlier checkpoint wrote (`times`, `removed`), so Stage 2 checkpoints do not inherit the Stage 1 web root.
+5. THE Terminal SHALL provide `touch -r REF FILE` (copies the time exactly) and `touch -d "YYYY-MM-DD HH:MM"` (story wall clock, +0700), `grep` with `-r -n -E -l -c -i -v`, `ls -l` and `date` in story time, and `find -mtime` measured against the story clock.
+6. THE story clock SHALL start at 14:00 on 21 Nov 2003 (+0700) when the page starts and run at real speed. A file dated after the clock SHALL match no `-mtime` test, so a 2021 date on a 2003 machine does not look new.
+7. THE web folder itself SHALL stay held while the helper runs (plot step 20), but files and folders inside it SHALL be removable (steps 10, 12 and 18).
+
+### Requirement 13: The placeholder site (Part 4, plot steps 2 and 13)
+
+**User Story:** As a developer, I want a stand-in site now, so that the Browser steps work and the author's site can replace it later without changing the game code.
+
+#### Acceptance Criteria
+
+1. THE game SHALL render `index.html`, `about.html`, `news.html` and `gallery.html` into the web root from the web root's own files, on start and on every change of the disk, writing a page only when it differs. It SHALL render only in Stage 1.
+2. `index`, `about` and `news` SHALL show the injected horror text and a CSS-only jump scare after a few seconds. `contact.html` and `shop.html` SHALL not exist, so the Browser reports them missing (the 404s of step 2).
+3. `gallery.html` SHALL work while the plugin is installed, SHALL show the PHP fatal error once the plugin is removed and the gallery template still calls it, and SHALL be clean once the call is taken out of the template. The flag `stage1:features-disabled` SHALL be true exactly when the plugin is gone and nothing calls it (step 13).
+4. THE Browser SHALL hang only on the horror addresses, and only when their page is on the disk. A missing page or the gallery SHALL NOT hang it.
+5. THE whole placeholder (`site-render.ts`, `site-renderer.ts`, `site.ts` patterns, `webroot.ts` contents) is a stand-in. The author's site replaces it; the mechanisms (the `browser:navigate` event, the freeze, the flags) stay.
+
 ### Requirement 11: Blocked and later parts
 
 #### Acceptance Criteria

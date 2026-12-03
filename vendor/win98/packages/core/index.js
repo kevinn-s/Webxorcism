@@ -203,6 +203,24 @@ export class VirtualFileSystem extends EventTarget {
       ...next
     };
   }
+  setTimes(path, times = {}) {
+    const original = this.entries.get(key(path));
+    if (!original) throw new Error('The file or folder could not be found.');
+    const next = {
+      ...original
+    };
+    for (const name of ['modified', 'created']) if (Object.hasOwn(times, name)) {
+      if (!Number.isFinite(times[name])) throw new Error('A time must be a number of milliseconds.');
+      next[name] = times[name];
+    }
+    if (next.modified !== original.modified || next.created !== original.created) {
+      this.entries.set(key(path), next);
+      this.emit();
+    }
+    return {
+      ...next
+    };
+  }
   delete(path, {
     permanent = false
   } = {}) {

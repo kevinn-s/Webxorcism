@@ -36,7 +36,7 @@ export function createTerminalWindow({ sys, args = {}, onClosed, registry }) {
 
   const fs = createPosixFs(sys.vfs);
   const startCwd = args.cwd && fs.exists(args.cwd) ? args.cwd : fs.exists(BRAND.home) ? BRAND.home : '/';
-  const shell = createShell({ fs, host: narrowHost(sys), registry, session: createSession({ cwd: startCwd }) });
+  const shell = createShell({ fs, host: narrowHost(sys), registry, now: () => sys.terminal?.now?.() ?? Date.now(), session: createSession({ cwd: startCwd }) });
 
   // --- DOM ---
   const terminal = h('div', { class: 'term-screen', tabIndex: -1, 'aria-label': PRODUCT_NAME });

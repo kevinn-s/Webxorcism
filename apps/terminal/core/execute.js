@@ -44,6 +44,8 @@ function makeContext(cmd, stdin, buf, session, deps, setSession, requestClear, r
     },
     fs: deps.fs,
     host: deps.host,
+    /** The clock the commands read (`date`, `find -mtime`, `touch`). The game sets it to story time. */
+    now: deps.now ?? (() => Date.now()),
     commands: deps.commands,
     clear: requestClear,
     requestExit,

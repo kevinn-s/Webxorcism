@@ -36,7 +36,7 @@ export function createSession({ cwd } = {}) {
 }
 
 /**
- * @param {{ fs: import('./types.js').PosixFs, host?: any, registry?: any, session?: import('./types.js').ShellSession }} deps
+ * @param {{ fs: import('./types.js').PosixFs, host?: any, registry?: any, now?: () => number, session?: import('./types.js').ShellSession }} deps
  */
 export function createShell(deps) {
   const registry = deps.registry ?? createRegistry();
@@ -67,7 +67,7 @@ export function createShell(deps) {
         session = { ...session, env: { ...session.env, '?': '2' } };
         return { stdout: '', stderr: `bash: ${tree.error.message}\n`, exitCode: 2, clear: false, exit: false };
       }
-      const result = await execute(tree.value, session, { commands: registry, fs: deps.fs, host: deps.host });
+      const result = await execute(tree.value, session, { commands: registry, fs: deps.fs, host: deps.host, now: deps.now });
       session = result.session;
       return {
         stdout: result.stdout,

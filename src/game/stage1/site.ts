@@ -7,9 +7,17 @@
  */
 import { createRandom } from '../../../apps/story/random.js';
 
-export const SITE_URL_PATTERNS: readonly RegExp[] = [/^(?:file:\/*)?[a-z]:[\\/]var[\\/]www[\\/]html(?:[\\/]|$)/i, /^https?:\/\/(?:www\.)?sera-?ws01(?:[:/]|$)/i];
+/**
+ * The addresses that show the horror version of the site: the home page, the about page and the news page of the
+ * placeholder site. The gallery shows a plugin error instead (plot step 13) and a missing page shows the Browser's own
+ * "cannot be displayed", so neither hangs the Browser.
+ */
+export const HORROR_URL_PATTERNS: readonly RegExp[] = [
+  /^(?:file:\/*)?[a-z]:[\\/]var[\\/]www[\\/]html[\\/](?:index|about|news)\.html?$/i,
+  /^https?:\/\/(?:www\.)?sera-?ws01(?:[:/]|$)/i,
+];
 
-export const isSiteUrl = (url: string) => SITE_URL_PATTERNS.some((re) => re.test(url));
+export const isHorrorUrl = (url: string) => HORROR_URL_PATTERNS.some((re) => re.test(url.trim()));
 
 /** Set once the Browser has loaded the horror page. */
 export const HORROR_SEEN_FLAG = 'stage1:horror-page-shown';

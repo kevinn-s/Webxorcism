@@ -70,12 +70,21 @@ describe('the web folder is held by the helper', () => {
     expect(h.fs.exists(`${WEB}/index.php`)).toBe(true);
   });
 
-  it('rmdir and del give the Windows wording, and a parent folder is held too', async () => {
+  it('rmdir gives the Windows wording, and a parent folder is held too', async () => {
     const h = setup();
     expect((await h.run('rmdir /s /q C:\\var\\www\\html')).stderr).toContain('being used by another process');
-    expect((await h.run('del C:\\var\\www\\html\\index.php')).stderr).toContain('being used by another process');
     expect((await h.run('rm -rf /var/www')).exitCode).toBe(1);
     expect(h.fs.exists(`${WEB}/index.php`)).toBe(true);
+  });
+
+  it('what is inside the folder can be removed: the plugin, the backdoor and the webshells (plot steps 10, 12, 18)', async () => {
+    const h = setup();
+    h.fs.mkdir(`${WEB}/wp-content/plugins/jsmol2wp`, { parents: true });
+    h.fs.writeFile(`${WEB}/wp-content/plugins/jsmol2wp/jsmol.php`, '<?php');
+    expect((await h.run(`rm -r ${WEB}/wp-content/plugins/jsmol2wp`)).exitCode).toBe(0);
+    expect((await h.run('del C:\\var\\www\\html\\index.php')).exitCode).toBe(0);
+    expect(h.fs.exists(`${WEB}/wp-content/plugins/jsmol2wp`)).toBe(false);
+    expect((await h.run(`rm -rf ${WEB}`)).exitCode).toBe(1); // the folder itself still is held
   });
 
   it('other folders are not held', async () => {

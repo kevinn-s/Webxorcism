@@ -61,10 +61,14 @@ export type RemovalGuard = { ok: true } | { ok: false; message: string; held?: t
 /** Directories a running process holds: the web folder is held while the intruder's helper runs (plot step 20). */
 const HELD_DIRS: readonly { dir: string; by: string }[] = [{ dir: PHASE_NAMES.webRoot, by: HELPER_IMAGE }];
 
-/** The directory that holds `volumePath` (or that `volumePath` is inside of or above), when its holder runs. */
+/**
+ * The held directory that removing `volumePath` would remove: the directory itself, or a folder above it. Files and
+ * folders inside it stay removable (plot steps 10, 12 and 18 delete a plugin and two backdoors in the web root), and
+ * the holder must be running.
+ */
 function heldDirFor(env: CommandEnv, volumePath: string): string | undefined {
   const running = env.sim().processes;
-  return HELD_DIRS.find((h) => (isInside(volumePath, h.dir) || isInside(h.dir, volumePath)) && running.some((p) => same(p.name, h.by)))?.dir;
+  return HELD_DIRS.find((h) => isInside(h.dir, volumePath) && running.some((p) => same(p.name, h.by)))?.dir;
 }
 
 export function removeGuarded(env: CommandEnv, fs: PosixFs, posix: string): RemovalGuard {

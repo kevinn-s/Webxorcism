@@ -87,6 +87,8 @@ function mtimeTest(spec, now) {
   if (!m) return null;
   const n = parseInt(m[2], 10);
   return node => {
+    // A file dated after the clock (a skewed or forged date, such as a 2021 file on a 2003 machine) matches no -mtime test.
+    if (node.mtime > now) return false;
     const age = Math.floor((now - node.mtime) / DAY_MS);
     if (m[1] === '+') return age > n;
     if (m[1] === '-') return age < n;
@@ -231,7 +233,7 @@ export const FILE_COMMANDS = [
           }
           tests.push(node => node.kind === (val === 'f' ? 'file' : 'dir'));
         } else if (opt === '-mtime') {
-          const t = mtimeTest(val, Date.now());
+          const t = mtimeTest(val, ctx.now ? ctx.now() : Date.now());
           if (!t) {
             ctx.err(`find: invalid argument '${val}' to '-mtime'\n`);
             return 1;

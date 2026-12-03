@@ -7,7 +7,7 @@
 import { freezeWindow, isFrozen, type FreezableWindow } from '../../bridge/freeze';
 import type { GameState } from '../../core/game-state';
 import type { Store } from '../../core/store';
-import { HORROR_SEEN_FLAG, freezeDelay, isSiteUrl, siteIsModified } from './site';
+import { HORROR_SEEN_FLAG, freezeDelay, isHorrorUrl, siteIsModified } from './site';
 
 export interface FreezeHost {
   events: EventTarget;
@@ -24,6 +24,8 @@ export function startFreezeWatch(deps: {
   sys: FreezeHost;
   store: Store<GameState>;
   timers: { set(fn: () => void, ms: number): unknown; clear(handle: unknown): void };
+  /** Whether the page behind a local address exists. Without it every horror address counts as loaded. */
+  pageExists?: (url: string) => boolean;
   seed?: number;
 }): FreezeWatch {
   const seed = deps.seed ?? 1;
@@ -42,7 +44,9 @@ export function startFreezeWatch(deps: {
     const { url, windowId } = detail;
     // A new page in the same window replaces the old one, so a hang that was waiting for the old page is cancelled.
     cancel(windowId);
-    if (!isSiteUrl(url) || !siteIsModified(deps.store.getState().flags)) return;
+    if (!isHorrorUrl(url) || !siteIsModified(deps.store.getState().flags)) return;
+    // A page that is not on the disk shows the Browser's own error, not the horror page.
+    if (deps.pageExists && !deps.pageExists(url)) return;
     deps.store.update((s) => (s.flags[HORROR_SEEN_FLAG] === true ? s : { ...s, flags: { ...s.flags, [HORROR_SEEN_FLAG]: true } }));
     const delay = freezeDelay(seed, loads++);
     timers.set(

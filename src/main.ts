@@ -1,7 +1,8 @@
 import backdropUrl from '../assets/background/monitor_level_10_light.png?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
-import { installTerminalCommands } from './bridge/terminal';
+import { localPageExists, startSiteRenderer } from './bridge/site-renderer';
+import { installTerminalCommands, setTerminalClock } from './bridge/terminal';
 import { createCommandEnv } from './game/stage2/commands/env';
 import { whenDesktopReady } from './bridge/host';
 import { createBus } from './core/bus';
@@ -19,6 +20,7 @@ import { seedStage2Sim } from './game/stage2/sim-seed';
 import { STORY } from './game/stage2/story';
 import { createBarkController } from './game/stage2/bark-runtime';
 import { seedStage1Sim } from './game/stage1/sim-seed';
+import { STORY_START, storyNow } from './game/stage1/clock';
 import { startFreezeWatch } from './game/stage1/freeze-start';
 import { startHaunting, type HauntingHandle } from './game/stage1/haunting-start';
 import { startHud } from './game/stage2/hud-start';
@@ -124,11 +126,23 @@ async function boot(): Promise<void> {
     bus.emit('host:ready', { packagesFailed: failed });
     // The HUD starts with the desktop, so the first narration plays when the player can see the machine.
     if (!hud) hud = startHud({ store, barks, now: hudNow });
+    // The Terminal and the file dates use story time (about 14:00 on 21 Nov 2003), running from the page start.
+    const pageStart = Date.now();
+    setTerminalClock(sys, () => storyNow(STORY_START, Date.now() - pageStart));
+    // The placeholder site: its pages follow the web root (plot steps 2 and 13). Stage 1 only.
+    if (store.getState().flags['stage1:complete'] !== true) {
+      startSiteRenderer({
+        vfs: sys.vfs as never,
+        onStatus: (status) =>
+          store.update((s) => (s.flags['stage1:features-disabled'] === status.featuresDisabled ? s : { ...s, flags: { ...s.flags, 'stage1:features-disabled': status.featuresDisabled } })),
+      });
+    }
     // The Browser hangs a few seconds after it loads the (modified) site.
     startFreezeWatch({
       sys: sys as never,
       store,
       timers: { set: (fn, ms) => window.setTimeout(fn, ms), clear: (h) => window.clearTimeout(h as number) },
+      pageExists: (url) => localPageExists(sys.vfs as never, url),
     });
     // The haunting (Stage 1 climax). It waits for the malware's first reply and stays inert once Stage 1 is over.
     const screenEl = document.getElementById('screen');

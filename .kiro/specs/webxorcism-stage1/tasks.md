@@ -28,17 +28,24 @@ Each increment ends with `npm run check` green and one commit. Stop and report a
   - [ ] STOP AND REPORT (part 1 done, waiting for the author's review)
   - [ ] Wire a normal run to start in Stage 1 (today a normal run still starts from the Stage 2 seed; only stage jumps use `seedStage1Sim`). This needs the author's start screens and the Nokia SMS hook.
 
-## Part 2: the Terminal investigation (detail after part 1)
+## Part 2: the Terminal investigation (Requirement 12)
 
-- [ ] Settable file times (vendor patch), `touch -r`, `find -mtime` against real times
-- [ ] Web-root fixtures: `jsmol.php`, `hello.php` with the obfuscated blob, `uploads/` webshells, `avatar.jpg.php`
-- [ ] `grep -r` with the dangerous-function patterns; plugin removal; backdoor deletion
+- [x] P2-1 Settable file times: vendor patch P-05 (`VirtualFileSystem.setTimes`), `PosixFs.setTimes`, checkpoint `times` and `removed`
+- [x] P2-2 Terminal: `touch -r` and `-d`, `grep -r -n -E -l -c`, `ls -l` and `date` in story time, the story clock, `find -mtime` against it
+- [x] P2-3 Web-root fixture (`src/game/stage1/webroot.ts`): core files, plugin, backdoor, two webshells, honest grep hits; checkpoint `s1-freeze` writes it, `s2-isolate` takes it away
+- [x] P2-4 The held rule covers the folder only, so plot steps 10, 12 and 18 work
+- [x] P2-5 Scenario `s1-investigation` plays steps 9 to 13 and 17 to 18 on the live desktop
+- [ ] Open (author): the plot dates the core files 2021 in a 2003 world; see design.md "Part 2 and 4 as built"
 
 ## Part 3: logs and database (detail after part 2)
 
 - [ ] Stage 1 `access.log` generator in the story file (SMOL chain, `php://filter` request, `cmd=` requests, rogue login)
 - [ ] WordPress tables in the `db` slice (`wp_users`, `wp_posts`, `wp_options`). ASK for the rogue admin's name and the injected post names first.
 
-## Part 4: the website (blocked on the author's site)
+## Part 4: the website (Requirement 13)
 
-- [ ] Browser plot steps 2, 13 and the freeze trigger
+- [x] P4-1 Placeholder site: pages rendered from the web root, 404s by absence, CSS jump scares (`site-render.ts`, `src/bridge/site-renderer.ts`)
+- [x] P4-2 Step 13: the gallery error and the `stage1:features-disabled` flag
+- [x] P4-3 The freeze hangs only on horror pages that exist
+- [ ] BLOCKED on the author: the real site and its cursed version. Replace `site-render.ts`, the patterns in `site.ts` and the fixture contents; keep the mechanisms
+- [ ] Open (author): the vendored Browser opens local pages in a sandbox with scripts off, so links on a page cannot be followed. A real multi-page site needs either a patch to the Browser or the site served as one page

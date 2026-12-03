@@ -13,6 +13,14 @@ export function terminalRegistry(sys: Record<string, unknown>): CommandRegistry 
   return registry && typeof registry.register === 'function' && typeof registry.get === 'function' ? registry : null;
 }
 
+/** Give the Terminal a clock (story time). Returns false when the Terminal is not registered. */
+export function setTerminalClock(sys: Record<string, unknown>, clock: () => number): boolean {
+  const terminal = sys.terminal as { setClock?: (fn: () => number) => void } | undefined;
+  if (!terminal || typeof terminal.setClock !== 'function') return false;
+  terminal.setClock(clock);
+  return true;
+}
+
 /** Register the Stage 2 commands. Returns a function that removes them, or null when there is no Terminal. */
 export function installTerminalCommands(sys: Record<string, unknown>, env: CommandEnv): (() => void) | null {
   const registry = terminalRegistry(sys);

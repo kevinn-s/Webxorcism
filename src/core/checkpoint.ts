@@ -31,6 +31,10 @@ export interface CheckpointDef {
   readonly cwd?: string;
   readonly flags?: Readonly<Record<string, FlagValue>>;
   readonly files?: Readonly<Record<string, string>>;
+  /** Modified times (epoch ms) of files, by path. Applied after the files are written. */
+  readonly times?: Readonly<Record<string, number>>;
+  /** Paths that earlier checkpoints wrote and this one takes away again (files and times). */
+  readonly removed?: readonly string[];
   readonly open?: readonly OpenWindow[];
   /** Sim actions applied, in order, after the story baseline. Deltas fold like flags (core rule 4). */
   readonly sim?: readonly SimAction[];
@@ -43,6 +47,7 @@ export interface ResolvedCheckpoint {
   readonly cwd: string;
   readonly flags: Readonly<Record<string, FlagValue>>;
   readonly files: Readonly<Record<string, string>>;
+  readonly times: Readonly<Record<string, number>>;
   readonly open: readonly OpenWindow[];
   /** Every sim action of every checkpoint up to this one, in order. */
   readonly sim: readonly SimAction[];
@@ -78,6 +83,8 @@ export function validateCheckpoints(list: readonly CheckpointDef[]): Result<void
     if (cp.flags && CHECKPOINT_FLAG in cp.flags) add('bad-flag', `${CHECKPOINT_FLAG} is set by resolution, not by data`);
     if (cp.cwd !== undefined && !isCanonicalPath(cp.cwd)) add('bad-path', `cwd ${cp.cwd}`);
     for (const p of Object.keys(cp.files ?? {})) if (!isCanonicalPath(p) || p === '/') add('bad-path', `file ${p}`);
+    for (const [p, t] of Object.entries(cp.times ?? {})) if (!isCanonicalPath(p) || p === '/' || typeof t !== 'number' || !Number.isFinite(t) || t < 0) add('bad-path', `time ${p}`);
+    for (const p of cp.removed ?? []) if (!isCanonicalPath(p) || p === '/') add('bad-path', `removed ${p}`);
     if (cp.backdrop !== undefined && !isBackdropKey(cp.backdrop)) add('bad-backdrop', `backdrop ${String(cp.backdrop)}`);
     for (const w of cp.open ?? []) if (typeof w.appId !== 'string' || !w.appId) add('bad-open', 'appId must be non-empty');
     for (const a of cp.sim ?? []) {
@@ -96,17 +103,23 @@ export function resolveCheckpoint(list: readonly CheckpointDef[], id: Checkpoint
   let cwd = HOME;
   let flags: Record<string, FlagValue> = {};
   let files: Record<string, string> = {};
+  let times: Record<string, number> = {};
   const sim: SimAction[] = [];
   for (const cp of list.slice(0, index + 1)) {
     if (cp.backdrop !== undefined) backdrop = cp.backdrop;
     if (cp.cwd !== undefined) cwd = cp.cwd;
     flags = { ...flags, ...cp.flags };
     files = { ...files, ...cp.files };
+    times = { ...times, ...cp.times };
+    for (const gone of cp.removed ?? []) {
+      delete files[gone];
+      delete times[gone];
+    }
     sim.push(...(cp.sim ?? []));
   }
   const last = list[index]!;
   flags[CHECKPOINT_FLAG] = last.id;
-  return ok({ id: last.id, title: last.title, backdrop, cwd, flags, files, open: last.open ?? [], sim });
+  return ok({ id: last.id, title: last.title, backdrop, cwd, flags, files, times, open: last.open ?? [], sim });
 }
 
 /** The story baseline a checkpoint's sim actions are applied to, and the rules that handle them. */

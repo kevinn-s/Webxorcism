@@ -186,11 +186,25 @@ export function createPosixFs(vol) {
     return ok(undefined);
   };
 
+  /** Set a file's modified time (epoch ms). Needs the volume's `setTimes` (vendor patch P-05). */
+  const setTimes = (path, modified) => {
+    const v = vpath(path, 'chmod');
+    if (!v.ok) return v;
+    if (typeof vol.setTimes !== 'function') return fsError('EINVAL', path, 'chmod', 'not supported');
+    if (!vol.exists(v.value)) return fsError('ENOENT', path, 'chmod');
+    try {
+      vol.setTimes(v.value, { modified });
+    } catch (e) {
+      return fsError(classify(e?.message), path, 'chmod', String(e?.message ?? e));
+    }
+    return ok(undefined);
+  };
+
   const flush = async () => {
     if (typeof vol.flush === 'function') await vol.flush();
   };
 
-  return { stat, exists, readdir, readFile, writeFile, mkdir, remove, move, setReadOnly, flush };
+  return { stat, exists, readdir, readFile, writeFile, mkdir, remove, move, setReadOnly, setTimes, flush };
 }
 
 export { dirname, basename };

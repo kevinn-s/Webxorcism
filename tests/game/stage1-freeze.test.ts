@@ -3,7 +3,7 @@ import { SUFFIX, freezeWindow, isFrozen, unfreezeWindow, type FreezableWindow } 
 import { defaultGameState, type GameState } from '../../src/core/game-state';
 import { createStore } from '../../src/core/store';
 import { startFreezeWatch } from '../../src/game/stage1/freeze-start';
-import { FREEZE_MAX_MS, FREEZE_MIN_MS, HORROR_SEEN_FLAG, SITE_FIXED_FLAG, freezeDelay, isSiteUrl, siteIsModified } from '../../src/game/stage1/site';
+import { FREEZE_MAX_MS, FREEZE_MIN_MS, HORROR_SEEN_FLAG, SITE_FIXED_FLAG, freezeDelay, isHorrorUrl, siteIsModified } from '../../src/game/stage1/site';
 
 /** Just enough of an element for the freeze code. */
 function fakeEl() {
@@ -91,9 +91,10 @@ describe('freezeWindow', () => {
 });
 
 describe('the site and the delay', () => {
-  it('recognises the placeholder site and nothing else', () => {
-    for (const url of ['C:/var/www/html/index.html', 'c:\\var\\www\\html\\index.html', 'file:///C:/var/www/html/', 'http://sera-ws01/', 'https://www.sera-ws01:8080/x']) expect(isSiteUrl(url), url).toBe(true);
-    for (const url of ['about:home', 'https://www.wikipedia.org', 'C:/Users/op/page.html', 'C:/var/www/other/index.html']) expect(isSiteUrl(url), url).toBe(false);
+  it('recognises the horror pages of the placeholder site and nothing else', () => {
+    for (const url of ['C:/var/www/html/index.html', 'c:\\var\\www\\html\\about.html', 'file:///C:/var/www/html/news.htm', 'http://sera-ws01/', 'https://www.sera-ws01:8080/x']) expect(isHorrorUrl(url), url).toBe(true);
+    // the gallery shows an error, a missing page shows the Browser's own message, and other places are not the site
+    for (const url of ['C:/var/www/html/gallery.html', 'C:/var/www/html/contact.html', 'about:home', 'https://www.wikipedia.org', 'C:/Users/op/page.html', 'C:/var/www/other/index.html']) expect(isHorrorUrl(url), url).toBe(false);
   });
 
   it('the delay is 4 to 8 seconds, seeded, and varies between loads', () => {
@@ -180,6 +181,17 @@ describe('the freeze watch', () => {
     t.navigate('C:/var/www/html/index.html', 'w3');
     t.fire();
     expect(isFrozen(t.windows[0]!)).toBe(true);
+  });
+
+  it('a horror address whose page is missing does not hang the Browser', () => {
+    const events = new EventTarget();
+    const window = fakeWindow('w1');
+    const store = createStore<GameState>({ ...defaultGameState() }, { freeze: true });
+    const queue: unknown[] = [];
+    const watch = startFreezeWatch({ sys: { events, wm: { list: () => [window] } }, store, timers: { set: (fn) => queue.push(fn), clear: () => {} }, pageExists: () => false });
+    events.dispatchEvent(new CustomEvent('browser:navigate', { detail: { url: 'C:/var/www/html/index.html', windowId: 'w1' } }));
+    expect(watch.pending()).toBe(0);
+    expect(store.getState().flags[HORROR_SEEN_FLAG]).toBeUndefined();
   });
 
   it('a fixed site, or a finished Stage 1, never hangs the Browser and sets no flag', () => {

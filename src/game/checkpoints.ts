@@ -14,6 +14,7 @@
  */
 import { BINARIES, HOSTS_PATH, poisonedHostsText } from '../../apps/story/index.js';
 import type { CheckpointDef } from '../core/checkpoint';
+import { webrootFixture, webrootPaths } from './stage1/webroot';
 
 /** Volume path form of a story path: `C:/WINDOWS/Temp/wdog.exe` becomes `/WINDOWS/Temp/wdog.exe`. */
 const posixOf = (volumePath: string) => volumePath.replace(/^C:/i, '');
@@ -27,14 +28,8 @@ const MALWARE_FILES: Record<string, string> = {
 /** The save flag of the haunting runtime (`src/game/stage1/haunting-runtime.ts`): how far the sequence got. */
 const HAUNTING = 'stage1:haunting';
 
-/** A stand-in for the site's files until the author's WordPress site exists (stage1 Req 11.2). */
-const WEB_FILES: Record<string, string> = {
-  '/var/www/html/index.php': '<?php\n// placeholder for the WordPress front controller\nrequire __DIR__ . "/wp-blog-header.php";\n',
-  '/var/www/html/wp-config.php': '<?php\n// placeholder for wp-config.php\ndefine("DB_NAME", "wordpress");\ndefine("DB_USER", "wpuser");\n',
-  '/var/www/html/wp-content/uploads/readme.txt': 'placeholder\n',
-  // The cursed page the Browser opens in `s1-freeze`. The author's site replaces it.
-  '/var/www/html/index.html': '<!doctype html><title>placeholder: the cursed site</title><body style="background:#000;color:#a00;font:20px monospace"><h1>placeholder: the cursed version of the site</h1><p>the author\'s page goes here</p></body>\n',
-};
+/** The Stage 1 web root: WordPress, the plugin, the backdoor and the webshells, with their dates (`webroot.ts`). */
+const WEB = webrootFixture();
 
 /** The facts at the end of Stage 1. The haunting sets them when it finishes; `s2-isolate` starts from them. */
 export const END_OF_STAGE1_FLAGS = {
@@ -61,7 +56,8 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     order: 10,
     title: 'The page that hangs',
     summary: 'Stage 1: the machine runs with the malware planted and the site still up. Opens on the desktop with the Browser available.',
-    files: { ...MALWARE_FILES, ...WEB_FILES },
+    files: { ...MALWARE_FILES, ...WEB.files },
+    times: WEB.times,
     // The Browser opens on the (placeholder) cursed page, which hangs a few seconds later.
     open: [{ appId: 'internet', args: { path: 'C:/var/www/html/index.html' } }],
   },
@@ -91,6 +87,8 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     title: 'Isolate the server',
     summary: 'Stage 2 Phase 1: end of Stage 1 (malware planted, open items open), LAN unplugged before power on.',
     flags: { ...END_OF_STAGE1_FLAGS },
+    // The Stage 1 web root and the pages rendered from it are not part of Stage 2's disk.
+    removed: [...webrootPaths(), '/var/www/html/index.html', '/var/www/html/about.html', '/var/www/html/news.html', '/var/www/html/gallery.html'],
     // The LAN cable comes out, then the machine powers on (it hangs on a normal boot).
     sim: [{ t: 'net/set-lan', plugged: false }, { t: 'power/on' }],
   },

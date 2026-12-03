@@ -67,12 +67,32 @@ describe('cp, tail, wc, find', () => {
     expect((await shell.run('cat a.txt | wc -l')).stdout).toBe('4\n');
   });
 
+  it('find -mtime counts whole days: +N is older than N days, -N newer, N exactly', async () => {
+    const fs = createPosixFs(new FakeVolume());
+    fs.mkdir('/d', { parents: true });
+    const DAY = 86400000;
+    const now = 100 * DAY;
+    for (const [name, ageMs] of [['two', 2 * DAY + 5], ['three', 3 * DAY + 5], ['four', 4 * DAY + 5]] as const) {
+      fs.writeFile(`/d/${name}`, 'x');
+      fs.setTimes(`/d/${name}`, now - ageMs);
+    }
+    const at = createShell({ fs, now: () => now });
+    const list = async (arg: string) => (await at.run(`find /d -type f -mtime ${arg}`)).stdout.trim().split('\n').filter(Boolean).map((p: string) => p.split('/').pop()).sort();
+    expect(await list('+2')).toEqual(['four', 'three']);
+    expect(await list('+3')).toEqual(['four']);
+    expect(await list('3')).toEqual(['three']);
+    expect(await list('-3')).toEqual(['two']);
+  });
+
   it('find filters by name, case-insensitive name and type', async () => {
     expect((await shell.run('find /data -name "*.txt"')).stdout).toBe('/data/b.txt\n');
     expect((await shell.run('find /data -iname "hit.log"')).stdout).toBe('/data/sub/Hit.LOG\n');
     expect((await shell.run('find /data -type d')).stdout).toBe('/data\n/data/sub\n');
     expect((await shell.run('find /data -type f')).stdout.split('\n').filter(Boolean)).toHaveLength(2);
     expect((await shell.run('find /nope')).exitCode).toBe(1);
+    // A file dated after the shell's clock matches no -mtime test.
+    const early = createShell({ fs: freshShell().fs, now: () => 0 });
+    expect((await early.run('find /data -mtime -1')).stdout).toBe(''); // everything is dated after this clock
     expect((await shell.run('find /data -delete')).exitCode).toBe(1);
   });
 });

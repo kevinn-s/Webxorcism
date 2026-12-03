@@ -33,14 +33,17 @@ function splitArgs(argv, flagChars) {
 
 const abs = (ctx, p) => resolveUserPath(ctx.session.cwd, p, ctx.session.home);
 
+/** The wall clock of the story: +0700 (game-plot.md "Timeline anchor"). */
+export const WALL_OFFSET_MS = 7 * 60 * 60 * 1000;
+/** `2003-11-21 02:29` in story time. */
+export const wallMinute = ms => new Date(ms + WALL_OFFSET_MS).toISOString().slice(0, 16).replace('T', ' ');
+
 /** Column formatting for `ls -l`. */
 function longLine(node) {
   const type = node.kind === 'dir' ? 'd' : '-';
   const perm = node.readOnly ? 'r--r--r--' : 'rw-rw-rw-';
   const size = String(node.size).padStart(8);
-  const date = node.mtime
-    ? new Date(node.mtime).toISOString().slice(0, 16).replace('T', ' ')
-    : '                ';
+  const date = node.mtime ? wallMinute(node.mtime) : '                ';
   const name = node.name + (node.kind === 'dir' ? '/' : '');
   return `${type}${perm} 1 ${BRAND.user} ${BRAND.user} ${size} ${date} ${name}`;
 }
@@ -203,32 +206,65 @@ export const CORE_COMMANDS = [
   },
   {
     name: 'touch',
-    summary: 'create empty files or update timestamps',
-    usage: 'touch file...',
+    summary: 'create empty files or set their modified time',
+    usage: 'touch [-r reference] [-d "YYYY-MM-DD HH:MM"] file...',
     run(ctx) {
-      const operands = ctx.argv.slice(1);
+      // Options: -r REF (copy REF's modified time), -d "DATE" (a story-time wall clock, +0700).
+      const args = ctx.argv.slice(1);
+      const operands = [];
+      let reference = null;
+      let wall = null;
+      for (let i = 0; i < args.length; i++) {
+        const a = args[i];
+        if (a === '-r') reference = args[++i] ?? '';
+        else if (a === '-d') wall = args[++i] ?? '';
+        else if (a.length > 1 && a[0] === '-') {
+          ctx.err(`touch: invalid option -- '${a.slice(1)}'\n`);
+          return 2;
+        } else operands.push(a);
+      }
       if (!operands.length) {
         ctx.err('touch: missing file operand\n');
         return 2;
+      }
+      let stamp = null;
+      if (reference !== null) {
+        const ref = ctx.fs.stat(abs(ctx, reference));
+        if (!ref.ok) {
+          ctx.err(`touch: failed to get attributes of '${reference}': No such file or directory\n`);
+          return 1;
+        }
+        stamp = ref.value.mtime;
+      } else if (wall !== null) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(wall.trim());
+        if (!m) {
+          ctx.err(`touch: invalid date format '${wall}'\n`);
+          return 1;
+        }
+        const [, y, mo, d, hh = '0', mm = '0', ss = '0'] = m;
+        stamp = Date.UTC(+y, +mo - 1, +d, +hh, +mm, +ss) - WALL_OFFSET_MS;
       }
       let code = 0;
       for (const t of operands) {
         const path = abs(ctx, t);
         const s = ctx.fs.stat(path);
-        if (s.ok) {
-          // Touch an existing file: rewrite its content to refresh the modified time.
-          if (s.value.kind === 'dir') continue;
-          const read = ctx.fs.readFile(path);
-          const content = read.ok ? read.value : '';
-          const w = ctx.fs.writeFile(path, content);
-          if (!w.ok) {
-            ctx.err(formatFsError('touch', w.error) + '\n');
-            code = 1;
-          }
-        } else {
-          const w = ctx.fs.writeFile(path, '');
-          if (!w.ok) {
-            ctx.err(formatFsError('touch', w.error) + '\n');
+        if (s.ok && s.value.kind === 'dir') {
+          if (stamp !== null) ctx.fs.setTimes?.(path, stamp);
+          continue;
+        }
+        // A new file is created empty; an existing one keeps its content.
+        const read = s.ok ? ctx.fs.readFile(path) : null;
+        const w = ctx.fs.writeFile(path, read && read.ok ? read.value : '');
+        if (!w.ok) {
+          ctx.err(formatFsError('touch', w.error) + '\n');
+          code = 1;
+          continue;
+        }
+        // Without a time to copy the file keeps the time of the write; with one it takes that time (timestomping).
+        if (stamp !== null) {
+          const set = ctx.fs.setTimes ? ctx.fs.setTimes(path, stamp) : { ok: false, error: { code: 'EINVAL', path, op: 'chmod' } };
+          if (!set.ok) {
+            ctx.err(formatFsError('touch', set.error) + '\n');
             code = 1;
           }
         }
@@ -289,45 +325,88 @@ export const CORE_COMMANDS = [
   },
   {
     name: 'grep',
-    summary: 'search text for a fixed string',
-    usage: 'grep [-i] [-v] pattern [file...]',
+    summary: 'search text for a pattern',
+    usage: 'grep [-i] [-v] [-n] [-r] [-l] [-c] [-E] pattern [file...]',
     run(ctx) {
-      const { flags, operands, error } = splitArgs(ctx.argv, 'iv');
+      const { flags, operands, error } = splitArgs(ctx.argv, 'ivnrRlcEF');
       if (error) {
         ctx.err(`grep: ${error}\n`);
         return 2;
       }
       if (!operands.length) {
-        ctx.err('grep: usage: grep [-i] [-v] pattern [file...]\n');
+        ctx.err('grep: usage: grep [-i] [-v] [-n] [-r] [-l] [-c] [-E] pattern [file...]\n');
         return 2;
       }
+      const recursive = flags.has('r') || flags.has('R');
       const pattern = operands[0];
-      const needle = flags.has('i') ? pattern.toLowerCase() : pattern;
-      const files = operands.slice(1);
-      const prefix = files.length > 1;
+      // -E is an extended expression; without it the pattern is a plain string (as before). Never throws on a bad one.
+      let test;
+      if (flags.has('E')) {
+        let re;
+        try {
+          re = new RegExp(pattern, flags.has('i') ? 'i' : '');
+        } catch {
+          ctx.err(`grep: Invalid regular expression: ${pattern}\n`);
+          return 2;
+        }
+        test = line => re.test(line);
+      } else {
+        const needle = flags.has('i') ? pattern.toLowerCase() : pattern;
+        test = line => (flags.has('i') ? line.toLowerCase() : line).includes(needle);
+      }
+      const inputs = operands.slice(1);
       let matched = false;
       let code = 0;
+      const withName = recursive || inputs.length > 1;
+      /** Scan one text; print per the flags. `label` is the file name shown. */
       const scan = (text, label) => {
-        for (const line of text.split('\n')) {
-          const hay = flags.has('i') ? line.toLowerCase() : line;
-          const hit = hay.includes(needle);
-          if (hit !== flags.has('v')) {
-            matched = true;
-            ctx.out((prefix ? `${label}:` : '') + line + '\n');
-          }
+        const lines = text.replace(/\n$/, '').split('\n');
+        let count = 0;
+        lines.forEach((line, i) => {
+          if (test(line) === flags.has('v')) return;
+          count += 1;
+          matched = true;
+          if (flags.has('l') || flags.has('c')) return;
+          ctx.out((withName ? `${label}:` : '') + (flags.has('n') ? `${i + 1}:` : '') + line + '\n');
+        });
+        if (flags.has('l') && count > 0) ctx.out(label + '\n');
+        if (flags.has('c')) ctx.out((withName ? `${label}:` : '') + count + '\n');
+      };
+      const scanFile = (path, label) => {
+        const r = ctx.fs.readFile(path);
+        if (!r.ok) {
+          // A binary file is skipped quietly, as grep reports "binary file matches" without its bytes.
+          if (r.error.code === 'EBINARY') return;
+          ctx.err(formatFsError('grep', r.error) + '\n');
+          code = 2;
+          return;
+        }
+        scan(r.value, label);
+      };
+      const walkTree = (dir, label) => {
+        const list = ctx.fs.readdir(dir);
+        if (!list.ok) return;
+        for (const child of list.value) {
+          const childPath = resolvePath(dir, child.name, '/');
+          const childLabel = `${label.replace(/\/$/, '')}/${child.name}`;
+          if (child.kind === 'dir') walkTree(childPath, childLabel);
+          else scanFile(childPath, childLabel);
         }
       };
-      if (files.length === 0) {
-        scan(ctx.stdin.replace(/\n$/, ''), '(stdin)');
+      if (inputs.length === 0) {
+        if (recursive) walkTree(ctx.session.cwd, '.');
+        else scan(ctx.stdin, '(standard input)');
       } else {
-        for (const f of files) {
-          const r = ctx.fs.readFile(abs(ctx, f));
-          if (!r.ok) {
-            ctx.err(formatFsError('grep', r.error) + '\n');
-            code = 2;
-            continue;
-          }
-          scan(r.value.replace(/\n$/, ''), f);
+        for (const f of inputs) {
+          const path = abs(ctx, f);
+          const s = ctx.fs.stat(path);
+          if (s.ok && s.value.kind === 'dir') {
+            if (recursive) walkTree(path, f);
+            else {
+              ctx.err(`grep: ${f}: Is a directory\n`);
+              code = 2;
+            }
+          } else scanFile(path, f);
         }
       }
       return code === 2 ? 2 : matched ? 0 : 1;
@@ -417,7 +496,8 @@ export const CORE_COMMANDS = [
     summary: 'print the current date and time',
     usage: 'date',
     run(ctx) {
-      ctx.out(new Date().toString() + '\n');
+      const now = ctx.now ? ctx.now() : Date.now();
+      ctx.out(`${wallMinute(now)} +0700\n`);
       return 0;
     },
   },

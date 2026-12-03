@@ -53,6 +53,16 @@ export class FakeVolume {
     if (path.length > 3 && (!n || /[<>:"|?*\x00-\x1f]/.test(n) || /[. ]$/.test(n)))
       throw new Error('The file name cannot contain: \\ / : * ? " < > |');
   }
+  setTimes(path, times = {}) {
+    const e = this.entries.get(key(path));
+    if (!e) throw new Error('The file or folder could not be found.');
+    for (const name of ['modified', 'created']) {
+      if (!Object.hasOwn(times, name)) continue;
+      if (!Number.isFinite(times[name])) throw new Error('A time must be a number of milliseconds.');
+      e[name] = times[name];
+    }
+    return { ...e };
+  }
   mkdir(path, { recursive = false } = {}) {
     path = normalizePath(path);
     this.validateName(path);

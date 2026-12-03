@@ -296,11 +296,6 @@ describe('checkpoints with sim deltas', () => {
       '/WINDOWS/Temp/wdog.exe',
       '/WINDOWS/system32/apache_helper.exe',
       '/WINDOWS/system32/drivers/etc/hosts',
-      // The Stage 1 placeholder site, carried by the cumulative checkpoints.
-      '/var/www/html/index.html',
-      '/var/www/html/index.php',
-      '/var/www/html/wp-config.php',
-      '/var/www/html/wp-content/uploads/readme.txt',
     ]);
   });
 });
