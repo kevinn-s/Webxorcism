@@ -17,6 +17,9 @@ import { createHauntingRuntime, type HauntingRuntime } from './haunting-runtime'
 import { popupFor, popupSpot } from './popups';
 import { qtaKeyLabel, stage1Text } from './text';
 
+/** How long the power-off fade lasts before the input block lets go (src/hud/input-block.css, `fx-power-off`). */
+const POWER_OFF_FADE_MS = 800;
+
 export interface HauntingHandle extends HauntingRuntime {
   /** The pieces, for stage scenarios. */
   readonly parts: { readonly glitchLevel: () => number; readonly inputShown: () => boolean };
@@ -69,6 +72,8 @@ export function startHaunting(deps: {
       powerOff: () => {
         glitch.setIntensity(0);
         block.powerOff();
+        // The screen stays dark; the boot loop's own screen takes over the keys once the fade is done.
+        window.setTimeout(() => block.dispose(), POWER_OFF_FADE_MS);
       },
     },
   });

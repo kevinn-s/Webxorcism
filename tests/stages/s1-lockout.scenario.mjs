@@ -23,5 +23,10 @@ export default {
     check('after 60 seconds the PC turns off by itself', end.sim.power === 'off');
     check('Stage 1 is complete, the same as after a hold', end.flags['stage1:complete'] === true && end.flags['stage1:haunting'] === 'done');
     check('the screen goes dark', await page.evaluate(() => document.getElementById('fx-input').classList.contains('off')));
+    // Stage 2 begins on the same dark screen: the boot loop takes over, waiting for the LAN cable and the power.
+    await page.waitForFunction(() => window.__webxorcism.boot()?.shown() === 'off', null, { timeout: 5000 });
+    check('the boot loop takes over on the dark screen', true);
+    await page.waitForFunction(() => !document.getElementById('fx-input'), null, { timeout: 5000 });
+    check('and the Stage 1 input block has let go of the keys', true);
   },
 };

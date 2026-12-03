@@ -1,6 +1,6 @@
 # Design Document: webxorcism-boot
 
-Moved from `webxorcism-stage2` design.md ("Boot state machine") on 2 Dec. Deferred: nothing is built yet.
+Moved from `webxorcism-stage2` design.md ("Boot state machine") on 2 Dec. Built on 3 Dec; see "As built", which replaces the sketch below where they differ.
 
 ## Where it fits
 
@@ -42,3 +42,15 @@ function bootStep(s: BootState, ev: BootEvent, cfg: { skipPost: boolean; stage2:
 1. The first boot screen and its art (the author's). Until then the machine is not wired in (Requirement 1.8).
 2. The order of the intro title sequence and the boot screens.
 3. How the scene hotspots (LAN cable, power cord, power button) reach the machine; they belong to the hotspot work of the core spec (M8).
+
+## As built (3 Dec)
+
+Author's decisions (3 Dec): keys, not scene hotspots; the loop follows the end of Stage 1; text screens in the style of the era; the beep comes later.
+
+- **Flow.** `off` (dark screen, key legend) → P powers on → `f8-prompt` ("Press F8 for Advanced Boot Options", 3 s). On the first power-on F8 does nothing → `cursed-logo` (the author's distorted art, 4.5 s, with the beep hook) → `hang` (black, "Hold [P] to force the shutdown" with a bar) → P held 5 s → `off`, attempt 1. On a later power-on F8 opens `menu` (Advanced Options): **Safe Mode (Offline / Minimal Services)** → `safe-logo` (the clean art, 4 s) → `ready` in Safe Mode; any other choice → `cursed-logo` and the hang again. Without F8 every boot hangs.
+- **Keys:** P power, L LAN cable, F8, Up/Down, Enter. The machine will not power on while the cable is in ("The LAN cable is still plugged in."), so the host is always isolated first and `s2-isolate` cannot be lost.
+- **The sim** changes only through `power/on`, `power/off`, `net/set-lan` and `boot`. The objectives `s2-isolate` (LAN out at power-on) and `s2-safe-mode` complete from play. The attempt count is saved (`stage2:boot-attempt`), so a reload keeps F8 working; a reload during the hang comes back in the hang.
+- **When it runs:** while `stage1:complete` is set and the machine is not up. The end of the haunting (the QTA power-off) hands over on the dark screen; the Stage 1 input block lets go of the keys after its fade. A jump to `s2-isolate` lands there too: that checkpoint now has no sim actions (machine off, cable in), and its old actions moved to `s2-safe-mode`, whose log is the whole loop.
+- **The desktop reloads** behind the Safe Mode logo (the disk is saved first), so nothing of the wiped Stage 1 desktop survives: the Start button is back, the wallpaper is the black Safe Mode one. `main.ts` keeps the current desktop host in one place and applies a stage jump's checkpoint once, not on every load.
+- **Screen:** an overlay inside `#screen` (z-index 60, above the Stage 1 layers). It swallows the pointer and every key while up, on the page and on the desktop's document. The logos are scaled to fit the 4:3 glass; both are black around the art, so no bars show. Text: `src/game/boot/text/en.json`.
+- **Not built:** the POST screen, the 15-second fatal timeout of the original sketch (nothing loads slowly here), the four-corner "Safe Mode" label, the beep's sound.

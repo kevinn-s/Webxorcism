@@ -85,20 +85,19 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     id: 's2-isolate',
     order: 100,
     title: 'Isolate the server',
-    summary: 'Stage 2 Phase 1: end of Stage 1 (malware planted, open items open), LAN unplugged before power on.',
+    summary: 'Stage 2 Phase 1: end of Stage 1 (malware planted, open items open), the machine off with the LAN cable in. The boot loop starts.',
     flags: { ...END_OF_STAGE1_FLAGS },
     // The Stage 1 web root is not part of Stage 2's disk.
     removed: webrootPaths(),
-    // The LAN cable comes out, then the machine powers on (it hangs on a normal boot).
-    sim: [{ t: 'net/set-lan', plugged: false }, { t: 'power/on' }],
+    // The end of Stage 1: the machine is off and the LAN cable is still in. The boot loop starts here.
   },
   {
     id: 's2-safe-mode',
     order: 110,
     title: 'Get the machine to boot',
     summary: 'Stage 2 playable start: booted into Safe Mode, no autostart running, nothing investigated yet.',
-    // Hold the power button, power on again, F8, Safe Mode.
-    sim: [{ t: 'power/off' }, { t: 'power/on' }, { t: 'boot', mode: 'safe' }],
+    // What the boot loop does: LAN out, power on (it hangs), hold the power button, power on again, F8, Safe Mode.
+    sim: [{ t: 'net/set-lan', plugged: false }, { t: 'power/on' }, { t: 'power/off' }, { t: 'power/on' }, { t: 'boot', mode: 'safe' }],
   },
   { id: 's2-timeline', order: 120, title: 'Rebuild what happened', summary: 'Phase 2.1 done: the six timeline slots hold the expected events.' },
   { id: 's2-origin', order: 130, title: 'Find where the malware came from', summary: 'Phase 2.2 done: stager read and payload MZ confirmed, both tagged Evidence.' },

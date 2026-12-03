@@ -270,11 +270,15 @@ describe('checkpoints with sim deltas', () => {
     return applyCheckpoint(defaultGameState(), r.value, { baseline, rules: STAGE2_RULES });
   };
 
-  it('s2-isolate: cable out, then power on; the log records both', () => {
+  it('s2-isolate: the end of Stage 1, machine off with the LAN cable in; the boot loop starts from here', () => {
     const s = at('s2-isolate');
-    expect(s.sim).toMatchObject({ power: 'on', bootMode: null, lanAtPowerOn: 'unplugged' });
-    expect(s.sim.network.link.plugged).toBe(false);
-    expect(s.simLog.map((a) => a.t)).toEqual(['net/set-lan', 'power/on']);
+    expect(s.sim).toMatchObject({ power: 'off', bootMode: null, lanAtPowerOn: null });
+    expect(s.sim.network.link.plugged).toBe(true);
+    expect(s.simLog).toEqual([]);
+  });
+
+  it('s2-safe-mode: its log is what the boot loop does (cable out, hang, hold, power on, Safe Mode)', () => {
+    expect(at('s2-safe-mode').simLog.map((a) => a.t)).toEqual(['net/set-lan', 'power/on', 'power/off', 'power/on', 'boot']);
   });
 
   it('s2-safe-mode: powered on in Safe Mode, no autostart process, cable still out (stage2 Req 12.1)', () => {

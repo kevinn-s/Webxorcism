@@ -1,0 +1,19 @@
+{
+  "f8.prompt": "Press F8 for Advanced Boot Options",
+  "menu.title": "Sera Workserver 2002 Advanced Options Menu",
+  "menu.select": "Please select an option:",
+  "menu.item.safe": "Safe Mode (Offline / Minimal Services)",
+  "menu.item.safe-network": "Safe Mode with Networking",
+  "menu.item.boot-log": "Enable Boot Logging",
+  "menu.item.last-known": "Last Known Good Configuration (your most recent settings that worked)",
+  "menu.item.normal": "Start Sera Normally",
+  "menu.help": "Use the up and down arrow keys to move the highlight to your choice.",
+  "menu.enter": "Press ENTER to choose.",
+  "keys.lan.unplug": "[L] Unplug the LAN cable",
+  "keys.lan.plug": "[L] Plug the LAN cable back in",
+  "keys.power.on": "[P] Power on",
+  "keys.power.hold": "Hold [P] to force the shutdown",
+  "lan.state.plugged": "LAN cable: plugged in",
+  "lan.state.unplugged": "LAN cable: unplugged",
+  "notice.lan-plugged": "The LAN cable is still plugged in."
+}

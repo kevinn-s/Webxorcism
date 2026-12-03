@@ -24,6 +24,7 @@ import { seedStage1Sim } from './game/stage1/sim-seed';
 import { STORY_START, storyNow } from './game/stage1/clock';
 import { startFreezeWatch } from './game/stage1/freeze-start';
 import { startHaunting, type HauntingHandle } from './game/stage1/haunting-start';
+import { startBoot, type BootHandle } from './game/boot/boot-start';
 import { startHud } from './game/stage2/hud-start';
 import type { HudHandle } from './hud/hud';
 import { mountScene } from './scene/scene';
@@ -96,6 +97,7 @@ async function boot(): Promise<void> {
   const barks = createBarkController({ bus, store, now: hudNow });
   let hud: HudHandle | null = null;
   let haunting: HauntingHandle | null = null;
+  let boot: BootHandle | null = null;
 
   // Test hook for stage scenarios (rule 6). It never exists outside stage mode.
   const hook = stage
@@ -106,6 +108,7 @@ async function boot(): Promise<void> {
       time: { advance: (ms: number) => void (hudTimeOffset += ms) },
       hud: () => hud,
       haunting: () => haunting,
+      boot: () => boot,
       applied: null as null | { id: string; problems: string[] },
       checkpoints: { list: CHECKPOINTS, resolve: (id: string) => resolveCheckpoint(CHECKPOINTS, id) },
     }
@@ -116,7 +119,21 @@ async function boot(): Promise<void> {
   if (volumeDb !== VOLUME_DB) desktopUrl.searchParams.set('db', volumeDb);
   const scene = mountScene({ backdropUrl, desktopUrl: desktopUrl.pathname + desktopUrl.search });
 
+  // The desktop document can be loaded again (the Safe Mode boot reloads it), so code that outlives one load reads
+  // the current host from here, and one-time work is guarded.
+  let desktopSys: Record<string, unknown> | null = null;
+  let checkpointApplied = false;
+  const reloadDesktop = async () => {
+    try {
+      await (desktopSys?.vfs as { flush?: () => Promise<void> } | undefined)?.flush?.();
+    } catch (e) {
+      console.warn('The disk could not be saved before the desktop reloaded.', e);
+    }
+    scene.osFrame.contentWindow?.location.reload();
+  };
+
   whenDesktopReady(scene.osFrame, (sys) => {
+    desktopSys = sys;
     installGameBridge(sys, bridge);
     const commandEnv = createCommandEnv({ store, kernel: sim, rules: STAGE2_RULES, dispatch: (a) => bridge.dispatch(a) });
     if (!installTerminalCommands(sys, commandEnv)) console.warn('The Terminal is not registered: the Stage 2 commands were not installed.');
@@ -161,7 +178,10 @@ async function boot(): Promise<void> {
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       });
     }
-    if (checkpoint) {
+    // The Stage 2 boot loop: after Stage 1, until the machine is up in Safe Mode.
+    if (!boot && screenEl) boot = startBoot({ store, kernel: sim, now: hudNow, screen: screenEl, osFrame: scene.osFrame, reloadDesktop: () => void reloadDesktop() });
+    if (checkpoint && !checkpointApplied) {
+      checkpointApplied = true;
       void applyCheckpointToDesktop(sys as unknown as DesktopLike, checkpoint).then((problems) => {
         if (problems.length) console.warn(`Checkpoint ${checkpoint.id} applied with problems:`, problems);
         if (hook) hook.applied = { id: checkpoint.id, problems };
