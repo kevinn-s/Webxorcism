@@ -19,7 +19,7 @@ function must<T extends HTMLElement>(id: string): T {
 }
 
 /**
- * Mounts the monitor scene: a 1920x1080 stage scaled to the viewport, with the
+ * Mounts the monitor scene: a stage the size of the backdrop image scaled to the viewport, with the
  * 800x600 desktop iframe scaled into the measured screen rectangle.
  * Pointer input needs no remapping because the browser maps events into the iframe.
  */
@@ -29,6 +29,9 @@ export function mountScene(opts: SceneOptions): Scene {
   const screen = must<HTMLDivElement>('screen');
   const os = must<HTMLIFrameElement>('os');
 
+  // The stage is the size of the backdrop image (the stylesheet's size is only a default).
+  stage.style.width = `${IMAGE_SIZE.width}px`;
+  stage.style.height = `${IMAGE_SIZE.height}px`;
   screen.style.left = `${SCREEN_RECT.x}px`;
   screen.style.top = `${SCREEN_RECT.y}px`;
   screen.style.width = `${SCREEN_RECT.width}px`;

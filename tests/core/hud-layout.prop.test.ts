@@ -61,7 +61,7 @@ describe('HUD layout in monitor mode (Property S2-P8)', () => {
     expect(problems.slice(0, 10)).toEqual([]);
   });
 
-  it('the real sizes: wide form at 1920x1080 and 1366x768, compact at 440x320, subtitle below the monitor when it fits', () => {
+  it('the real sizes: wide form at 1920x1080 and 1366x768, compact at 440x320, the subtitle below the monitor when there is room, else above it', () => {
     const big = computeHudLayout({ width: 1920, height: 1080 }, 'monitor');
     expect(big.form).toBe('wide');
     expect(big.fontPx).toBe(14);
@@ -70,7 +70,8 @@ describe('HUD layout in monitor mode (Property S2-P8)', () => {
 
     const mid = computeHudLayout({ width: 1366, height: 768 }, 'monitor');
     expect(mid.form).toBe('wide');
-    expect(mid.subtitle.y).toBeGreaterThanOrEqual(mid.screen.y + mid.screen.height);
+    // The new backdrop leaves only a thin band under the monitor, so at 1366x768 the subtitle goes above it.
+    expect(mid.subtitle.y + mid.subtitle.height).toBeLessThanOrEqual(mid.screen.y);
 
     const small = computeHudLayout({ width: 440, height: 320 }, 'monitor');
     expect(small.form).toBe('compact');
@@ -78,10 +79,12 @@ describe('HUD layout in monitor mode (Property S2-P8)', () => {
     expect(small.fits).toBe(true);
   });
 
-  it('the screen rect matches the scene: 1.37125 x 0.5 at 960x540 is the monitor glass', () => {
-    const S = screenRectInViewport({ width: 960, height: 540 });
-    expect(S.x).toBeCloseTo(433 / 2, 6);
-    expect(S.width).toBeCloseTo(1097 / 2, 6);
+  it('the screen rect matches the scene: at the image\'s own size the screen rect is the monitor glass', () => {
+    const S = screenRectInViewport({ width: 1683, height: 1109 });
+    expect(S).toEqual({ x: 400, y: 316, width: 884, height: 708 });
+    const half = screenRectInViewport({ width: 841.5, height: 554.5 });
+    expect(half.x).toBeCloseTo(200, 6);
+    expect(half.width).toBeCloseTo(442, 6);
     expect(HUD_SIDE_MIN_PX).toBe(220);
   });
 

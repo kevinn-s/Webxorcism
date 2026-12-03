@@ -41,11 +41,10 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 1024]]) {
   await frame.waitForFunction(() => !!window.win98 && window.win98.started !== undefined, null, { timeout: 20000 });
   await page.waitForTimeout(3500);
 
-  const s = Math.min(w / 1920, h / 1080);
-  const ox = (w - 1920 * s) / 2, oy = (h - 1080 * s) / 2;
-  const k = s * 1.37125;
-  const toPage = (x, y) => [ox + (433 + x * 1.37125) * s, oy + (166 + 2.125 + y * 1.37125) * s];
-  void k;
+  // Where the 800x600 desktop is on the page, read from the page.
+  const box = await page.evaluate(() => document.getElementById('os').getBoundingClientRect().toJSON());
+  const k = box.width / 800;
+  const toPage = (x, y) => [box.x + x * k, box.y + y * k];
 
   const vp = await frame.evaluate(() => [innerWidth, innerHeight]);
   check(`${w}x${h} desktop sees 800x600`, vp[0] === 800 && vp[1] === 600, JSON.stringify(vp));

@@ -87,10 +87,11 @@ export async function openDesktop(browser, base, { width = 1366, height = 768, i
   await frame.evaluate(() => {
     for (const win of [...window.win98.wm.list()]) window.win98.wm.close(win, { force: true });
   });
-  const s = Math.min(width / 1920, height / 1080);
-  const k = s * 1.37125;
-  const ox = (width - 1920 * s) / 2 + 433 * s;
-  const oy = (height - 1080 * s) / 2 + (166 + 2.125) * s;
+  // Where the 800x600 desktop is on the page: read from the page, so a new backdrop needs no change here.
+  const box = await page.evaluate(() => document.getElementById('os').getBoundingClientRect().toJSON());
+  const k = box.width / 800;
+  const ox = box.x;
+  const oy = box.y;
   /** Desktop (800x600) coordinates to page coordinates. */
   const toPage = (x, y) => [ox + x * k, oy + y * k];
   return { page, frame, errors, toPage, scale: k };

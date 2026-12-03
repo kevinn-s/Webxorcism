@@ -14,12 +14,12 @@ const viewport = fc.record({ width: dim, height: dim });
 const EPS = 1e-6;
 
 describe('scene fit', () => {
-  it('real constants: OS scale is 1.37125 and fits inside the screen rect', () => {
+  it('real constants: the OS is scaled to the glass width (884 / 800) and fits inside the screen rect', () => {
     const p = computeScreenFit(SCREEN_RECT, OS_SIZE);
-    expect(p.scale).toBeCloseTo(1.37125, 5);
+    expect(p.scale).toBeCloseTo(1.105, 5);
     expect(OS_SIZE.width * p.scale).toBeLessThanOrEqual(SCREEN_RECT.width + EPS);
     expect(OS_SIZE.height * p.scale).toBeLessThanOrEqual(SCREEN_RECT.height + EPS);
-    expect(p.y).toBeCloseTo(2.125, 3);
+    expect(p.y).toBeCloseTo(22.5, 3); // 22.5 px of black above and below
     expect(p.x).toBeCloseTo(0, 6);
   });
 

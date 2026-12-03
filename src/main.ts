@@ -1,4 +1,4 @@
-import backdropUrl from '../assets/background/monitor_level_10_light.png?url';
+import backdropUrl from '../assets/background/monitor_light_normal.jpg?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
 import { startSiteWatch } from './bridge/site-renderer';
