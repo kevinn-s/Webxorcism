@@ -5,7 +5,7 @@ const SHOW_DELAY_MS = 500;
 
 /**
  * Takes over the desktop's tray network button (`#tray-network`): a 16x16 icon for the three connection
- * states, a yellow Windows 98 tooltip on hover or keyboard focus, and a click that opens the panel on the
+ * states, a yellow Sera Workserver 2002 tooltip on hover or keyboard focus, and a click that opens the panel on the
  * Connection tab. The upstream button is reused in place, so the tray layout does not change.
  *
  * @param {{ store: ReturnType<typeof import('../core/net-store.js').createNetStore>, onOpen: () => void }} options

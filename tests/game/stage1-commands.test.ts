@@ -70,7 +70,7 @@ describe('the web folder is held by the helper', () => {
     expect(h.fs.exists(`${WEB}/index.php`)).toBe(true);
   });
 
-  it('rmdir gives the Windows wording, and a parent folder is held too', async () => {
+  it('rmdir gives the Sera-style wording, and a parent folder is held too', async () => {
     const h = setup();
     expect((await h.run('rmdir /s /q C:\\var\\www\\html')).stderr).toContain('being used by another process');
     expect((await h.run('rm -rf /var/www')).exitCode).toBe(1);

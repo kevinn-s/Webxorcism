@@ -2,7 +2,7 @@
 
 ## Introduction
 
-WEBXORCISM is a browser game set on a fictional late-90s workstation (SeraOS) shown inside a dark office monitor backdrop. This spec, webxorcism-core, covers the platform the game runs on: the monitor scene, the vendored Windows 98 style desktop (wieslawsoltes/Win98, MIT), the core runtime (state, events, save, boot), the Terminal engine and its access to the virtual disk, procedural audio, backdrop switching, the checkpoint mechanism, the extension point for the game layer, and the contract for the simulated system model.
+WEBXORCISM is a browser game set on a fictional late-90s workstation (SeraOS) shown inside a dark office monitor backdrop. This spec, webxorcism-core, covers the platform the game runs on: the monitor scene, the vendored Sera Workserver 2002 style desktop (wieslawsoltes/Win98, MIT), the core runtime (state, events, save, boot), the Terminal engine and its access to the virtual disk, procedural audio, backdrop switching, the checkpoint mechanism, the extension point for the game layer, and the contract for the simulated system model.
 
 In scope in full: milestones M1 to M5 (desktop inside the monitor, core runtime and Terminal, backdrop variants and asset pipeline, audio, extension point and deploy). The M6 to M8 platform contracts (simulated system model, game-app integration and game commands) are specified here only at the level of requirements. Their internals belong to the story model spec and the per-app specs.
 
@@ -10,7 +10,7 @@ Deferred and out of scope for this spec: the CRT overlay (only the empty slot is
 
 ## Glossary
 
-- **Desktop**: the Windows 98 style desktop provided by the vendored upstream project, including its window manager, taskbar, Start Menu and applications.
+- **Desktop**: the Sera Workserver 2002 style desktop provided by the vendored upstream project, including its window manager, taskbar, Start Menu and applications.
 - **Upstream**: the open-source project wieslawsoltes/Win98 at the commit pinned in vendor/UPSTREAM.md.
 - **Vendored desktop**: the copy of upstream kept in vendor/win98/ and served as plain ES modules.
 - **Patch (P-xx)**: a numbered, logged change to a vendored file. Each patch is recorded in vendor/UPSTREAM.md and exported to vendor/patches/.
@@ -41,7 +41,7 @@ Deferred and out of scope for this spec: the CRT overlay (only the empty slot is
 
 ### Requirement 1: Desktop inside the monitor screen
 
-**User Story:** As a player, I want the Windows 98 style desktop to appear inside the monitor screen of the backdrop, so that the game looks like a real machine in a dark office.
+**User Story:** As a player, I want the Sera Workserver 2002 style desktop to appear inside the monitor screen of the backdrop, so that the game looks like a real machine in a dark office.
 
 #### Acceptance Criteria
 

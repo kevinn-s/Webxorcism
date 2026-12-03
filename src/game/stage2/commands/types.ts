@@ -95,7 +95,7 @@ export function volumeOf(posix: string): string | null {
   return v.ok ? v.value : null;
 }
 
-/** The SeraOS form shown to the player: `C:\WINDOWS\Temp`. */
+/** The SeraOS form shown to the player: `C:\SERA\Temp`. */
 export function winOf(posix: string): string {
   const v = volumeOf(posix);
   return (v ?? posix).replaceAll('/', '\\').replace(/^([A-Za-z]):$/, '$1:\\');

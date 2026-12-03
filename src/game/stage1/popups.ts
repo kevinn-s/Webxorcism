@@ -1,6 +1,6 @@
 /**
  * Which pop-up the flood shows next (stage1 Req 4). The list is data (`text/popups.json`) for the author to edit.
- * `system` pop-ups are genuine Windows errors; `malware` pop-ups are the haunting's own voice. The flood opens with
+ * `system` pop-ups are genuine Sera errors; `malware` pop-ups are the haunting's own voice. The flood opens with
  * real-looking errors, so it first reads as a machine failing, and turns into the malware's voice as it goes on.
  *
  * `popupFor(n)` is a pure function of the pop-up number and the seed, so a replay shows the same pop-ups.

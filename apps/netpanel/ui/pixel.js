@@ -1,6 +1,6 @@
 /**
  * A tiny pixel canvas for the package's original icon art. Every icon is drawn on an integer grid with a
- * fixed Windows 98-era palette (no alpha, no anti-aliasing) and exported as an SVG of one-pixel runs, so it
+ * fixed Sera Workserver 2002-era palette (no alpha, no anti-aliasing) and exported as an SVG of one-pixel runs, so it
  * stays crisp at 1x and scales by whole numbers.
  */
 

@@ -12,7 +12,7 @@
  *   which triggers Quarantine + restoring the clean version.
  * - Overwritten work photos: `team_photo.jpg` was overwritten at 02:46 (its Application tab is a jumpscare); the clean
  *   pre-02:10 version lives under Previous Versions and is staged for Restore.
- * - A disguised executable: `header_bg.png` in uploads is really a Windows binary (`4D 5A` `MZ`), caught in the Hex
+ * - A disguised executable: `header_bg.png` in uploads is really a Sera binary (`4D 5A` `MZ`), caught in the Hex
  *   tab despite an old (timestomped) date.
  * - A disguised webshell: `avatar.jpg.php`, caught by its double extension and PHP body.
  * - Deleted documents the attacker removed (Deleted Files node), some worth restoring, one kept as evidence.
@@ -45,8 +45,8 @@ export const NODES = [
   { id: 'pictures', label: 'My Pictures', path: 'C:/My Documents/My Pictures' },
   { id: 'music', label: 'My Music', path: 'C:/My Documents/My Music' },
   { id: 'uploads', label: 'uploads', path: 'C:/var/www/html/wp-content/uploads/2003/11' },
-  { id: 'wintemp', label: 'WINDOWS\\Temp', path: 'C:/WINDOWS/Temp' },
-  { id: 'system32', label: 'WINDOWS\\system32', path: 'C:/WINDOWS/system32' }
+  { id: 'wintemp', label: 'SERA\\Temp', path: 'C:/SERA/Temp' },
+  { id: 'system32', label: 'SERA\\system32', path: 'C:/SERA/system32' }
 ];
 
 const CLEAN_REPORT = [
@@ -206,7 +206,7 @@ const CORE_EVIDENCE = [
     name: 'header_bg.png',
     dir: 'C:/var/www/html/wp-content/uploads/2003/11',
     node: 'uploads',
-    magic: 'MZ', // really a Windows executable, despite the .png name and old date
+    magic: 'MZ', // really a Sera executable, despite the .png name and old date
     size: 24064,
     createdWall: '2003-11-11 02:33:00',
     modifiedWall: '2003-11-11 02:33:00', // timestomped to look old; the MZ header gives it away
@@ -306,7 +306,7 @@ const SITE_PHOTOS = [
     name: 'IMG_0735.JPG',
     dir: SITE_DIR,
     node: 'pictures',
-    magic: 'MZ', // a Windows executable under a .JPG name
+    magic: 'MZ', // a Sera executable under a .JPG name
     size: 24576,
     createdWall: '2003-11-16 10:30:00',
     modifiedWall: '2003-11-16 10:30:00',
@@ -470,7 +470,7 @@ const OFFICE_DOCS = [
 ];
 
 /**
- * The four files the intruder planted under C:\WINDOWS (apps/story/malware.js): the stager, the payload it
+ * The four files the intruder planted under C:\SERA (apps/story/malware.js): the stager, the payload it
  * downloads, and the two programs the payload drops. Content, sizes and install times come from the story file, so
  * the viewer, the Terminal and the Event Viewer agree. The three MZ files have different content, so different hashes.
  */
@@ -487,8 +487,8 @@ const PLANTED = BINARIES.map(b =>
     text: b.kind === 'mz' ? b.content.slice(b.content.indexOf('This program')) : b.content,
     note: {
       stager: 'Batch stager. Downloads msupd32.exe and starts it. Run by the shell the web server spawned.',
-      payload: 'Windows executable. Drops wdog.exe and apache_helper.exe and installs the persistence items.',
-      dropped: 'Windows executable dropped by msupd32.exe. Read-only, system and hidden.'
+      payload: 'Sera executable. Drops wdog.exe and apache_helper.exe and installs the persistence items.',
+      dropped: 'Sera executable dropped by msupd32.exe. Read-only, system and hidden.'
     }[b.role]
   })
 );

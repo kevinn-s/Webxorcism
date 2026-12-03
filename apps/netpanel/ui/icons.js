@@ -2,7 +2,7 @@ import { customIcons } from '@win98/ui';
 import { Px, cssUrl, iconMarkup, svg } from './pixel.js';
 
 /**
- * Original pixel art for the Network & Firewall panel: 16x16 and 32x32, Windows 98-era palette, hard edges,
+ * Original pixel art for the Network & Firewall panel: 16x16 and 32x32, Sera Workserver 2002-era palette, hard edges,
  * no glows. Nothing here is copied from a Microsoft icon; the drawings are made from rectangles and character
  * maps in this file.
  */
@@ -243,7 +243,7 @@ function radio(fill, dot) {
 }
 
 /**
- * CSS for the Windows 98 checkbox check and radio button images, built from the pixel maps above.
+ * CSS for the Sera Workserver 2002 checkbox check and radio button images, built from the pixel maps above.
  * Injected once by the package; selectors are scoped to `.nf`.
  */
 export function controlGlyphCss() {

@@ -106,7 +106,7 @@ sys.open = async (id, args = {}) => {
   const app = sys.apps.get(id);
   if (!app) {
     await sys.dialog({
-      title: 'Windows',
+      title: 'Sera',
       icon: 'error',
       message: 'Cannot find the program “' + id + '”. Check the name and try again.'
     });
@@ -137,7 +137,7 @@ sys.open = async (id, args = {}) => {
     });
     console.error('Application error', id, error);
     await sys.dialog({
-      title: app.title || 'Windows',
+      title: app.title || 'Sera',
       message: error.message,
       icon: 'error'
     });
@@ -149,7 +149,7 @@ sys.openPath = async input => {
     entry = sys.vfs.stat(path);
   if (!entry) {
     await sys.dialog({
-      title: 'Windows',
+      title: 'Sera',
       message: 'Cannot find ' + path + '. The file may have been moved or deleted.',
       icon: 'error'
     });
@@ -179,9 +179,9 @@ sys.openPath = async input => {
   }
   if (['exe', 'com', 'dll', 'drv', 'vxd', 'msi'].includes(ext)) {
     return sys.dialog({
-      title: 'Windows',
+      title: 'Sera',
       icon: 'warning',
-      message: '“' + entry.name + '” is a native executable or system file. This browser desktop does not emulate an x86 CPU or the Windows binary APIs.\n\nOpen Help → Compatibility for the supported runtime features.'
+      message: '“' + entry.name + '” is a native executable or system file. This browser desktop does not emulate an x86 CPU or the Sera binary APIs.\n\nOpen Help → Compatibility for the supported runtime features.'
     });
   }
   if (entry.mime?.startsWith('image/') || ['png', 'bmp', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return sys.open('paint', {
@@ -252,7 +252,7 @@ sys.restoreBackup = () => {
     try {
       contents = await file.text();
       const data = JSON.parse(contents);
-      if (data.format !== 'win98-volume') throw new Error('This is not a Windows 98 volume backup.');
+      if (data.format !== 'win98-volume') throw new Error('This is not a Sera Workserver 2002 volume backup.');
     } catch (error) {
       sys.dialog({
         title: 'Restore Disk Backup',
@@ -490,7 +490,7 @@ function installWebMCP() {
   add({
     name: 'list_desktop_apps',
     title: 'List desktop applications',
-    description: 'List installed Windows 98 desktop application IDs and titles.',
+    description: 'List installed Sera Workserver 2002 desktop application IDs and titles.',
     inputSchema: schema,
     annotations: {
       readOnlyHint: true,
@@ -507,7 +507,7 @@ function installWebMCP() {
   add({
     name: 'open_desktop_app',
     title: 'Open a desktop application',
-    description: 'Open an installed application in the Windows 98 desktop.',
+    description: 'Open an installed application in the Sera Workserver 2002 desktop.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -572,7 +572,7 @@ function installWebMCP() {
 boot().catch(error => {
   console.error(error);
   const startup = document.querySelector('#startup');
-  startup.innerHTML = '<div style="font:13px Arial;max-width:450px;line-height:1.6"><h2>Windows could not start</h2><p></p><button class="win-button">Try Again</button></div>';
+  startup.innerHTML = '<div style="font:13px Arial;max-width:450px;line-height:1.6"><h2>Sera could not start</h2><p></p><button class="win-button">Try Again</button></div>';
   startup.querySelector('p').textContent = error.message;
   startup.querySelector('button').onclick = () => location.reload();
 });

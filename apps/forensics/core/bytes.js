@@ -139,7 +139,7 @@ export function mimeByExtension(name) {
 }
 
 export const SIGNATURE_LABEL = {
-  MZ: 'DOS/Windows executable (MZ)',
+  MZ: 'DOS/Sera executable (MZ)',
   PNG: 'PNG image',
   JPEG: 'JPEG image',
   GIF: 'GIF image',

@@ -10,7 +10,7 @@ const specialNames = {
 export function registerExplorer(sys) {
   sys.registerApp({
     id: 'explorer',
-    title: 'Windows Explorer',
+    title: 'Sera Explorer',
     icon: 'computer',
     open: args => openExplorer(sys, args)
   });
@@ -187,7 +187,7 @@ function openExplorer(sys, {
     side.className = showTree ? 'explorer-tree' : 'explorer-web';
     side.replaceChildren();
     if (showTree) {
-      for (const [label, p, ic, indent] of [['Desktop', 'computer', 'windows', 0], ['My Computer', 'computer', 'computer', 0], ['(C:)', 'C:/', 'drive', 12], ['My Documents', 'C:/My Documents', 'documents', 24], ['Windows', 'C:/Windows', 'folder', 24], ['Program Files', 'C:/Program Files', 'folder', 24], ['Control Panel', 'control', 'control', 12], ['Recycle Bin', 'recycle', 'recycle', 0]]) {
+      for (const [label, p, ic, indent] of [['Desktop', 'computer', 'windows', 0], ['My Computer', 'computer', 'computer', 0], ['(C:)', 'C:/', 'drive', 12], ['My Documents', 'C:/My Documents', 'documents', 24], ['Sera', 'C:/Sera', 'folder', 24], ['Program Files', 'C:/Program Files', 'folder', 24], ['Control Panel', 'control', 'control', 12], ['Recycle Bin', 'recycle', 'recycle', 0]]) {
         const b = document.createElement('button');
         b.className = 'tree-row' + (p === current ? ' selected' : '');
         b.style.paddingLeft = indent + 'px';
@@ -272,7 +272,7 @@ function openExplorer(sys, {
       p = normalizePath(p);
       if (!sys.vfs.exists(p)) {
         sys.dialog({
-          title: 'Windows Explorer',
+          title: 'Sera Explorer',
           message: 'Cannot find ' + p + '. Check the name and try again.',
           icon: 'error'
         });
@@ -724,7 +724,7 @@ function openExplorer(sys, {
       }
     }, {
       label: 'Back Up Disk...',
-      action: () => sys.download(sys.vfs.export(), 'Windows98-backup.json', 'application/json')
+      action: () => sys.download(sys.vfs.export(), 'SeraWorkserver2002-backup.json', 'application/json')
     }, {
       label: 'Restore Disk Backup...',
       action: () => sys.restoreBackup()
@@ -878,7 +878,7 @@ function openExplorer(sys, {
     }, {
       type: 'separator'
     }, {
-      label: 'About Windows 98',
+      label: 'About Sera Workserver 2002',
       action: () => sys.open('about')
     }]
   }]);
@@ -999,7 +999,7 @@ function openFind(sys) {
     width: 610,
     height: 360
   });
-  win.body.innerHTML = '<div class="property-tabs"><button class="selected">Name & Location</button></div><div class="search-layout"><div class="search-form"><label>Named:<input class="sunken" aria-label="Named"></label><label>Containing text:<input class="sunken" aria-label="Containing text"></label><label>Look in:<select><option>C:/</option><option>C:/My Documents</option><option>C:/Windows</option></select></label><label><input type="checkbox" checked>Include subfolders</label><button class="win-button">Find Now</button></div><div class="search-results sunken"></div></div>';
+  win.body.innerHTML = '<div class="property-tabs"><button class="selected">Name & Location</button></div><div class="search-layout"><div class="search-form"><label>Named:<input class="sunken" aria-label="Named"></label><label>Containing text:<input class="sunken" aria-label="Containing text"></label><label>Look in:<select><option>C:/</option><option>C:/My Documents</option><option>C:/Sera</option></select></label><label><input type="checkbox" checked>Include subfolders</label><button class="win-button">Find Now</button></div><div class="search-results sunken"></div></div>';
   const status = sys.statusBar(win, 'Enter a file name, or part of a file name, then click Find Now.');
   const form = win.body.querySelector('.search-form'),
     results = win.body.querySelector('.search-results');

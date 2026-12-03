@@ -474,7 +474,7 @@ describe('tier 3 command lines run through the Terminal (decision 23, 24)', () =
     return out;
   };
 
-  /** A flag token: `-x`, `--xyz`, or `/x` with a single segment (so a POSIX path `/WINDOWS/...` is not a flag). */
+  /** A flag token: `-x`, `--xyz`, or `/x` with a single segment (so a POSIX path `/SERA/...` is not a flag). */
   const isFlag = (tok: string) => /^-{1,2}[A-Za-z]/.test(tok) || /^\/[A-Za-z][A-Za-z0-9]*$/.test(tok);
 
   const argvsOf = (script: { items: { first: { commands: { argv: string[] }[] }; rest: { pipeline: { commands: { argv: string[] }[] } }[] }[] }): string[][] => {
@@ -511,7 +511,7 @@ describe('tier 3 command lines run through the Terminal (decision 23, 24)', () =
   it('the checks catch a bad flag, an unknown command and a parse error (self-test)', () => {
     expect(validateLine('sfc /scannow')).toEqual([]);
     expect(validateLine('chkdsk C: /f')).toEqual([]);
-    expect(validateLine('cat /WINDOWS/system32/drivers/etc/hosts')).toEqual([]); // core command, POSIX path is not a flag
+    expect(validateLine('cat /SERA/system32/drivers/etc/hosts')).toEqual([]); // core command, POSIX path is not a flag
     expect(validateLine('mysql wordpress -e "source E:\\x.sql"')).toEqual([]);
     expect(validateLine('sfc /nope')[0]).toMatch(/does not accept the flag/);
     expect(validateLine('frobnicate x')[0]).toMatch(/does not exist/);

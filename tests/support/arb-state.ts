@@ -64,10 +64,10 @@ export const arbStage: fc.Arbitrary<StageState> = fc.record({
 
 const arbName = fc.constantFrom('wdog.exe', 'NetCheck', 'svc_sys', 'ApacheHelperSvc', 'NetInterfaceCheck', 'Apache2', 'nope');
 const arbBinPath = fc.constantFrom(
-  'C:/WINDOWS/Temp/upd_check.bat',
-  'C:/WINDOWS/Temp/msupd32.exe',
-  'C:/WINDOWS/Temp/wdog.exe',
-  'C:/WINDOWS/system32/apache_helper.exe',
+  'C:/SERA/Temp/upd_check.bat',
+  'C:/SERA/Temp/msupd32.exe',
+  'C:/SERA/Temp/wdog.exe',
+  'C:/SERA/system32/apache_helper.exe',
   'C:/nope.exe',
 );
 const arbBool = fc.boolean();
@@ -99,7 +99,7 @@ export const arbSimAction: fc.Arbitrary<SimAction> = fc.oneof(
   arbBinPath.map((path): SimAction => ({ t: 'sample/keep', path })),
   fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/unlock-dir', path })),
   fc.constantFrom('C:/var/www/html', 'C:/srv/fileserver', 'C:/nope').map((path): SimAction => ({ t: 'repair/take-ownership', path })),
-  fc.record({ diskErrors: fc.integer({ min: 0, max: 9 }), bootSector: fc.boolean() }).map(({ diskErrors, bootSector }): SimAction => ({ t: 'damage/apply', systemFiles: ['C:/WINDOWS/system32/hal.dll'], diskErrors, bootSector, lockedDirs: ['C:/var/www/html'] })),
+  fc.record({ diskErrors: fc.integer({ min: 0, max: 9 }), bootSector: fc.boolean() }).map(({ diskErrors, bootSector }): SimAction => ({ t: 'damage/apply', systemFiles: ['C:/SERA/system32/hal.dll'], diskErrors, bootSector, lockedDirs: ['C:/var/www/html'] })),
   fc.constantFrom<SimAction>(
     { t: 'db/drop-user', user: 'backup', host: '%' },
     { t: 'db/set-password', user: 'root', host: 'localhost' },

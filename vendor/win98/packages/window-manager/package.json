@@ -2,7 +2,7 @@
   "name": "@win98/window-manager",
   "version": "1.0.0",
   "type": "module",
-  "description": "Reusable Windows 98 browser desktop window-manager package",
+  "description": "Reusable Sera Workserver 2002 browser desktop window-manager package",
   "license": "MIT",
   "sideEffects": [
     "*.css"

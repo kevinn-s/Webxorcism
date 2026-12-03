@@ -16,7 +16,7 @@ import { BINARIES, HOSTS_PATH, poisonedHostsText } from '../../apps/story/index.
 import type { CheckpointDef } from '../core/checkpoint';
 import { webrootFixture, webrootPaths } from './stage1/webroot';
 
-/** Volume path form of a story path: `C:/WINDOWS/Temp/wdog.exe` becomes `/WINDOWS/Temp/wdog.exe`. */
+/** Volume path form of a story path: `C:/SERA/Temp/wdog.exe` becomes `/SERA/Temp/wdog.exe`. */
 const posixOf = (volumePath: string) => volumePath.replace(/^C:/i, '');
 
 /** The files the intruder left on disk, written by the stage jump through PosixFs (stage2 content.md "Story facts"). */

@@ -15,9 +15,9 @@ export default {
     check('LAN was unplugged before power on and the machine is in Safe Mode', sim.power === 'on' && sim.bootMode === 'safe' && sim.lan === 'unplugged' && sim.linkPlugged === false, JSON.stringify(sim));
     check('Safe Mode runs no autostart item', sim.autostartProcs === 0 && sim.procs > 5);
     check('the malware is planted and the logs are generated', sim.tasks >= 6 && sim.binaries === 4 && sim.events > 40);
-    const planted = await frame.evaluate(() => ['C:/WINDOWS/Temp/upd_check.bat', 'C:/WINDOWS/Temp/msupd32.exe', 'C:/WINDOWS/Temp/wdog.exe', 'C:/WINDOWS/system32/apache_helper.exe'].map((p) => window.win98.vfs.stat(p)?.name ?? null));
+    const planted = await frame.evaluate(() => ['C:/SERA/Temp/upd_check.bat', 'C:/SERA/Temp/msupd32.exe', 'C:/SERA/Temp/wdog.exe', 'C:/SERA/system32/apache_helper.exe'].map((p) => window.win98.vfs.stat(p)?.name ?? null));
     check('the planted files are on the volume', planted.join() === 'upd_check.bat,msupd32.exe,wdog.exe,apache_helper.exe', planted.join());
-    const hosts = await frame.evaluate(() => window.win98.vfs.stat('C:/WINDOWS/system32/drivers/etc/hosts')?.content ?? '');
+    const hosts = await frame.evaluate(() => window.win98.vfs.stat('C:/SERA/system32/drivers/etc/hosts')?.content ?? '');
     check('the hosts file is poisoned', /127\.0\.0\.1\s+update\.seraav\.example/.test(hosts));
     // The sim changes through simStep, and a save keeps only the log (Core Req 14.4).
     const step = await page.evaluate(() => window.__webxorcism.sim.step({ t: 'task/delete', name: 'NetInterfaceCheck' }));

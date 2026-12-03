@@ -61,7 +61,7 @@ export const PHASE_NAMES = Object.freeze({
 });
 
 /** The hosts file (volume form). */
-export const HOSTS_PATH = 'C:/WINDOWS/system32/drivers/etc/hosts';
+export const HOSTS_PATH = 'C:/SERA/system32/drivers/etc/hosts';
 
 /** Addresses and the Stage 1 web attack (apps/log-viewer/data/access-log.js tells that story). */
 export const NETWORK = Object.freeze({

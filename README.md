@@ -2,7 +2,7 @@
 
 A haunted late-90s workstation shown inside a CRT monitor. Built for the Kiroween 2026 hackathon with Kiro.
 
-**Status:** a Windows 98 style desktop runs inside the screen of a monitor backdrop, scaled to any browser window with working mouse input (M1). **CENTAURY SENTINEL**, a security event search and monitoring console, is installed on that desktop as an application. Its interface is complete; its data services (ingestion, search, alerts, correlation) are deliberately not built yet, so every data view shows an empty state.
+**Status:** a Sera Workserver 2002 style desktop runs inside the screen of a monitor backdrop, scaled to any browser window with working mouse input (M1). **CENTAURY SENTINEL**, a security event search and monitoring console, is installed on that desktop as an application. Its interface is complete; its data services (ingestion, search, alerts, correlation) are deliberately not built yet, so every data view shows an empty state.
 
 ## Run
 

@@ -1,9 +1,9 @@
 /*
- * Network & Firewall: Windows 98 visual spec (design.md "Network & Firewall panel").
+ * Network & Firewall: Sera Workserver 2002 visual spec (design.md "Network & Firewall panel").
  * Every selector is scoped to .nf / .nf-* so nothing leaks into the desktop.
  *
  * Tokens: the desktop's own --surface / --navy / --title-end / --ui-font-size are reused; the rest are the
- * fixed Windows 98 values below. Bevels are 2px box-shadows: raised = white/#dfdfdf top-left over
+ * fixed Sera Workserver 2002 values below. Bevels are 2px box-shadows: raised = white/#dfdfdf top-left over
  * black/#808080 bottom-right, sunken is the reverse.
  *
  * Font: the freely licensed bitmap-style recreation (CC BY-SA 3.0, FontStruct user "lou", see
@@ -227,7 +227,7 @@
   background-color: transparent;
   background-position: 0 0;
 }
-/* Focus rectangle around the label text, as Windows 98 draws it. */
+/* Focus rectangle around the label text, as Sera Workserver 2002 draws it. */
 .nf input:focus + .nf-label {
   outline: 1px dotted #000;
 }

@@ -48,4 +48,4 @@ createServer(async (req, res) => {
     });
     res.end('File not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Windows 98 desktop: http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Sera Workserver 2002 desktop: http://localhost:${port}`));

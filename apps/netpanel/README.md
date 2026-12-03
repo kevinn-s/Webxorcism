@@ -1,11 +1,11 @@
 # Network & Firewall
 
-A Windows 98-style property sheet for the server's network adapter and **SeraOS Firewall**, written as an
+A Sera Workserver 2002-style property sheet for the server's network adapter and **SeraOS Firewall**, written as an
 application package for the Win98 browser desktop. It is the Stage 1 tool for isolating the host (step 3) and
 the Stage 2 tool for checking the LAN state and closing the backdoor ports (Phase 1, 2.3, Phase 3).
 
 Contents follow the Local Area Connection Status and Windows Firewall dialogs of XP SP2, merged into one
-sheet. The look is Windows 98 only. The full visual spec, schema, event contract, state diagram and list of
+sheet. The look is Sera Workserver 2002 only. The full visual spec, schema, event contract, state diagram and list of
 intentional deviations are in `.kiro/specs/webxorcism-core/design.md`, section "Network & Firewall panel".
 
 **Scope of this version:** UI, controls and state wiring. It ships **3 placeholder rules** (built-in `HTTP`

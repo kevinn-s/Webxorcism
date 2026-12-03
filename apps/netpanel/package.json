@@ -2,7 +2,7 @@
   "name": "@webxorcism/netpanel",
   "version": "0.1.0",
   "type": "module",
-  "description": "Network & Firewall: Windows 98-style property sheet for the adapter, SeraOS Firewall and its exceptions, plus the tray network icon",
+  "description": "Network & Firewall: Sera Workserver 2002-style property sheet for the adapter, SeraOS Firewall and its exceptions, plus the tray network icon",
   "license": "MIT",
   "sideEffects": [
     "*.css"

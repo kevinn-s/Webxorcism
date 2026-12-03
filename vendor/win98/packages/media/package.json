@@ -2,7 +2,7 @@
   "name": "@win98/media",
   "version": "1.0.0",
   "type": "module",
-  "description": "Reusable Windows 98 browser desktop media package",
+  "description": "Reusable Sera Workserver 2002 browser desktop media package",
   "license": "MIT",
   "sideEffects": [
     "*.css"

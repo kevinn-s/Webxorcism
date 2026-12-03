@@ -26,7 +26,7 @@ export interface Overlay {
 const inside = (root: string, file: string) => file === root || file.startsWith(root + sep);
 
 /**
- * Serves the vendored Windows 98 desktop at `/desktop/` in dev and preview, and copies it to `dist/desktop/` on build.
+ * Serves the vendored Sera Workserver 2002 desktop at `/desktop/` in dev and preview, and copies it to `dist/desktop/` on build.
  * The desktop is loaded in an iframe, so its relative URLs and import map keep working without any bundling.
  * `overlays` mount this project's own application code inside the desktop (same URL layout as upstream packages),
  * so our code never has to live in `vendor/`.

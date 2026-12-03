@@ -1,4 +1,4 @@
-/* Four self-contained, dependency-free games for the Windows desktop. */
+/* Four self-contained, dependency-free games for the Sera desktop. */
 
 const SUITS = [{
   id: 'C',
@@ -726,7 +726,7 @@ function openMinesweeper(sys, args) {
       type: 'separator'
     }, {
       label: 'About Minesweeper',
-      action: () => dialog(sys, 'About Minesweeper', 'Minesweeper\nA classic game of logic and a little luck.\n\nBuilt for this Windows desktop.')
+      action: () => dialog(sys, 'About Minesweeper', 'Minesweeper\nA classic game of logic and a little luck.\n\nBuilt for this Sera desktop.')
     }]
   }]);
   const shell = element('div', 'ms-shell');

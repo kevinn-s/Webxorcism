@@ -18,19 +18,19 @@ export function repairCommands(env: CommandEnv): CommandDef[] {
       const broken = env.sim().damage.systemFiles;
       ctx.out('\nBeginning system scan.  This process will take some time.\n\nBeginning verification phase of system scan.\nVerification 100% complete.\n\n');
       if (!broken.length) {
-        ctx.out('Windows Resource Protection did not find any integrity violations.\n');
+        ctx.out('Sera Resource Protection did not find any integrity violations.\n');
         return 0;
       }
       if (!scan) {
-        ctx.out(`Windows Resource Protection found ${broken.length} integrity violations. No repair was attempted.\n`);
+        ctx.out(`Sera Resource Protection found ${broken.length} integrity violations. No repair was attempted.\n`);
         return 1;
       }
       const res = env.step({ t: 'repair/sfc' });
       if (!res.ok) {
-        ctx.err(`Windows Resource Protection could not perform the requested operation. ${res.reason}\n`);
+        ctx.err(`Sera Resource Protection could not perform the requested operation. ${res.reason}\n`);
         return 1;
       }
-      ctx.out('Windows Resource Protection found corrupt files and successfully repaired them.\n');
+      ctx.out('Sera Resource Protection found corrupt files and successfully repaired them.\n');
       return 0;
     },
   };
@@ -48,7 +48,7 @@ export function repairCommands(env: CommandEnv): CommandDef[] {
       const errors = drive === 'C:' ? env.sim().damage.diskErrors : 0;
       ctx.out(`The type of the file system is NTFS.\n\nCHKDSK is verifying files (stage 1 of 3)...\nCHKDSK is verifying indexes (stage 2 of 3)...\nCHKDSK is verifying security descriptors (stage 3 of 3)...\n\n`);
       if (!errors) {
-        ctx.out('Windows has checked the file system and found no problems.\n');
+        ctx.out('Sera has checked the file system and found no problems.\n');
         return 0;
       }
       if (!fix) {
@@ -60,7 +60,7 @@ export function repairCommands(env: CommandEnv): CommandDef[] {
         ctx.err(`${res.reason}\n`);
         return 1;
       }
-      ctx.out('Windows has made corrections to the file system.\n');
+      ctx.out('Sera has made corrections to the file system.\n');
       return 0;
     },
   };
@@ -79,7 +79,7 @@ export function repairCommands(env: CommandEnv): CommandDef[] {
         return 1;
       }
       if (op === '/scanos' || op === '/rebuildbcd') {
-        ctx.out('Scanning all disks for Windows installations.\n\nPlease wait, since this may take a while...\n\nSuccessfully scanned Windows installations.\nTotal identified Windows installations: 1\n[1]  C:\\WINDOWS\n');
+        ctx.out('Scanning all disks for Sera installations.\n\nPlease wait, since this may take a while...\n\nSuccessfully scanned Sera installations.\nTotal identified Sera installations: 1\n[1]  C:\\SERA\n');
         return 0;
       }
       const res = env.step({ t: 'repair/bootrec' });

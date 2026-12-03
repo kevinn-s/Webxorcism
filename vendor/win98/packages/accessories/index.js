@@ -1,4 +1,4 @@
-/* Windows 98 accessories. Browser ES module; no runtime dependencies. */
+/* Sera Workserver 2002 accessories. Browser ES module; no runtime dependencies. */
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;',
@@ -24,7 +24,7 @@ const listen = (win, target, type, fn, options) => {
 };
 const setSetting = (sys, key, value) => sys.settings?.set(key, value);
 const getSetting = (sys, key, fallback) => sys.settings?.get(key, fallback) ?? fallback;
-const errorDialog = (sys, error, title = 'Windows') => sys.dialog({
+const errorDialog = (sys, error, title = 'Sera') => sys.dialog({
   title,
   message: error?.message || String(error),
   icon: 'error',
@@ -549,7 +549,7 @@ function createNotepad(sys, args = {}) {
     label: 'Help',
     items: [menuAction(sys, 'About Notepad', () => sys.dialog({
       title: 'About Notepad',
-      message: 'Notepad\nA simple text editor for Windows 98.\n\nFiles are saved on your virtual C: drive.',
+      message: 'Notepad\nA simple text editor for Sera Workserver 2002.\n\nFiles are saved on your virtual C: drive.',
       icon: 'notepad',
       buttons: [{
         label: 'OK',
@@ -1521,11 +1521,11 @@ export class VirtualDOS {
     this.vfs = sys.vfs;
     this.cwd = 'C:/';
     this.env = {
-      COMSPEC: 'C:\\WINDOWS\\COMMAND.COM',
-      WINDIR: 'C:\\WINDOWS',
-      PATH: 'C:\\WINDOWS;C:\\WINDOWS\\COMMAND',
-      TEMP: 'C:\\WINDOWS\\TEMP',
-      OS: 'Windows_98'
+      COMSPEC: 'C:\\SERA\\COMMAND.COM',
+      WINDIR: 'C:\\SERA',
+      PATH: 'C:\\SERA;C:\\SERA\\COMMAND',
+      TEMP: 'C:\\SERA\\TEMP',
+      OS: 'Sera_2002'
     };
     this.echoEnabled = true;
     this.onClear = options.onClear || (() => {});
@@ -1659,9 +1659,9 @@ export class VirtualDOS {
       case 'help':
         return this.help(args[0]);
       case 'ver':
-        return 'Microsoft Windows 98 [Version 4.10.1998]\nBrowser virtual filesystem command interpreter';
+        return 'Sera Workserver 2002 [Version 5.2.2002]\nBrowser virtual filesystem command interpreter';
       case 'vol':
-        return ' Volume in drive C is WINDOWS98\n Volume Serial Number is 1998-0615';
+        return ' Volume in drive C is SERA2002\n Volume Serial Number is 2002-0615';
       case 'cls':
         this.onClear();
         return '';
@@ -1690,7 +1690,7 @@ export class VirtualDOS {
           if (flag('/o:d')) entries.sort((a, b) => new Date(a.modified || 0) - new Date(b.modified || 0));
           if (flag('/b')) return entries.map(entry => flag('/s') ? dosPath(entry.path) : entry.name).join('\n');
           const path = this.resolve(target);
-          const lines = [' Volume in drive C is WINDOWS98', ' Volume Serial Number is 1998-0615', '', ` Directory of ${dosPath(this.vfs.stat(path)?.type === 'directory' ? path : dirname(path))}`, ''];
+          const lines = [' Volume in drive C is SERA2002', ' Volume Serial Number is 2002-0615', '', ` Directory of ${dosPath(this.vfs.stat(path)?.type === 'directory' ? path : dirname(path))}`, ''];
           let bytes = 0,
             files = 0,
             directories = 0;
@@ -2139,7 +2139,7 @@ function createCommand(sys, args = {}) {
   terminal.addEventListener('click', event => {
     if (!window.getSelection()?.toString() && event.target !== input) input.focus();
   });
-  write('Microsoft(R) Windows 98\n   (C)Copyright Microsoft Corp 1981-1998.\n\nType HELP for commands. Files live on the virtual C: drive.\n');
+  write('Sera Workserver 2002\n   (C)Copyright SeraOS 2002.\n\nType HELP for commands. Files live on the virtual C: drive.\n');
   updatePrompt();
   requestAnimationFrame(() => input.focus());
   if (args.command) execute(String(args.command));

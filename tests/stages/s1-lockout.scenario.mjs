@@ -14,10 +14,10 @@ export default {
     await page.keyboard.press('Enter');
     check('other keys do nothing', await page.evaluate(() => window.__webxorcism.haunting().phase() === 'lockout'));
 
-    await page.evaluate(() => window.__webxorcism.time.advance(59000));
+    await page.evaluate(() => window.__webxorcism.time.advance(54000));
     await page.waitForTimeout(400);
-    check('59 seconds in, the PC is still on', (await state()).sim.power === 'on');
-    await page.evaluate(() => window.__webxorcism.time.advance(2000));
+    check('54 seconds in (real time keeps running too, so this leaves a margin), the PC is still on', (await state()).sim.power === 'on');
+    await page.evaluate(() => window.__webxorcism.time.advance(8000));
     await page.waitForFunction(() => window.__webxorcism.haunting().phase() === 'done', null, { timeout: 5000 });
     const end = await state();
     check('after 60 seconds the PC turns off by itself', end.sim.power === 'off');

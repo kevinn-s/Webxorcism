@@ -25,18 +25,18 @@ export const WEB_PROCESS = Object.freeze({ name: 'httpd.exe', user: 'SYSTEM', me
 export const BASE_SERVICES = Object.freeze([
   { name: 'Apache2', displayName: 'Apache HTTP Server', binPath: 'C:\\Program Files\\Apache\\bin\\httpd.exe', startType: 'auto', account: 'LocalSystem' },
   { name: 'MySQL', displayName: 'MySQL Server', binPath: 'C:\\Program Files\\MySQL\\bin\\mysqld.exe', startType: 'auto', account: 'LocalSystem' },
-  { name: 'EventLog', displayName: 'Event Log', binPath: 'C:\\WINDOWS\\system32\\services.exe', startType: 'auto', account: 'LocalSystem' },
-  { name: 'Schedule', displayName: 'Task Scheduler', binPath: 'C:\\WINDOWS\\system32\\svchost.exe', startType: 'auto', account: 'LocalSystem' },
-  { name: 'W32Time', displayName: 'Windows Time', binPath: 'C:\\WINDOWS\\system32\\svchost.exe', startType: 'auto', account: 'LocalService' },
+  { name: 'EventLog', displayName: 'Event Log', binPath: 'C:\\SERA\\system32\\services.exe', startType: 'auto', account: 'LocalSystem' },
+  { name: 'Schedule', displayName: 'Task Scheduler', binPath: 'C:\\SERA\\system32\\svchost.exe', startType: 'auto', account: 'LocalSystem' },
+  { name: 'W32Time', displayName: 'Sera Time', binPath: 'C:\\SERA\\system32\\svchost.exe', startType: 'auto', account: 'LocalService' },
   { name: 'SeraAV', displayName: 'SeraAV Realtime Protection', binPath: 'C:\\Program Files\\SeraAV\\seraav.exe', startType: 'auto', account: 'LocalSystem' },
-  { name: 'SeraFW', displayName: 'SeraOS Firewall', binPath: 'C:\\WINDOWS\\system32\\serafw.exe', startType: 'auto', account: 'LocalSystem' },
-  { name: 'LanmanServer', displayName: 'File Server', binPath: 'C:\\WINDOWS\\system32\\svchost.exe', startType: 'auto', account: 'LocalSystem' }
+  { name: 'SeraFW', displayName: 'SeraOS Firewall', binPath: 'C:\\SERA\\system32\\serafw.exe', startType: 'auto', account: 'LocalSystem' },
+  { name: 'LanmanServer', displayName: 'File Server', binPath: 'C:\\SERA\\system32\\svchost.exe', startType: 'auto', account: 'LocalSystem' }
 ].map(s => Object.freeze({ ...s, installedAt: null })));
 
 export const BASE_TASKS = Object.freeze([
-  { name: 'BackupNightly', trigger: 'daily', at: '23:00', command: 'C:\\WINDOWS\\system32\\ntbackup.exe backup @C:\\Backup\\nightly.bks', runAs: 'SYSTEM', lastResult: 'failed' },
+  { name: 'BackupNightly', trigger: 'daily', at: '23:00', command: 'C:\\SERA\\system32\\ntbackup.exe backup @C:\\Backup\\nightly.bks', runAs: 'SYSTEM', lastResult: 'failed' },
   { name: 'AVUpdate', trigger: 'daily', at: '06:00', command: 'C:\\Program Files\\SeraAV\\seraupd.exe /silent', runAs: 'SYSTEM', lastResult: 'ok' },
-  { name: 'Defrag', trigger: 'weekly', at: 'Sun 03:00', command: 'C:\\WINDOWS\\system32\\defrag.exe C: -f', runAs: 'SYSTEM', lastResult: 'ok' }
+  { name: 'Defrag', trigger: 'weekly', at: 'Sun 03:00', command: 'C:\\SERA\\system32\\defrag.exe C: -f', runAs: 'SYSTEM', lastResult: 'ok' }
 ].map(t => Object.freeze({ ...t, enabled: true, installedAt: null })));
 
 /** Registry values that exist on a clean machine in the keys the intruder touched. */
@@ -79,12 +79,12 @@ export const DRIVES = Object.freeze([
 /** What the wiper broke, for `sfc`, `chkdsk` and `bootrec` to repair, and the folders that refuse the player. */
 export const DAMAGE = Object.freeze({
   systemFiles: Object.freeze([
-    'C:/WINDOWS/system32/ntoskrnl.exe',
-    'C:/WINDOWS/system32/kernel32.dll',
-    'C:/WINDOWS/system32/user32.dll',
-    'C:/WINDOWS/system32/winlogon.exe',
-    'C:/WINDOWS/system32/hal.dll',
-    'C:/WINDOWS/system32/config/SYSTEM'
+    'C:/SERA/system32/ntoskrnl.exe',
+    'C:/SERA/system32/kernel32.dll',
+    'C:/SERA/system32/user32.dll',
+    'C:/SERA/system32/winlogon.exe',
+    'C:/SERA/system32/hal.dll',
+    'C:/SERA/system32/config/SYSTEM'
   ]),
   diskErrors: 3,
   bootSector: true,

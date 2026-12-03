@@ -69,13 +69,13 @@ describe('stage mode', () => {
     vfs.seed();
     const opened: string[] = [];
     const list: CheckpointDef[] = [
-      { id: 'a', order: 0, title: 'A', summary: 'a', files: { '/Windows/Temp/wdog.exe': 'MZ', '/srv/new/dir/note.txt': 'hi' }, open: [{ appId: 'terminal' }] },
+      { id: 'a', order: 0, title: 'A', summary: 'a', files: { '/Sera/Temp/wdog.exe': 'MZ', '/srv/new/dir/note.txt': 'hi' }, open: [{ appId: 'terminal' }] },
     ];
     const cp = resolveCheckpoint(list, 'a');
     if (!cp.ok) throw new Error('resolve failed');
     const problems = await applyCheckpointToDesktop({ vfs, open: (id) => void opened.push(id) }, cp.value);
     expect(problems).toEqual([]);
-    expect(vfs.stat('C:/Windows/Temp/wdog.exe')?.content).toBe('MZ');
+    expect(vfs.stat('C:/Sera/Temp/wdog.exe')?.content).toBe('MZ');
     expect(vfs.stat('C:/srv/new/dir/note.txt')?.content).toBe('hi');
     expect(opened).toEqual(['terminal']);
   });

@@ -4,7 +4,7 @@
 
 WEBXORCISM is a browser game set inside a fictional late-90s workstation. The player sits in front of a dark, late-night office monitor (a pre-rendered 1920×1080 backdrop made by the project author). Inside the monitor's glass, a live DOM desktop runs. The long-term identity of that desktop is **SeraOS**, a fictional hybrid workstation/web-server OS with a Win98-style GUI and a Bash-style terminal app named **Terminal**. The story played on it is in `docs/game-plot.md`; the apps it needs are listed in "Application inventory" below.
 
-This spec changes the base of the desktop. Instead of building our own window manager, taskbar, Start Menu, filesystem and editor, we vendor the open-source project [wieslawsoltes/Win98](https://github.com/wieslawsoltes/Win98) (MIT code, "Windows 98 Browser Desktop contributors") whole, as the Win98 "semi-emulator" base. The first goal is narrow: the forked desktop must run correctly inside the WEBXORCISM project, embedded in the monitor scene, with its own tests still passing. This is milestone M1 (see Milestones): the Windows 98 DOM appears inside the monitor screen on the backdrop and responds correctly to the pointer, before any other feature is built. Rebranding to SeraOS (strings, icons, font) and trimming unused upstream packages are deferred to later specs. This spec only reserves a seam for them.
+This spec changes the base of the desktop. Instead of building our own window manager, taskbar, Start Menu, filesystem and editor, we vendor the open-source project [wieslawsoltes/Win98](https://github.com/wieslawsoltes/Win98) (MIT code, "Sera Workserver 2002 Browser Desktop contributors") whole, as the Win98 "semi-emulator" base. The first goal is narrow: the forked desktop must run correctly inside the WEBXORCISM project, embedded in the monitor scene, with its own tests still passing. This is milestone M1 (see Milestones): the Sera Workserver 2002 DOM appears inside the monitor screen on the backdrop and responds correctly to the pointer, before any other feature is built. Rebranding to SeraOS (strings, icons, font) and trimming unused upstream packages are deferred to later specs. This spec only reserves a seam for them.
 
 The monitor's screen in the backdrop is a flat, front-facing, axis-aligned rectangle (measured at x 433..1529, y 166..992 in image pixels, identical in every backdrop). The 800×600 desktop is therefore placed on it with a uniform 2D scale only; no perspective warp is needed. The backdrop itself is game state: eight variants (two light levels × four blood variants) are selected through `GameState.scene.backdrop` and swapped with a crossfade. Which backdrop is shown when, and in what order, is decided by the later game spec.
 
@@ -326,12 +326,12 @@ Rules:
 The player's tool for network isolation (Stage 1 step 3) and for the firewall work of Stage 2 (Phase 1 LAN check, 2.3 audit, Phase 3 closing ports 1337 and 4444). Code: `apps/netpanel/` (README there), registered through P-02a like the other Build apps.
 
 - **What it contains** follows two dialogs of Windows XP SP2, *Local Area Connection Status* and *Windows Firewall*, merged into one tabbed property sheet named **Network & Firewall**.
-- **How it looks** is strictly Windows 98. XP is the reference for content only. There is no Luna theme, no rounded corners, no XP blue title bar, no gradients inside controls and no XP coloured banners.
+- **How it looks** is strictly Sera Workserver 2002. XP is the reference for content only. There is no Luna theme, no rounded corners, no XP blue title bar, no gradients inside controls and no XP coloured banners.
 - **Branding** is SeraOS only (`Network & Firewall`, `SeraOS Firewall`). No Microsoft or Windows names, icons or font files are used; every icon is original pixel art drawn in `ui/icons.js`.
-- **Fidelity:** visually faithful to Windows 98, functionally adapted for gameplay. The deviations listed below are intentional. Do not "correct" them toward real XP or real Windows 98 behaviour.
+- **Fidelity:** visually faithful to Sera Workserver 2002, functionally adapted for gameplay. The deviations listed below are intentional. Do not "correct" them toward real XP or real Sera Workserver 2002 behaviour.
 - **Scope now:** UI, controls and state wiring, seeded with 3 placeholder rules (`data/network.js`). Stage 1 and Stage 2 data are wired in later from the shared story file (rule 6) through the stage hooks.
 
-### Windows 98 visual spec
+### Sera Workserver 2002 visual spec
 
 Desktop theme tokens are reused where they exist (`--surface`, `--navy`, `--title-end`, `--ui-font-size`, and the upstream title bar). The other values are fixed in `apps/netpanel/styles.css` as `--nf-*` custom properties.
 
@@ -345,11 +345,11 @@ Desktop theme tokens are reused where they exist (`--surface`, `--navy`, `--titl
 | Radio buttons | Round, sunken, white, black dot | 12×12 pixel images built from a ring map, shadow on the top-left half and light on the bottom-right, plus a 4×4 dot. Separate images exist for the pressed, disabled and checked-disabled states |
 | List view | Sunken, scrollable, raised column headers, navy row selection with white text | The `.nf-list` bevel sits outside the scroller so rows never paint over it. Headers are sticky `th` elements with a raised bevel, and the selected row gets a dotted focus rectangle |
 | Text | Freely licensed bitmap-style sans-serif at about 11px; no Microsoft fonts bundled. Disabled text embossed (`#808080` with a 1px white offset) | Family `SeraOS Sans`, pointing at the bitmap recreation the desktop already ships (FontStruct user "lou", CC BY-SA 3.0, see `vendor/win98/packages/ui/ASSET-SOURCES.md`). The panel adds no font file. Embossed text uses `color: #808080; text-shadow: 1px 1px #fff` |
-| Focus | Dotted focus rectangle on the focused control; the default button gets an extra black outline | `:focus` (also after a mouse click, as on Windows 98) draws a 1px dotted outline: inside push buttons and tabs, and around the label text of checkboxes and radios. The focused push button is the default button; when focus is anywhere else, OK (or Yes) is. The default button has a black frame around its bevel and is the one Enter presses |
+| Focus | Dotted focus rectangle on the focused control; the default button gets an extra black outline | `:focus` (also after a mouse click, as on Sera Workserver 2002) draws a 1px dotted outline: inside push buttons and tabs, and around the label text of checkboxes and radios. The focused push button is the default button; when focus is anywhere else, OK (or Yes) is. The default button has a black frame around its bevel and is the one Enter presses |
 | Tabs | Classic raised tabs along the top; the selected tab is taller and merges into the panel | Tabs have notched corners (a stepped `clip-path`, so no anti-aliasing). The selected tab rises 2px above the others, is 2px wider on each side, and extends 2px down over the panel's top edge so the two merge |
-| Icons | 16×16 and 32×32 pixel art, Windows 98-era palette, no alpha glows | `ui/pixel.js` draws on an integer grid with a 15-colour palette and exports SVG made of one-pixel runs with `shape-rendering: crispEdges` |
+| Icons | 16×16 and 32×32 pixel art, Sera Workserver 2002-era palette, no alpha glows | `ui/pixel.js` draws on an integer grid with a 15-colour palette and exports SVG made of one-pixel runs with `shape-rendering: crispEdges` |
 | Footer | `OK`, `Cancel`, `Apply` bottom-right | `.nf-footer`, 75×23 buttons |
-| Tooltip and help popups | Yellow Windows 98 tooltip | `#FFFFE1` background, 1px black border, no native `title` tooltip |
+| Tooltip and help popups | Yellow Sera Workserver 2002 tooltip | `#FFFFE1` background, 1px black border, no native `title` tooltip |
 
 Icons: the app icon is a computer behind a brick wall (32 and 16). The tray icon is a computer with a cable to a wall plug; it gets a red cross when the cable is unplugged and is greyed out when the adapter is disabled. The other icons are a split green shield with a white check (firewall on), a red disc with a white cross (firewall off), a white information disc, a white question disc (confirmation), two computers joined by a cable whose screens light up when packets move, and a wall jack with the cable in or pulled out.
 
@@ -510,7 +510,7 @@ A stage can also enter any of these states directly with `seed()`, for example S
 
 ### Intentional deviations from XP SP2
 
-1. **Look:** Windows 98 chrome, controls, font and icons throughout. The XP Luna theme, XP title bar, XP coloured banners and the XP shield graphics are not used.
+1. **Look:** Sera Workserver 2002 chrome, controls, font and icons throughout. The XP Luna theme, XP title bar, XP coloured banners and the XP shield graphics are not used.
 2. **One sheet:** LAN Status (General and Support) and Windows Firewall (General and Exceptions) are merged into one property sheet with three tabs. The Support tab's details are reduced to the IP Address row.
 3. **Omitted:** QoS Packet Scheduler, WINS, IPSec, File and Printer Sharing, the Firewall Advanced tab, the adapter Properties and Repair buttons, and the Support tab's Details button.
 4. **Physical link indicator:** a separate read-only group, synced from the hardware or scene. XP shows the cable only through the status text and a balloon.
@@ -519,9 +519,9 @@ A stage can also enter any of these states directly with `seed()`, for example S
 7. **`Disabled` wins over `Network cable unplugged`**, and the packet counters freeze instead of resetting when the connection drops.
 8. **Direction column, and outbound rules:** XP's firewall filtered inbound traffic only. Here every rule has a direction, and while the firewall is on both directions are default-deny except for effective rules. With the firewall off, everything passes.
 9. **No `Add Program…`, `Add Port…` or `Edit…`:** players never add or edit rules. `Properties` opens a read-only dialog with program path and description. Rules are added only by stages (`injectRule`).
-10. **Built-in rules** can be unchecked but never deleted; `Delete` is disabled for them. Custom rules can be unchecked or deleted after a Windows 98-style Yes/No confirmation.
+10. **Built-in rules** can be unchecked but never deleted; `Delete` is disabled for them. Custom rules can be unchecked or deleted after a Sera Workserver 2002-style Yes/No confirmation.
 11. **"Don't allow exceptions"** leaves the Exceptions tab editable (XP greyed it out). A notice line explains that no exception is in effect, and the rules keep their own checkbox values.
-12. **Firewall status area** shows the committed state and changes on Apply. The off state is a Windows 98 alert (red disc icon, bold text in the same sunken panel), not a coloured banner.
+12. **Firewall status area** shows the committed state and changes on Apply. The off state is a Sera Workserver 2002 alert (red disc icon, bold text in the same sunken panel), not a coloured banner.
 13. **Tray:** a single click opens the sheet on the Connection tab. The tooltip always reads `Local Area Connection – …`, with the speed included while connected (for example `Local Area Connection – Speed: 100.0 Mbps, Status: Connected`).
 14. **"What's This?" help** via the `?` title button and F1 covers every control of the sheet.
 
@@ -569,7 +569,7 @@ The names, paths, descriptions and rule directions above are placeholders until 
 
 ## Milestones
 
-Work is ordered so that the user's first priority, the Windows 98 DOM visible and usable inside the monitor screen, is reached before anything else is built.
+Work is ordered so that the user's first priority, the Sera Workserver 2002 DOM visible and usable inside the monitor screen, is reached before anything else is built.
 
 | Milestone | Scope | Done when |
 |---|---|---|
@@ -1564,7 +1564,7 @@ Modules install in array order after core built-ins, so a module can shadow a co
 
 ### Component 15: Brand seam (`src/brand/`, deferred work)
 
-`strings.ts` holds product name, release string, hostname and prompt pieces used by **our** code. `asset-manifest.ts` maps logical ids (for example `icon.terminal`) to URLs of our own non-backdrop assets; backdrops have their own typed manifest (`BACKDROP_SOURCES`). Upstream strings ("Microsoft", "Windows 98" in `index.html`'s startup brand, dialog titles "Windows") and upstream icons/fonts are not changed in this spec. The deferred rebrand spec will route upstream strings and `assets/asset-manifest.json` through this seam (likely via patches to `ui/icons.js` and `index.html`).
+`strings.ts` holds product name, release string, hostname and prompt pieces used by **our** code. `asset-manifest.ts` maps logical ids (for example `icon.terminal`) to URLs of our own non-backdrop assets; backdrops have their own typed manifest (`BACKDROP_SOURCES`). Upstream strings ("Microsoft", "Sera Workserver 2002" in `index.html`'s startup brand, dialog titles "Windows") and upstream icons/fonts are not changed in this spec. The deferred rebrand spec will route upstream strings and `assets/asset-manifest.json` through this seam (likely via patches to `ui/icons.js` and `index.html`).
 
 ## Data Models
 
@@ -2568,7 +2568,7 @@ Browser APIs: ES modules with dynamic import, Custom Events, Pointer Events with
 - **Backdrop source and license**: the backdrops are original work by the project author, stored in `assets/background/`; recorded in `ASSETS.md`.
 - **OS resolution**: fixed 800×600 logical px, scaled by 1.37125 into the 1097×827 screen rect.
 - **Perspective**: not needed; the screen is a flat, axis-aligned rectangle in every backdrop. The `matrix3d` mode is removed.
-- **First milestone**: M1 is the Windows 98 DOM shown and usable inside the monitor screen on the default backdrop; everything else follows (see Milestones).
+- **First milestone**: M1 is the Sera Workserver 2002 DOM shown and usable inside the monitor screen on the default backdrop; everything else follows (see Milestones).
 - **CRT effects**: deferred out of this spec; `#crt-slot` reserves their place (see Deferred / planned later).
 - **`assets/nokia_3310.png`**: used by the Stage 1 SMS briefing overlay in the outer scene (M7); the file itself is not modified.
 - **CENTAURY SENTINEL and the Log Viewer**: they are separate apps. CENTAURY SENTINEL has no story role in this design; the Log Viewer is built for `access.log`.
@@ -2591,7 +2591,7 @@ Browser APIs: ES modules with dynamic import, Custom Events, Pointer Events with
 8. **Gameplay layer**: narrative, puzzles and backdrop story triggers are deferred to later specs built on `GameModule`. The app list is fixed in "Application inventory"; app internals go to per-app specs (M7, M8).
 10. **CENTAURY SENTINEL on the desktop**: it is registered through P-02a and has no story role. Keep it on the desktop, hide it during play, or remove its registration?
 11. **Terminal error prefix**: assumed `bash:` (for example `bash: foo: command not found`) because the plot describes a bash-style terminal. Confirm, since Stage 2 also uses SeraOS-style commands in the same terminal.
-12. **Drive-letter paths and extra drives**: Stage 2 commands use paths such as `C:\WINDOWS\Temp\wdog.exe` and drives `E:` and the DFIR Toolkit CD-R. Does the Terminal accept drive-letter paths next to POSIX paths, and does the upstream volume support extra drive letters (Component 3 maps them to `/mnt/<letter>` only "if the upstream volume has any")?
+12. **Drive-letter paths and extra drives**: Stage 2 commands use paths such as `C:\SERA\Temp\wdog.exe` and drives `E:` and the DFIR Toolkit CD-R. Does the Terminal accept drive-letter paths next to POSIX paths, and does the upstream volume support extra drive letters (Component 3 maps them to `/mnt/<letter>` only "if the upstream volume has any")?
 13. **Unused upstream apps**: should games, Paint, media, MS-DOS Prompt (`command`), Network Properties (`network`) and other upstream apps without a story role be hidden from the Start Menu and desktop during play? (The tray network icon already opens Network & Firewall instead of `network`.)
 14. **Web server process name**: Stage 1 uses `apache2` / `apache-helper`; Stage 2 2.2 uses `httpd.exe` as the parent process. Are these the same process under two names (the SeraOS hybrid convention), or should one name be used?
 15. **Settable timestamps**: `touch -r` (Stage 1 step 11) and `find -mtime` (step 17) need file modification times that the story can set. Whether the upstream volume lets our adapter set `modified` is confirmed at import with Open Question 6.

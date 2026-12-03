@@ -1,0 +1,792 @@
+--- a/index.html
++++ b/index.html
+@@ -5,5 +5,5 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+ <meta name="theme-color" content="#008080">
+-<title>Windows 98</title>
++<title>Sera Workserver 2002</title>
+ <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="./styles/classic.css">
+@@ -16,5 +16,5 @@
+ </head>
+ <body>
+-<main id="desktop" aria-label="Windows 98 desktop">
++<main id="desktop" aria-label="Sera Workserver 2002 desktop">
+ <canvas id="wallpaper" aria-hidden="true">
+ </canvas>
+@@ -53,8 +53,8 @@
+ <div id="startup" class="startup" aria-live="polite">
+ <div class="startup-brand">
+-<span>Microsoft</span>
+-<strong>Windows<span>98</span>
++<span>Workserver</span>
++<strong>Sera<span>2002</span>
+ </strong>
+-<small>Starting Windows...</small>
++<small>Starting Sera...</small>
+ </div>
+ <div class="boot-progress">
+--- a/main.js
++++ b/main.js
+@@ -107,5 +107,5 @@ sys.open = async (id, args = {}) => {
+   if (!app) {
+     await sys.dialog({
+-      title: 'Windows',
++      title: 'Sera',
+       icon: 'error',
+       message: 'Cannot find the program “' + id + '”. Check the name and try again.'
+@@ -138,5 +138,5 @@ sys.open = async (id, args = {}) => {
+     console.error('Application error', id, error);
+     await sys.dialog({
+-      title: app.title || 'Windows',
++      title: app.title || 'Sera',
+       message: error.message,
+       icon: 'error'
+@@ -150,5 +150,5 @@ sys.openPath = async input => {
+   if (!entry) {
+     await sys.dialog({
+-      title: 'Windows',
++      title: 'Sera',
+       message: 'Cannot find ' + path + '. The file may have been moved or deleted.',
+       icon: 'error'
+@@ -180,7 +180,7 @@ sys.openPath = async input => {
+   if (['exe', 'com', 'dll', 'drv', 'vxd', 'msi'].includes(ext)) {
+     return sys.dialog({
+-      title: 'Windows',
++      title: 'Sera',
+       icon: 'warning',
+-      message: '“' + entry.name + '” is a native executable or system file. This browser desktop does not emulate an x86 CPU or the Windows binary APIs.\n\nOpen Help → Compatibility for the supported runtime features.'
++      message: '“' + entry.name + '” is a native executable or system file. This browser desktop does not emulate an x86 CPU or the Sera binary APIs.\n\nOpen Help → Compatibility for the supported runtime features.'
+     });
+   }
+@@ -253,5 +253,5 @@ sys.restoreBackup = () => {
+       contents = await file.text();
+       const data = JSON.parse(contents);
+-      if (data.format !== 'win98-volume') throw new Error('This is not a Windows 98 volume backup.');
++      if (data.format !== 'win98-volume') throw new Error('This is not a Sera Workserver 2002 volume backup.');
+     } catch (error) {
+       sys.dialog({
+@@ -491,5 +491,5 @@ function installWebMCP() {
+     name: 'list_desktop_apps',
+     title: 'List desktop applications',
+-    description: 'List installed Windows 98 desktop application IDs and titles.',
++    description: 'List installed Sera Workserver 2002 desktop application IDs and titles.',
+     inputSchema: schema,
+     annotations: {
+@@ -508,5 +508,5 @@ function installWebMCP() {
+     name: 'open_desktop_app',
+     title: 'Open a desktop application',
+-    description: 'Open an installed application in the Windows 98 desktop.',
++    description: 'Open an installed application in the Sera Workserver 2002 desktop.',
+     inputSchema: {
+       type: 'object',
+@@ -573,5 +573,5 @@ boot().catch(error => {
+   console.error(error);
+   const startup = document.querySelector('#startup');
+-  startup.innerHTML = '<div style="font:13px Arial;max-width:450px;line-height:1.6"><h2>Windows could not start</h2><p></p><button class="win-button">Try Again</button></div>';
++  startup.innerHTML = '<div style="font:13px Arial;max-width:450px;line-height:1.6"><h2>Sera could not start</h2><p></p><button class="win-button">Try Again</button></div>';
+   startup.querySelector('p').textContent = error.message;
+   startup.querySelector('button').onclick = () => location.reload();
+--- a/package.json
++++ b/package.json
+@@ -4,5 +4,5 @@
+   "private": true,
+   "type": "module",
+-  "description": "A modular Windows 98 desktop in HTML, JavaScript and WebGPU",
++  "description": "A modular Sera Workserver 2002 desktop in HTML, JavaScript and WebGPU",
+   "license": "MIT",
+   "engines": {
+--- a/packages/accessories/index.js
++++ b/packages/accessories/index.js
+@@ -1,3 +1,3 @@
+-/* Windows 98 accessories. Browser ES module; no runtime dependencies. */
++/* Sera Workserver 2002 accessories. Browser ES module; no runtime dependencies. */
+ 
+ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+@@ -25,5 +25,5 @@ const listen = (win, target, type, fn, options) => {
+ const setSetting = (sys, key, value) => sys.settings?.set(key, value);
+ const getSetting = (sys, key, fallback) => sys.settings?.get(key, fallback) ?? fallback;
+-const errorDialog = (sys, error, title = 'Windows') => sys.dialog({
++const errorDialog = (sys, error, title = 'Sera') => sys.dialog({
+   title,
+   message: error?.message || String(error),
+@@ -550,5 +550,5 @@ function createNotepad(sys, args = {}) {
+     items: [menuAction(sys, 'About Notepad', () => sys.dialog({
+       title: 'About Notepad',
+-      message: 'Notepad\nA simple text editor for Windows 98.\n\nFiles are saved on your virtual C: drive.',
++      message: 'Notepad\nA simple text editor for Sera Workserver 2002.\n\nFiles are saved on your virtual C: drive.',
+       icon: 'notepad',
+       buttons: [{
+@@ -1522,9 +1522,9 @@ export class VirtualDOS {
+     this.cwd = 'C:/';
+     this.env = {
+-      COMSPEC: 'C:\\WINDOWS\\COMMAND.COM',
+-      WINDIR: 'C:\\WINDOWS',
+-      PATH: 'C:\\WINDOWS;C:\\WINDOWS\\COMMAND',
+-      TEMP: 'C:\\WINDOWS\\TEMP',
+-      OS: 'Windows_98'
++      COMSPEC: 'C:\\SERA\\COMMAND.COM',
++      WINDIR: 'C:\\SERA',
++      PATH: 'C:\\SERA;C:\\SERA\\COMMAND',
++      TEMP: 'C:\\SERA\\TEMP',
++      OS: 'Sera_2002'
+     };
+     this.echoEnabled = true;
+@@ -1660,7 +1660,7 @@ export class VirtualDOS {
+         return this.help(args[0]);
+       case 'ver':
+-        return 'Microsoft Windows 98 [Version 4.10.1998]\nBrowser virtual filesystem command interpreter';
++        return 'Sera Workserver 2002 [Version 5.2.2002]\nBrowser virtual filesystem command interpreter';
+       case 'vol':
+-        return ' Volume in drive C is WINDOWS98\n Volume Serial Number is 1998-0615';
++        return ' Volume in drive C is SERA2002\n Volume Serial Number is 2002-0615';
+       case 'cls':
+         this.onClear();
+@@ -1691,5 +1691,5 @@ export class VirtualDOS {
+           if (flag('/b')) return entries.map(entry => flag('/s') ? dosPath(entry.path) : entry.name).join('\n');
+           const path = this.resolve(target);
+-          const lines = [' Volume in drive C is WINDOWS98', ' Volume Serial Number is 1998-0615', '', ` Directory of ${dosPath(this.vfs.stat(path)?.type === 'directory' ? path : dirname(path))}`, ''];
++          const lines = [' Volume in drive C is SERA2002', ' Volume Serial Number is 2002-0615', '', ` Directory of ${dosPath(this.vfs.stat(path)?.type === 'directory' ? path : dirname(path))}`, ''];
+           let bytes = 0,
+             files = 0,
+@@ -2140,5 +2140,5 @@ function createCommand(sys, args = {}) {
+     if (!window.getSelection()?.toString() && event.target !== input) input.focus();
+   });
+-  write('Microsoft(R) Windows 98\n   (C)Copyright Microsoft Corp 1981-1998.\n\nType HELP for commands. Files live on the virtual C: drive.\n');
++  write('Sera Workserver 2002\n   (C)Copyright SeraOS 2002.\n\nType HELP for commands. Files live on the virtual C: drive.\n');
+   updatePrompt();
+   requestAnimationFrame(() => input.focus());
+--- a/packages/accessories/package.json
++++ b/packages/accessories/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop accessories package",
++  "description": "Reusable Sera Workserver 2002 browser desktop accessories package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/browser/index.js
++++ b/packages/browser/index.js
+@@ -9,5 +9,5 @@ export function registerBrowser(sys) {
+   sys.registerApp({
+     id: 'help',
+-    title: 'Windows Help',
++    title: 'Sera Help',
+     icon: 'help',
+     open: args => help(sys, args)
+@@ -83,5 +83,5 @@ function browser(sys, {
+     content.replaceChildren();
+     status.textContent = 'Opening page...';
+-    if (value === 'about:blank') localPage('', 'Blank Page');else if (value === 'about:home') localPage(`<div class="internet-head"><div style="font:13px Arial">Microsoft Internet Explorer</div><h1>Welcome to the Internet</h1></div><table width="100%" cellspacing="0" cellpadding="9"><tr valign="top"><td width="155" bgcolor="#eeeeee"><b>Explore</b><hr><p><a href="#" data-nav="about:guide">Internet Guide</a></p><p><a href="#" data-nav="about:search">Search the Web</a></p><p><a href="#" data-nav="about:favorites">My Favorites</a></p><p><a href="#" data-app="outlook">Read My Mail</a></p><hr><a href="#" data-app="help">Windows Help</a></td><td><h2 style="color:#000080;margin-top:0">Your window to the world.</h2><p>Type an address in the Address bar, and press Enter to visit a website.</p><p>Start exploring with these useful places:</p><ul><li><a href="#" data-nav="https://www.wikipedia.org">Wikipedia</a></li><li><a href="#" data-nav="https://www.archive.org">Internet Archive</a></li><li><a href="#" data-nav="https://www.webdesignmuseum.org">Web Design Museum</a></li></ul><h3 style="color:#000080">Getting started</h3><p>Use <b>Back</b> and <b>Forward</b> to revisit pages. Add your favorite websites to the Favorites menu.</p><p><a href="#" data-nav="about:guide">Learn about browsing in this desktop</a></p></td></tr></table><hr><small>Internet Explorer · Browser edition</small>`, 'Welcome to the Internet');else if (value === 'about:guide') localPage('<h1>Using Internet Explorer</h1><hr><h2>To visit a website</h2><p>Type a website address in the Address bar, then press Enter. External pages open in an embedded browser view.</p><p>Some websites do not allow themselves to be displayed inside another page. Use <b>Open in browser</b> above an external page to open those websites in your regular browser.</p><h2>To open a local document</h2><p>Choose File → Open Local File. HTML files on your virtual disk are displayed in an isolated document frame. Scripts in local files do not run.</p><h2>Favorites and history</h2><p>Use Favorites → Add to Favorites to save the current address. History records addresses visited in this window.</p><p>This browser uses the host browser engine. It does not emulate Trident, ActiveX, Java applets, plug-ins, or legacy Internet Explorer security behavior.</p><a href="#" data-nav="about:home">Back to the home page</a>', 'Internet Guide');else if (value === 'about:search') {
++    if (value === 'about:blank') localPage('', 'Blank Page');else if (value === 'about:home') localPage(`<div class="internet-head"><div style="font:13px Arial">Microsoft Internet Explorer</div><h1>Welcome to the Internet</h1></div><table width="100%" cellspacing="0" cellpadding="9"><tr valign="top"><td width="155" bgcolor="#eeeeee"><b>Explore</b><hr><p><a href="#" data-nav="about:guide">Internet Guide</a></p><p><a href="#" data-nav="about:search">Search the Web</a></p><p><a href="#" data-nav="about:favorites">My Favorites</a></p><p><a href="#" data-app="outlook">Read My Mail</a></p><hr><a href="#" data-app="help">Sera Help</a></td><td><h2 style="color:#000080;margin-top:0">Your window to the world.</h2><p>Type an address in the Address bar, and press Enter to visit a website.</p><p>Start exploring with these useful places:</p><ul><li><a href="#" data-nav="https://www.wikipedia.org">Wikipedia</a></li><li><a href="#" data-nav="https://www.archive.org">Internet Archive</a></li><li><a href="#" data-nav="https://www.webdesignmuseum.org">Web Design Museum</a></li></ul><h3 style="color:#000080">Getting started</h3><p>Use <b>Back</b> and <b>Forward</b> to revisit pages. Add your favorite websites to the Favorites menu.</p><p><a href="#" data-nav="about:guide">Learn about browsing in this desktop</a></p></td></tr></table><hr><small>Internet Explorer · Browser edition</small>`, 'Welcome to the Internet');else if (value === 'about:guide') localPage('<h1>Using Internet Explorer</h1><hr><h2>To visit a website</h2><p>Type a website address in the Address bar, then press Enter. External pages open in an embedded browser view.</p><p>Some websites do not allow themselves to be displayed inside another page. Use <b>Open in browser</b> above an external page to open those websites in your regular browser.</p><h2>To open a local document</h2><p>Choose File → Open Local File. HTML files on your virtual disk are displayed in an isolated document frame. Scripts in local files do not run.</p><h2>Favorites and history</h2><p>Use Favorites → Add to Favorites to save the current address. History records addresses visited in this window.</p><p>This browser uses the host browser engine. It does not emulate Trident, ActiveX, Java applets, plug-ins, or legacy Internet Explorer security behavior.</p><a href="#" data-nav="about:home">Back to the home page</a>', 'Internet Guide');else if (value === 'about:search') {
+       localPage('<div class="internet-head"><h1>Search the Web</h1></div><h2>What would you like to find?</h2><form id="web-search"><input aria-label="Search the Web" style="width:72%;height:25px" class="sunken"><button class="win-button">Search</button></form><p>Search results are opened in your browser so all links work normally.</p>', 'Search the Web');
+       content.querySelector('form').onsubmit = e => {
+@@ -433,6 +433,6 @@ function browser(sys, {
+ const topics = {
+   welcome: {
+-    label: 'Welcome to Windows 98',
+-    title: 'Welcome to Windows 98',
++    label: 'Welcome to Sera Workserver 2002',
++    title: 'Welcome to Sera Workserver 2002',
+     html: '<p>Welcome to your classic desktop. Everything begins with the <b>Start</b> button at the bottom-left corner of the screen.</p><h2>Try your new computer</h2><ol><li>Double-click <b>My Computer</b> to explore your virtual drives.</li><li>Open <b>Start → Programs → Accessories → Notepad</b>. Write a note and save it in My Documents.</li><li>Open <b>Paint</b> to make a picture, or <b>Games</b> to play a hand of Solitaire.</li><li>Right-click the desktop and choose <b>Properties</b> to choose a background or screen saver.</li></ol><p>This is an independently implemented browser desktop. See <b>Compatibility</b> for the exact runtime boundary.</p>'
+   },
+@@ -445,5 +445,5 @@ const topics = {
+     label: 'Files and folders',
+     title: 'Working with files',
+-    html: '<p>My Computer contains a virtual C: drive. Your documents live in <b>C:\\My Documents</b>, and files placed in <b>C:\\Windows\\Desktop</b> appear on the desktop.</p><h2>File operations</h2><p>Explorer supports creating folders and text documents; copying, cutting, pasting, renaming and deleting; selecting multiple items; drag-and-drop; and sorting large icons, small icons, or a details list.</p><p>Deleted items move into the Recycle Bin. Open it to restore selected items or permanently empty the bin.</p><h2>Import, export and backups</h2><p>Choose <b>File → Import Files</b> to bring in files from your device. Dragging a file from your computer into a folder also imports it. Choose Export Selected File to download a copy.</p><p><b>File → Back Up Disk</b> downloads the complete virtual disk as JSON. Restore Disk Backup replaces the virtual disk after your confirmation. Keep a backup before clearing website data.</p><h2>Local storage</h2><p>The virtual volume uses IndexedDB on this device. Settings use browser storage. Files are not synchronized between devices and are not automatically uploaded. Private browsing or clearing site data can remove them.</p>'
++    html: '<p>My Computer contains a virtual C: drive. Your documents live in <b>C:\\My Documents</b>, and files placed in <b>C:\\Sera\\Desktop</b> appear on the desktop.</p><h2>File operations</h2><p>Explorer supports creating folders and text documents; copying, cutting, pasting, renaming and deleting; selecting multiple items; drag-and-drop; and sorting large icons, small icons, or a details list.</p><p>Deleted items move into the Recycle Bin. Open it to restore selected items or permanently empty the bin.</p><h2>Import, export and backups</h2><p>Choose <b>File → Import Files</b> to bring in files from your device. Dragging a file from your computer into a folder also imports it. Choose Export Selected File to download a copy.</p><p><b>File → Back Up Disk</b> downloads the complete virtual disk as JSON. Restore Disk Backup replaces the virtual disk after your confirmation. Keep a backup before clearing website data.</p><h2>Local storage</h2><p>The virtual volume uses IndexedDB on this device. Settings use browser storage. Files are not synchronized between devices and are not automatically uploaded. Private browsing or clearing site data can remove them.</p>'
+   },
+   accessories: {
+@@ -460,5 +460,5 @@ const topics = {
+     label: 'Music and mail',
+     title: 'Entertainment and communications',
+-    html: '<h2>Windows Media Player</h2><p>Import audio or open a saved audio file. Use playback, seeking, volume, playlist, shuffle, repeat, and the audio visualization. A short generated sample is included. Supported audio formats depend on your browser.</p><h2>Sound Recorder</h2><p>Click Record to ask for microphone access. Stop, play back, then save the recording to the virtual disk. The file format matches the format provided by the browser. Microphone access requires permission.</p><h2>Outlook Express and Address Book</h2><p>Mail is local to this desktop. Compose, save drafts, reply, forward, delete, and export messages as .eml. Address Book stores contacts and exports CSV. <b>Open in Mail App</b> hands a draft to your actual mail application; the desktop does not connect to SMTP or receive live email.</p>'
++    html: '<h2>Sera Media Player</h2><p>Import audio or open a saved audio file. Use playback, seeking, volume, playlist, shuffle, repeat, and the audio visualization. A short generated sample is included. Supported audio formats depend on your browser.</p><h2>Sound Recorder</h2><p>Click Record to ask for microphone access. Stop, play back, then save the recording to the virtual disk. The file format matches the format provided by the browser. Microphone access requires permission.</p><h2>Outlook Express and Address Book</h2><p>Mail is local to this desktop. Compose, save drafts, reply, forward, delete, and export messages as .eml. Address Book stores contacts and exports CSV. <b>Open in Mail App</b> hands a draft to your actual mail application; the desktop does not connect to SMTP or receive live email.</p>'
+   },
+   graphics: {
+@@ -475,5 +475,5 @@ const topics = {
+     label: 'Compatibility',
+     title: 'What this desktop implements',
+-    html: '<p>This is a browser recreation of the Windows 98 desktop and a collection of working applications. It is <b>not a complete Windows operating system or an x86 emulator</b>.</p><table><tr><th>Area</th><th>Implementation</th></tr><tr><td>Desktop and shell</td><td>Custom window manager, Start, taskbar, icons, menus, dialogs, local preferences</td></tr><tr><td>Files</td><td>Case-insensitive virtual disk, IndexedDB persistence, recycle, import/export, backup</td></tr><tr><td>Applications</td><td>Browser implementations of editors, Paint, calculator, games, media, mail and utilities</td></tr><tr><td>Graphics</td><td>WebGPU, WebGL2, Canvas 2D; native HTML/CSS window controls</td></tr><tr><td>Original binaries</td><td>Win32, Win16, DOS, drivers and original games are not executable</td></tr><tr><td>Hardware</td><td>No physical disk, CD, floppy, parallel-port, printer-driver or dial-up emulation</td></tr><tr><td>Networking</td><td>Host browser HTTP/HTTPS; no NetBIOS, SMB, raw sockets, ActiveX or legacy IE engine</td></tr><tr><td>System services</td><td>Local simulated machine settings; scheduled tasks run only while this page is open</td></tr></table><p>Classic fonts and icon assets are provided with source and attribution notices in the source package. Microsoft names identify the recreated historical interface; the project is independent.</p><p>Pixel equivalence to every Windows 98 screen has not been certified. Native-resolution bitmap fonts and icons, classic metrics and colors are used, with behavior adapted to a browser viewport.</p>'
++    html: '<p>This is a browser recreation of the Sera Workserver 2002 desktop and a collection of working applications. It is <b>not a complete Sera operating system or an x86 emulator</b>.</p><table><tr><th>Area</th><th>Implementation</th></tr><tr><td>Desktop and shell</td><td>Custom window manager, Start, taskbar, icons, menus, dialogs, local preferences</td></tr><tr><td>Files</td><td>Case-insensitive virtual disk, IndexedDB persistence, recycle, import/export, backup</td></tr><tr><td>Applications</td><td>Browser implementations of editors, Paint, calculator, games, media, mail and utilities</td></tr><tr><td>Graphics</td><td>WebGPU, WebGL2, Canvas 2D; native HTML/CSS window controls</td></tr><tr><td>Original binaries</td><td>Win32, Win16, DOS, drivers and original games are not executable</td></tr><tr><td>Hardware</td><td>No physical disk, CD, floppy, parallel-port, printer-driver or dial-up emulation</td></tr><tr><td>Networking</td><td>Host browser HTTP/HTTPS; no NetBIOS, SMB, raw sockets, ActiveX or legacy IE engine</td></tr><tr><td>System services</td><td>Local simulated machine settings; scheduled tasks run only while this page is open</td></tr></table><p>Classic fonts and icon assets are provided with source and attribution notices in the source package. Microsoft names identify the recreated historical interface; the project is independent.</p><p>Pixel equivalence to every Sera Workserver 2002 screen has not been certified. Native-resolution bitmap fonts and icons, classic metrics and colors are used, with behavior adapted to a browser viewport.</p>'
+   }
+ };
+@@ -482,5 +482,5 @@ function help(sys, {
+ } = {}) {
+   const win = sys.wm.create({
+-    title: 'Windows Help',
++    title: 'Sera Help',
+     icon: 'help',
+     width: 700,
+@@ -525,5 +525,5 @@ function help(sys, {
+     label: 'Help',
+     items: [{
+-      label: 'About Windows 98',
++      label: 'About Sera Workserver 2002',
+       action: () => sys.open('about')
+     }]
+--- a/packages/browser/package.json
++++ b/packages/browser/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop browser package",
++  "description": "Reusable Sera Workserver 2002 browser desktop browser package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/core/index.js
++++ b/packages/core/index.js
+@@ -341,5 +341,5 @@ export class VirtualFileSystem extends EventTarget {
+   import(json) {
+     const state = JSON.parse(json);
+-    if (!state || state.format !== 'win98-volume' || !Array.isArray(state.entries) || !state.entries.length || state.entries.length > 50000) throw new Error('This is not a Windows 98 desktop backup.');
++    if (!state || state.format !== 'win98-volume' || !Array.isArray(state.entries) || !state.entries.length || state.entries.length > 50000) throw new Error('This is not a Sera Workserver 2002 desktop backup.');
+     const cleanEntry = entry => {
+       if (!entry || !['file', 'directory'].includes(entry.type) || typeof entry.path !== 'string' || entry.type === 'file' && typeof entry.content !== 'string') throw new Error('Invalid file entry in backup.');
+@@ -401,11 +401,11 @@ export class VirtualFileSystem extends EventTarget {
+   }
+   seed() {
+-    for (const path of ['C:/', 'C:/Windows', 'C:/Windows/Desktop', 'C:/Windows/Start Menu', 'C:/Windows/Temp', 'C:/My Documents', 'C:/My Documents/My Pictures', 'C:/My Documents/My Music', 'C:/Program Files', 'C:/Program Files/Accessories', 'C:/Program Files/Internet Explorer', 'C:/Recycled', 'D:/']) this.mkdir(path, {
++    for (const path of ['C:/', 'C:/Sera', 'C:/Sera/Desktop', 'C:/Sera/Start Menu', 'C:/Sera/Temp', 'C:/My Documents', 'C:/My Documents/My Pictures', 'C:/My Documents/My Music', 'C:/Program Files', 'C:/Program Files/Accessories', 'C:/Program Files/Internet Explorer', 'C:/Recycled', 'D:/']) this.mkdir(path, {
+       recursive: true
+     });
+-    this.write('C:/My Documents/Welcome.txt', 'Welcome to Windows 98\r\n=====================\r\n\r\nThis is your own Windows 98 desktop in the browser.\r\n\r\nDouble-click desktop icons to open them. Use the Start menu to find programs, change settings, and shut down.\r\n\r\nTry these things:\r\n  - Write a note in Notepad and save it to My Documents.\r\n  - Make a picture in Paint.\r\n  - Play Minesweeper, Solitaire, FreeCell, or Hearts.\r\n  - Change your wallpaper in Display Properties.\r\n  - Open an MS-DOS Prompt and type HELP.\r\n\r\nYour virtual C: drive is stored on this device. Use My Computer > File > Back Up Disk to keep a portable copy.\r\n\r\nFor supported features and native compatibility, open Help from the Start menu.\r\n');
+-    this.write('C:/My Documents/Read me first.txt', 'Windows 98 Desktop — browser edition\r\n\r\nKeyboard shortcuts\r\n  Alt+F4       Close active window\r\n  Alt+Tab      Switch windows (if the browser allows it)\r\n  Ctrl+Escape  Open Start\r\n  F2           Rename selected file / new game\r\n  F5           Refresh Explorer\r\n  Ctrl+S       Save document\r\n  Ctrl+O       Open document\r\n\r\nYour documents are device-local. Clearing this website\'s browser data removes the virtual disk. Export a backup from My Computer to preserve it.\r\n\r\nCompatibility\r\nThis is an independently implemented desktop environment, not an x86 emulator. It does not run original .exe, .com, .sys, or DOS games. Native hardware, Windows drivers, dial-up networking, and ActiveX are outside the browser runtime.\r\n');
+-    this.write('C:/Windows/win.ini', '[windows]\r\nload=\r\nrun=\r\nNullPort=None\r\n[Desktop]\r\nWallpaper=None\r\nTileWallpaper=0\r\n');
+-    this.write('C:/autoexec.bat', '@ECHO OFF\r\nPATH C:\\WINDOWS;C:\\WINDOWS\\COMMAND\r\nSET TEMP=C:\\WINDOWS\\TEMP\r\n');
++    this.write('C:/My Documents/Welcome.txt', 'Welcome to Sera Workserver 2002\r\n=====================\r\n\r\nThis is your own Sera Workserver 2002 desktop in the browser.\r\n\r\nDouble-click desktop icons to open them. Use the Start menu to find programs, change settings, and shut down.\r\n\r\nTry these things:\r\n  - Write a note in Notepad and save it to My Documents.\r\n  - Make a picture in Paint.\r\n  - Play Minesweeper, Solitaire, FreeCell, or Hearts.\r\n  - Change your wallpaper in Display Properties.\r\n  - Open an MS-DOS Prompt and type HELP.\r\n\r\nYour virtual C: drive is stored on this device. Use My Computer > File > Back Up Disk to keep a portable copy.\r\n\r\nFor supported features and native compatibility, open Help from the Start menu.\r\n');
++    this.write('C:/My Documents/Read me first.txt', 'Sera Workserver 2002 Desktop — browser edition\r\n\r\nKeyboard shortcuts\r\n  Alt+F4       Close active window\r\n  Alt+Tab      Switch windows (if the browser allows it)\r\n  Ctrl+Escape  Open Start\r\n  F2           Rename selected file / new game\r\n  F5           Refresh Explorer\r\n  Ctrl+S       Save document\r\n  Ctrl+O       Open document\r\n\r\nYour documents are device-local. Clearing this website\'s browser data removes the virtual disk. Export a backup from My Computer to preserve it.\r\n\r\nCompatibility\r\nThis is an independently implemented desktop environment, not an x86 emulator. It does not run original .exe, .com, .sys, or DOS games. Native hardware, Sera drivers, dial-up networking, and ActiveX are outside the browser runtime.\r\n');
++    this.write('C:/Sera/win.ini', '[windows]\r\nload=\r\nrun=\r\nNullPort=None\r\n[Desktop]\r\nWallpaper=None\r\nTileWallpaper=0\r\n');
++    this.write('C:/autoexec.bat', '@ECHO OFF\r\nPATH C:\\SERA;C:\\SERA\\COMMAND\r\nSET TEMP=C:\\SERA\\TEMP\r\n');
+     this.write('C:/config.sys', 'DOS=HIGH,UMB\r\nFILES=30\r\nBUFFERS=30\r\n');
+     this.write('C:/My Documents/Shopping list.txt', 'Shopping list\r\n\r\n[ ] Floppy disks\r\n[ ] Printer paper\r\n[ ] A new mouse pad\r\n[ ] Coffee\r\n');
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop core package",
++  "description": "Reusable Sera Workserver 2002 browser desktop core package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/explorer/index.js
++++ b/packages/explorer/index.js
+@@ -11,5 +11,5 @@ export function registerExplorer(sys) {
+   sys.registerApp({
+     id: 'explorer',
+-    title: 'Windows Explorer',
++    title: 'Sera Explorer',
+     icon: 'computer',
+     open: args => openExplorer(sys, args)
+@@ -188,5 +188,5 @@ function openExplorer(sys, {
+     side.replaceChildren();
+     if (showTree) {
+-      for (const [label, p, ic, indent] of [['Desktop', 'computer', 'windows', 0], ['My Computer', 'computer', 'computer', 0], ['(C:)', 'C:/', 'drive', 12], ['My Documents', 'C:/My Documents', 'documents', 24], ['Windows', 'C:/Windows', 'folder', 24], ['Program Files', 'C:/Program Files', 'folder', 24], ['Control Panel', 'control', 'control', 12], ['Recycle Bin', 'recycle', 'recycle', 0]]) {
++      for (const [label, p, ic, indent] of [['Desktop', 'computer', 'windows', 0], ['My Computer', 'computer', 'computer', 0], ['(C:)', 'C:/', 'drive', 12], ['My Documents', 'C:/My Documents', 'documents', 24], ['Sera', 'C:/Sera', 'folder', 24], ['Program Files', 'C:/Program Files', 'folder', 24], ['Control Panel', 'control', 'control', 12], ['Recycle Bin', 'recycle', 'recycle', 0]]) {
+         const b = document.createElement('button');
+         b.className = 'tree-row' + (p === current ? ' selected' : '');
+@@ -273,5 +273,5 @@ function openExplorer(sys, {
+       if (!sys.vfs.exists(p)) {
+         sys.dialog({
+-          title: 'Windows Explorer',
++          title: 'Sera Explorer',
+           message: 'Cannot find ' + p + '. Check the name and try again.',
+           icon: 'error'
+@@ -725,5 +725,5 @@ function openExplorer(sys, {
+     }, {
+       label: 'Back Up Disk...',
+-      action: () => sys.download(sys.vfs.export(), 'Windows98-backup.json', 'application/json')
++      action: () => sys.download(sys.vfs.export(), 'SeraWorkserver2002-backup.json', 'application/json')
+     }, {
+       label: 'Restore Disk Backup...',
+@@ -879,5 +879,5 @@ function openExplorer(sys, {
+       type: 'separator'
+     }, {
+-      label: 'About Windows 98',
++      label: 'About Sera Workserver 2002',
+       action: () => sys.open('about')
+     }]
+@@ -1000,5 +1000,5 @@ function openFind(sys) {
+     height: 360
+   });
+-  win.body.innerHTML = '<div class="property-tabs"><button class="selected">Name & Location</button></div><div class="search-layout"><div class="search-form"><label>Named:<input class="sunken" aria-label="Named"></label><label>Containing text:<input class="sunken" aria-label="Containing text"></label><label>Look in:<select><option>C:/</option><option>C:/My Documents</option><option>C:/Windows</option></select></label><label><input type="checkbox" checked>Include subfolders</label><button class="win-button">Find Now</button></div><div class="search-results sunken"></div></div>';
++  win.body.innerHTML = '<div class="property-tabs"><button class="selected">Name & Location</button></div><div class="search-layout"><div class="search-form"><label>Named:<input class="sunken" aria-label="Named"></label><label>Containing text:<input class="sunken" aria-label="Containing text"></label><label>Look in:<select><option>C:/</option><option>C:/My Documents</option><option>C:/Sera</option></select></label><label><input type="checkbox" checked>Include subfolders</label><button class="win-button">Find Now</button></div><div class="search-results sunken"></div></div>';
+   const status = sys.statusBar(win, 'Enter a file name, or part of a file name, then click Find Now.');
+   const form = win.body.querySelector('.search-form'),
+--- a/packages/explorer/package.json
++++ b/packages/explorer/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop explorer package",
++  "description": "Reusable Sera Workserver 2002 browser desktop explorer package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/games/index.js
++++ b/packages/games/index.js
+@@ -1,3 +1,3 @@
+-/* Four self-contained, dependency-free games for the Windows desktop. */
++/* Four self-contained, dependency-free games for the Sera desktop. */
+ 
+ const SUITS = [{
+@@ -727,5 +727,5 @@ function openMinesweeper(sys, args) {
+     }, {
+       label: 'About Minesweeper',
+-      action: () => dialog(sys, 'About Minesweeper', 'Minesweeper\nA classic game of logic and a little luck.\n\nBuilt for this Windows desktop.')
++      action: () => dialog(sys, 'About Minesweeper', 'Minesweeper\nA classic game of logic and a little luck.\n\nBuilt for this Sera desktop.')
+     }]
+   }]);
+--- a/packages/games/package.json
++++ b/packages/games/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop games package",
++  "description": "Reusable Sera Workserver 2002 browser desktop games package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/graphics/package.json
++++ b/packages/graphics/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop graphics package",
++  "description": "Reusable Sera Workserver 2002 browser desktop graphics package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/media/index.js
++++ b/packages/media/index.js
+@@ -1,3 +1,3 @@
+-/* Local, dependency-free Windows 98 media and communications applications. */
++/* Local, dependency-free Sera Workserver 2002 media and communications applications. */
+ 
+ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || 0));
+@@ -283,5 +283,5 @@ export function registerMedia(sys) {
+     async play() {
+       if (!this.current()) {
+-        await tell('Windows Media Player', 'Import an audio file or choose File > Load Sample Audio to start playback.');
++        await tell('Sera Media Player', 'Import an audio file or choose File > Load Sample Audio to start playback.');
+         return;
+       }
+@@ -333,5 +333,5 @@ export function registerMedia(sys) {
+         this.tracks.push({
+           id: uid(),
+-          title: 'Windows Welcome',
++          title: 'Sera Welcome',
+           artist: 'Locally synthesized sample',
+           builtin: true,
+@@ -396,5 +396,5 @@ export function registerMedia(sys) {
+       const track = this.current();
+       if (!track) return;
+-      if (track.builtin) sys.download(welcomeWave(), 'Windows Welcome.wav', 'audio/wav');else if (track.file) sys.download(track.file, track.title, track.mime || 'application/octet-stream');else if (track.path) {
++      if (track.builtin) sys.download(welcomeWave(), 'Sera Welcome.wav', 'audio/wav');else if (track.file) sys.download(track.file, track.title, track.mime || 'application/octet-stream');else if (track.path) {
+         const value = sys.vfs.read(track.path);
+         const bytes = dataURLBlob(value);
+@@ -467,5 +467,5 @@ export function registerMedia(sys) {
+   function player(args = {}) {
+     const win = makeWin({
+-      title: 'Windows Media Player',
++      title: 'Sera Media Player',
+       icon: 'mediaplayer',
+       width: 540,
+@@ -487,5 +487,5 @@ export function registerMedia(sys) {
+     logo.append(E('i'), E('i'), E('i'), E('i'));
+     const branding = E('div');
+-    branding.append(E('div', 'media-brand-microsoft', 'Microsoft'), E('div', 'media-brand-name', 'Windows Media Player'));
++    branding.append(E('div', 'media-brand-microsoft', 'Workserver'), E('div', 'media-brand-name', 'Sera Media Player'));
+     brand.append(logo, branding);
+     screen.append(canvas, brand);
+@@ -549,5 +549,5 @@ export function registerMedia(sys) {
+     }, {
+       label: 'Help',
+-      items: [menu('About Windows Media Player', () => tell('Windows Media Player', 'Windows Media Player — Classic Edition\n\nPlay audio files imported from your computer, saved recordings, or the locally synthesized Windows Welcome sample. Supported formats depend on your browser.'))]
++      items: [menu('About Sera Media Player', () => tell('Sera Media Player', 'Sera Media Player — Classic Edition\n\nPlay audio files imported from your computer, saved recordings, or the locally synthesized Sera Welcome sample. Supported formats depend on your browser.'))]
+     }]);
+     const bar = status(win, 'Stopped');
+@@ -564,5 +564,5 @@ export function registerMedia(sys) {
+       mute.title = engine.muted ? 'Unmute' : 'Mute';
+       bar.textContent = engine.error || `${!track ? 'No media loaded' : audio.ended ? 'Finished' : audio.paused ? audio.currentTime > 0 ? 'Paused' : 'Stopped' : 'Playing'}${track ? ` — ${track.title}` : ''}${engine.repeat ? '  • Repeat' : ''}${engine.shuffle ? '  • Shuffle' : ''}`;
+-      win.setTitle(track ? `${track.title} - Windows Media Player` : 'Windows Media Player');
++      win.setTitle(track ? `${track.title} - Sera Media Player` : 'Sera Media Player');
+       const signature = engine.tracks.map(t => `${t.id}:${t.duration || ''}`).join('|');
+       if (listSignature !== signature) {
+@@ -646,5 +646,5 @@ export function registerMedia(sys) {
+     }, {
+       label: 'View',
+-      items: [menu('Volume Control', () => sys.open('volume')), menu('Windows Media Player', () => sys.open('mediaplayer'))]
++      items: [menu('Volume Control', () => sys.open('volume')), menu('Sera Media Player', () => sys.open('mediaplayer'))]
+     }, {
+       label: 'Options',
+@@ -658,5 +658,5 @@ export function registerMedia(sys) {
+     }, {
+       label: 'Help',
+-      items: [menu('About CD Player', () => tell('CD Player', 'CD Player — Local Audio Edition\n\nBrowsers cannot access physical audio CD drives. This player uses the same imported audio playlist as Windows Media Player. Import audio files to play your own music.'))]
++      items: [menu('About CD Player', () => tell('CD Player', 'CD Player — Local Audio Edition\n\nBrowsers cannot access physical audio CD drives. This player uses the same imported audio playlist as Sera Media Player. Import audio files to play your own music.'))]
+     }]);
+     const root = E('div', 'media-cd-content');
+@@ -1474,10 +1474,10 @@ export function registerMedia(sys) {
+     id: 'outlook-welcome',
+     folder: 'Inbox',
+-    from: 'Windows 98 Welcome',
++    from: 'Sera Workserver 2002 Welcome',
+     fromEmail: 'welcome@localhost',
+     to: 'user@localhost',
+     cc: '',
+     subject: 'Welcome to Outlook Express',
+-    body: 'Welcome to Outlook Express!\n\nThis local mailbox is ready for your messages and address book.\n\n• Choose Create Mail to compose a message.\n• Save a message to Drafts and return to it later.\n• Export a draft as an .eml file, or choose Open in Mail App to hand it to your configured e-mail application.\n• Add your contacts in the Address Book.\n\nMessages and contacts stay in this desktop. No e-mail account is connected, and this application does not send or receive messages.\n\nEnjoy your Windows 98 desktop.',
++    body: 'Welcome to Outlook Express!\n\nThis local mailbox is ready for your messages and address book.\n\n• Choose Create Mail to compose a message.\n• Save a message to Drafts and return to it later.\n• Export a draft as an .eml file, or choose Open in Mail App to hand it to your configured e-mail application.\n• Add your contacts in the Address Book.\n\nMessages and contacts stay in this desktop. No e-mail account is connected, and this application does not send or receive messages.\n\nEnjoy your Sera Workserver 2002 desktop.',
+     date: '1998-06-25T09:00:00.000Z',
+     read: false
+@@ -1985,5 +1985,5 @@ export function registerMedia(sys) {
+   [{
+     id: 'mediaplayer',
+-    title: 'Windows Media Player',
++    title: 'Sera Media Player',
+     icon: 'mediaplayer',
+     open: player
+--- a/packages/media/package.json
++++ b/packages/media/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop media package",
++  "description": "Reusable Sera Workserver 2002 browser desktop media package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/paint/package.json
++++ b/packages/paint/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop paint package",
++  "description": "Reusable Sera Workserver 2002 browser desktop paint package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/shell/index.js
++++ b/packages/shell/index.js
+@@ -64,5 +64,5 @@ export function installShell(sys) {
+       label: 'Entertainment',
+       icon: 'folder',
+-      items: [programItem('cdplayer', 'CD Player', 'cd'), programItem('mediaplayer', 'Windows Media Player', 'mediaplayer'), programItem('soundrecorder', 'Sound Recorder', 'soundrecorder'), programItem('volume', 'Volume Control', 'volume')]
++      items: [programItem('cdplayer', 'CD Player', 'cd'), programItem('mediaplayer', 'Sera Media Player', 'mediaplayer'), programItem('soundrecorder', 'Sound Recorder', 'soundrecorder'), programItem('volume', 'Volume Control', 'volume')]
+     }, {
+       label: 'Games',
+@@ -93,5 +93,5 @@ export function installShell(sys) {
+     type: 'separator'
+   }, programItem('internet', 'Internet Explorer', 'ie'), programItem('outlook', 'Outlook Express', 'outlook'), programItem('command', 'MS-DOS Prompt', 'command'), {
+-    label: 'Windows Explorer',
++    label: 'Sera Explorer',
+     icon: 'folder',
+     action: () => sys.open('explorer', {
+@@ -106,5 +106,5 @@ export function installShell(sys) {
+     }
+     const menu = [{
+-      label: 'Windows Update',
++      label: 'Sera Update',
+       icon: 'windows',
+       action: () => sys.open('help', {
+@@ -236,5 +236,5 @@ export function installShell(sys) {
+       ...e,
+       icon: sys.vfs.recycle.length ? 'recyclefull' : 'recycle'
+-    } : e), ...(sys.desktopExtras || []), ...sys.vfs.list('C:/Windows/Desktop').filter(e => !e.hidden || sys.settings.get('showHidden', false)).map(e => ({
++    } : e), ...(sys.desktopExtras || []), ...sys.vfs.list('C:/Sera/Desktop').filter(e => !e.hidden || sys.settings.get('showHidden', false)).map(e => ({
+       name: e.name,
+       icon: fileIcon(e),
+@@ -308,5 +308,5 @@ export function installShell(sys) {
+               value: item.name
+             });
+-            if (name) sys.vfs.move(item.path, 'C:/Windows/Desktop/' + name);
++            if (name) sys.vfs.move(item.path, 'C:/Sera/Desktop/' + name);
+           }
+         }, {
+@@ -407,5 +407,5 @@ export function installShell(sys) {
+     disabled: !sys.clipboard?.paths?.length,
+     action: () => {
+-      for (const p of sys.clipboard.paths) sys.vfs[sys.clipboard.mode === 'cut' ? 'move' : 'copy'](p, 'C:/Windows/Desktop/' + basename(p));
++      for (const p of sys.clipboard.paths) sys.vfs[sys.clipboard.mode === 'cut' ? 'move' : 'copy'](p, 'C:/Sera/Desktop/' + basename(p));
+       if (sys.clipboard.mode === 'cut') sys.clipboard = null;
+     }
+@@ -423,5 +423,5 @@ export function installShell(sys) {
+           value: 'New Folder'
+         });
+-        if (n) sys.vfs.mkdir('C:/Windows/Desktop/' + n);
++        if (n) sys.vfs.mkdir('C:/Sera/Desktop/' + n);
+       }
+     }, {
+@@ -434,5 +434,5 @@ export function installShell(sys) {
+           value: 'New Text Document.txt'
+         });
+-        if (n) sys.vfs.write('C:/Windows/Desktop/' + n, '');
++        if (n) sys.vfs.write('C:/Sera/Desktop/' + n, '');
+       }
+     }, {
+@@ -451,5 +451,5 @@ export function installShell(sys) {
+           value: target
+         });
+-        if (name) sys.vfs.write('C:/Windows/Desktop/' + name + '.lnk', JSON.stringify({
++        if (name) sys.vfs.write('C:/Sera/Desktop/' + name + '.lnk', JSON.stringify({
+           target
+         }), {
+@@ -579,5 +579,5 @@ export function installShell(sys) {
+   sys.registerApp({
+     id: 'welcome',
+-    title: 'Welcome to Windows 98',
++    title: 'Welcome to Sera Workserver 2002',
+     icon: 'windows',
+     open: () => welcome(sys)
+@@ -585,5 +585,5 @@ export function installShell(sys) {
+   sys.registerApp({
+     id: 'about',
+-    title: 'About Windows 98',
++    title: 'About Sera Workserver 2002',
+     icon: 'windows',
+     open: () => about(sys)
+@@ -600,5 +600,5 @@ export function installShell(sys) {
+     overlay.className = 'startup lock-screen';
+     overlay.style.zIndex = '180000';
+-    overlay.innerHTML = '<div class="window active" style="position:relative;width:390px;height:190px;pointer-events:auto"><div class="titlebar">Welcome to Windows</div><div class="dialog-body" style="flex:1"><div class="dialog-message">' + sys.icon('windows', 32) + '<p>Click OK to return to your desktop.<br><br>This screen keeps your session open. Website access is managed by your browser account.</p></div><div class="dialog-buttons"><button class="win-button">OK</button></div></div></div>';
++    overlay.innerHTML = '<div class="window active" style="position:relative;width:390px;height:190px;pointer-events:auto"><div class="titlebar">Welcome to Sera</div><div class="dialog-body" style="flex:1"><div class="dialog-message">' + sys.icon('windows', 32) + '<p>Click OK to return to your desktop.<br><br>This screen keeps your session open. Website access is managed by your browser account.</p></div><div class="dialog-buttons"><button class="win-button">OK</button></div></div></div>';
+     overlay.querySelector('button').onclick = () => {
+       overlay.remove();
+@@ -610,5 +610,5 @@ export function installShell(sys) {
+   sys.shutdown = async () => {
+     const win = sys.wm.create({
+-      title: 'Shut Down Windows',
++      title: 'Shut Down Sera',
+       icon: 'windows',
+       width: 410,
+@@ -634,5 +634,5 @@ export function installShell(sys) {
+       } catch (e) {
+         await sys.dialog({
+-          title: 'Windows',
++          title: 'Sera',
+           message: 'The local disk could not be saved. Export a backup before shutting down.\n\n' + e.message,
+           icon: 'error'
+@@ -651,5 +651,5 @@ export function installShell(sys) {
+       const screen = document.createElement('div');
+       screen.className = 'shutdown-screen';
+-      screen.innerHTML = '<div>It is now safe to turn off<br>your computer.</div><button class="win-button">Restart Windows</button>';
++      screen.innerHTML = '<div>It is now safe to turn off<br>your computer.</div><button class="win-button">Restart Sera</button>';
+       screen.querySelector('button').onclick = () => location.reload();
+       document.body.append(screen);
+@@ -670,5 +670,5 @@ function runDialog(sys) {
+   });
+   win.body.className += ' dialog-body';
+-  win.body.innerHTML = `<div class="dialog-message">${sys.icon('run', 32)}<p>Type the name of a program, folder, or document, and Windows will open it for you.</p></div><div class="property-row" style="margin:0"><label style="min-width:30px">Open:</label><input class="sunken" list="run-history" aria-label="Open"><datalist id="run-history"></datalist></div><div class="dialog-buttons" style="justify-content:flex-end"><button class="win-button">OK</button><button class="win-button">Cancel</button><button class="win-button">Browse...</button></div>`;
++  win.body.innerHTML = `<div class="dialog-message">${sys.icon('run', 32)}<p>Type the name of a program, folder, or document, and Sera will open it for you.</p></div><div class="property-row" style="margin:0"><label style="min-width:30px">Open:</label><input class="sunken" list="run-history" aria-label="Open"><datalist id="run-history"></datalist></div><div class="dialog-buttons" style="justify-content:flex-end"><button class="win-button">OK</button><button class="win-button">Cancel</button><button class="win-button">Browse...</button></div>`;
+   const input = win.body.querySelector('input');
+   for (const value of sys.settings.get('runHistory', [])) {
+@@ -703,5 +703,5 @@ function runDialog(sys) {
+ function welcome(sys) {
+   const win = sys.wm.create({
+-    title: 'Welcome to Windows 98',
++    title: 'Welcome to Sera Workserver 2002',
+     icon: 'windows',
+     width: 628,
+@@ -709,5 +709,5 @@ function welcome(sys) {
+     resizable: false
+   });
+-  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Microsoft</div><div class="wordmark">Windows<span>98</span></div><div class="edition">SECOND EDITION</div></aside><section class="welcome-main"><h1>Welcome to Windows 98</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Windows 98</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Internet Explorer.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Windows 98 starts.</label><button class="win-button">Close</button></div>`;
++  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Workserver</div><div class="wordmark">Sera<span>2002</span></div><div class="edition">WORKSERVER EDITION</div></aside><section class="welcome-main"><h1>Welcome to Sera Workserver 2002</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Sera Workserver 2002</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Internet Explorer.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Sera Workserver 2002 starts.</label><button class="win-button">Close</button></div>`;
+   win.body.querySelectorAll('[data-app]').forEach(b => b.onclick = () => sys.open(b.dataset.app, b.dataset.app === 'explorer' ? {
+     path: 'computer'
+@@ -719,5 +719,5 @@ function welcome(sys) {
+ function about(sys) {
+   const win = sys.wm.create({
+-    title: 'About Windows 98',
++    title: 'About Sera Workserver 2002',
+     icon: 'windows',
+     width: 435,
+@@ -726,5 +726,5 @@ function about(sys) {
+   });
+   win.body.className += ' plain-app';
+-  win.body.innerHTML = `<div style="display:flex;align-items:center;gap:18px;padding:8px">${sys.icon('windows', 48)}<div style="font-family:Arial"><div style="font-size:16px;font-style:italic">Microsoft</div><div style="font-size:32px;letter-spacing:-1px"><b>Windows</b> 98</div></div></div><hr><div style="padding:0 12px;line-height:17px">Windows 98 Second Edition desktop recreation<br>Browser edition · Version 1.0.0<br><br>Built with HTML, JavaScript, and WebGPU.<br>Independent implementation. Windows is a Microsoft trademark.<br><br><span id="about-renderer"></span></div><div class="dialog-buttons" style="justify-content:flex-end;margin-top:auto"><button class="win-button">OK</button></div>`;
++  win.body.innerHTML = `<div style="display:flex;align-items:center;gap:18px;padding:8px">${sys.icon('windows', 48)}<div style="font-family:Arial"><div style="font-size:16px;font-style:italic">Workserver</div><div style="font-size:32px;letter-spacing:-1px"><b>Sera</b> 2002</div></div></div><hr><div style="padding:0 12px;line-height:17px">Sera Workserver 2002 desktop recreation<br>Browser edition · Version 1.0.0<br><br>Built with HTML, JavaScript, and WebGPU.<br>Independent implementation. Sera is a Microsoft trademark.<br><br><span id="about-renderer"></span></div><div class="dialog-buttons" style="justify-content:flex-end;margin-top:auto"><button class="win-button">OK</button></div>`;
+   win.body.querySelector('#about-renderer').textContent = 'Graphics: ' + (sys.renderer?.stats.backend || 'initializing') + '  ·  ' + sys.apps.size + ' applications';
+   win.body.querySelector('button').onclick = () => win.close();
+@@ -743,6 +743,6 @@ function taskbarProperties(sys) {
+   let tab = 0;
+   const draw = () => {
+-    if (tab === 0) panel.innerHTML = '<div class="raised" style="height:27px;margin:8px 0 26px;padding:5px"><b>▦ Start</b>　|　Window　　　　12:00 PM</div><label style="display:block;margin:13px 0"><input data-setting="quickLaunch" type="checkbox" ' + (sys.settings.get('quickLaunch', true) ? 'checked' : '') + '>Show Quick Launch</label><label style="display:block;margin:13px 0"><input data-setting="showClock" type="checkbox" ' + (sys.settings.get('showClock', true) ? 'checked' : '') + '>Show clock</label><label style="display:block;margin:13px 0"><input data-setting="showWelcome" type="checkbox" ' + (sys.settings.get('showWelcome', true) ? 'checked' : '') + '>Show Welcome to Windows at startup</label>';else {
+-      panel.innerHTML = '<p style="line-height:17px">You can clear the documents that appear in the Documents menu.</p><button class="win-button">Clear</button><hr><p>Choose a program to run when Windows starts:</p><select style="width:100%"><option value="">None</option></select>';
++    if (tab === 0) panel.innerHTML = '<div class="raised" style="height:27px;margin:8px 0 26px;padding:5px"><b>▦ Start</b>　|　Window　　　　12:00 PM</div><label style="display:block;margin:13px 0"><input data-setting="quickLaunch" type="checkbox" ' + (sys.settings.get('quickLaunch', true) ? 'checked' : '') + '>Show Quick Launch</label><label style="display:block;margin:13px 0"><input data-setting="showClock" type="checkbox" ' + (sys.settings.get('showClock', true) ? 'checked' : '') + '>Show clock</label><label style="display:block;margin:13px 0"><input data-setting="showWelcome" type="checkbox" ' + (sys.settings.get('showWelcome', true) ? 'checked' : '') + '>Show Welcome to Sera at startup</label>';else {
++      panel.innerHTML = '<p style="line-height:17px">You can clear the documents that appear in the Documents menu.</p><button class="win-button">Clear</button><hr><p>Choose a program to run when Sera starts:</p><select style="width:100%"><option value="">None</option></select>';
+       const select = panel.querySelector('select');
+       for (const app of sys.apps.values()) if (['notepad', 'paint', 'internet', 'explorer', 'calculator'].includes(app.id)) select.add(new Option(app.title, app.id));
+--- a/packages/shell/package.json
++++ b/packages/shell/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop shell package",
++  "description": "Reusable Sera Workserver 2002 browser desktop shell package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/system/index.js
++++ b/packages/system/index.js
+@@ -33,5 +33,5 @@ const tell = (sys, title, message, icon = 'info') => sys.dialog({
+   }]
+ });
+-const safely = (sys, action, title = 'Windows') => (...args) => Promise.resolve().then(() => action(...args)).catch(error => tell(sys, title, error?.message || String(error), 'error'));
++const safely = (sys, action, title = 'Sera') => (...args) => Promise.resolve().then(() => action(...args)).catch(error => tell(sys, title, error?.message || String(error), 'error'));
+ const button = (sys, label, action, className = '') => {
+   const node = el('button', `win-button sys-button ${className}`, label);
+@@ -480,5 +480,5 @@ function openDisplay(sys, args = {}) {
+     sample.append(el('span', '', 'Window Text'), el('span', 'sys-sample-selection', 'Selected Item'), el('span', 'sys-sample-button', 'Message Text'));
+     preview.append(inactive, active, sample);
+-    const schemes = select([['standard', 'Windows Standard'], ['desert', 'Desert'], ['marine', 'Marine'], ['plum', 'Plum'], ['highcontrast', 'High Contrast']], draft.theme, 'Color scheme');
++    const schemes = select([['standard', 'Sera Standard'], ['desert', 'Desert'], ['marine', 'Marine'], ['plum', 'Plum'], ['highcontrast', 'High Contrast']], draft.theme, 'Color scheme');
+     const colors = {
+       standard: ['#c0c0c0', '#000080', '#ffffff'],
+@@ -616,5 +616,5 @@ function systemFacts(sys) {
+   const stats = sys.renderer?.stats || {};
+   const files = entries(sys);
+-  return [['Desktop', 'Windows 98 — browser edition'], ['Applications', appList(sys).length], ['Open windows', sys.wm.list().length], ['Virtual files', files.filter(entry => !isDir(entry)).length], ['Virtual folders', files.filter(isDir).length], ['Recycle Bin items', sys.vfs.recycle?.length || 0], ['Browser platform', navigator.platform || 'Not reported'], ['Browser language', navigator.language || 'Not reported'], ['Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Not reported'], ['Browser viewport', `${innerWidth} × ${innerHeight} CSS pixels`], ['Renderer', stats.backend || 'Not initialized'], ['Graphics adapter', stats.adapter || 'Not reported'], ['Renderer fallback reason', stats.fallbackReason || 'None reported'], ['CPU frame submission', `${Number(stats.frameTime || 0).toFixed(2)} ms`], ['Frames rendered', stats.frames || 0], ['Logical processors reported', navigator.hardwareConcurrency || 'Not reported'], ['Device memory estimate', navigator.deviceMemory ? `${navigator.deviceMemory} GB (browser estimate)` : 'Not reported'], ['Page uptime', `${Math.floor(performance.now() / 60000)} minutes`], ['Network status', navigator.onLine ? 'Browser reports online' : 'Browser reports offline'], ['Browser user agent', navigator.userAgent || 'Not reported']];
++  return [['Desktop', 'Sera Workserver 2002 — browser edition'], ['Applications', appList(sys).length], ['Open windows', sys.wm.list().length], ['Virtual files', files.filter(entry => !isDir(entry)).length], ['Virtual folders', files.filter(isDir).length], ['Recycle Bin items', sys.vfs.recycle?.length || 0], ['Browser platform', navigator.platform || 'Not reported'], ['Browser language', navigator.language || 'Not reported'], ['Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Not reported'], ['Browser viewport', `${innerWidth} × ${innerHeight} CSS pixels`], ['Renderer', stats.backend || 'Not initialized'], ['Graphics adapter', stats.adapter || 'Not reported'], ['Renderer fallback reason', stats.fallbackReason || 'None reported'], ['CPU frame submission', `${Number(stats.frameTime || 0).toFixed(2)} ms`], ['Frames rendered', stats.frames || 0], ['Logical processors reported', navigator.hardwareConcurrency || 'Not reported'], ['Device memory estimate', navigator.deviceMemory ? `${navigator.deviceMemory} GB (browser estimate)` : 'Not reported'], ['Page uptime', `${Math.floor(performance.now() / 60000)} minutes`], ['Network status', navigator.onLine ? 'Browser reports online' : 'Browser reports offline'], ['Browser user agent', navigator.userAgent || 'Not reported']];
+ }
+ function openSystem(sys) {
+@@ -628,5 +628,5 @@ function openSystem(sys) {
+   p.addTab('General', panel => {
+     const heading = el('div', 'sys-product-heading');
+-    heading.append(icon(sys, 'computer', 48), el('div', '', 'Microsoft Windows 98\nBrowser Edition'));
++    heading.append(icon(sys, 'computer', 48), el('div', '', 'Sera Workserver 2002\nBrowser Edition'));
+     panel.append(heading);
+     panel.append(group('System', note('A complete desktop environment running in your browser. Files and settings are stored locally for this site.')), valueTable(systemFacts(sys).slice(1, 6)), actions(button(sys, 'System Information...', () => sys.open('sysinfo'))));
+@@ -650,5 +650,5 @@ function openSystemInfo(sys) {
+   }
+   root.append(actions(button(sys, 'Refresh', refresh), button(sys, 'Export Report...', async () => {
+-    const text = `Windows 98 Desktop — System Information\n${new Date().toISOString()}\n\n` + systemFacts(sys).map(([key, value]) => `${key}: ${value}`).join('\n');
++    const text = `Sera Workserver 2002 Desktop — System Information\n${new Date().toISOString()}\n\n` + systemFacts(sys).map(([key, value]) => `${key}: ${value}`).join('\n');
+     const path = await sys.fileDialog({
+       mode: 'save',
+@@ -671,5 +671,5 @@ function openTaskManager(sys) {
+     win,
+     root
+-  } = windowBase(sys, 'Windows Task Manager', 'taskmanager', 540, 410);
++  } = windowBase(sys, 'Sera Task Manager', 'taskmanager', 540, 410);
+   root.classList.add('sys-taskmanager');
+   const t = table(['Task', 'Status']);
+@@ -1169,5 +1169,5 @@ function openDiskCleanup(sys) {
+         update();
+       });
+-      t.body.append(tableRow([toggle, basename(item.path), item.kind === 'recycle' ? 'Recycle Bin' : 'Windows\\Temp', sizeText(item.size)]));
++      t.body.append(tableRow([toggle, basename(item.path), item.kind === 'recycle' ? 'Recycle Bin' : 'Sera\\Temp', sizeText(item.size)]));
+     }
+     if (!candidates.length) t.body.append(tableRow(['', 'No deleted items or temporary files found.', '', '']));
+@@ -1222,5 +1222,5 @@ function openDiskCleanup(sys) {
+     if (errors.length) await tell(sys, 'Disk Cleanup', errors.join('\n'), 'warning');
+   }
+-  root.append(note('Choose the deleted items and files in C:\\Windows\\Temp that you want to remove. Other documents are left alone.'), t.outer, actions(button(sys, 'Select All', () => {
++  root.append(note('Choose the deleted items and files in C:\\Sera\\Temp that you want to remove. Other documents are left alone.'), t.outer, actions(button(sys, 'Select All', () => {
+     candidates.forEach(item => {
+       selected.add(item.key);
+@@ -1471,5 +1471,5 @@ function openMouse(sys) {
+   });
+   p.addTab('Pointers', (panel, draft, change) => {
+-    const scheme = select([['default', 'Windows Standard'], ['large', 'Large Pointer'], ['crosshair', 'Crosshair']], draft.pointer, 'Pointer scheme');
++    const scheme = select([['default', 'Sera Standard'], ['large', 'Large Pointer'], ['crosshair', 'Crosshair']], draft.pointer, 'Pointer scheme');
+     const preview = el('div', 'sys-pointer-preview', 'Move the pointer into this box to preview it.');
+     function update() {
+@@ -1670,5 +1670,5 @@ function printTestPage(sys) {
+   const documentContent = frame.contentDocument;
+   documentContent.open();
+-  documentContent.write('<!doctype html><html><head><title>Windows 98 Printer Test Page</title><style>body{font:14px Arial,sans-serif;margin:22mm;color:#000;background:#fff}h1{font-size:26px;border-bottom:3px solid #000;padding-bottom:12px}.bars{display:flex;height:35px;margin:30px 0}.bars span{flex:1}</style></head><body><h1>Windows 98 Printer Test Page</h1><p>This page was sent to your browser’s print dialog by the desktop.</p><p>If you can read this text, the document was rendered successfully.</p><div class="bars"><span style="background:#000"></span><span style="background:#808080"></span><span style="background:#f00"></span><span style="background:#0f0"></span><span style="background:#00f"></span><span style="background:#0ff"></span><span style="background:#f0f"></span><span style="background:#ff0"></span></div><p>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p><p>Printing is completed by the printer or PDF destination selected in your browser.</p></body></html>');
++  documentContent.write('<!doctype html><html><head><title>Sera Workserver 2002 Printer Test Page</title><style>body{font:14px Arial,sans-serif;margin:22mm;color:#000;background:#fff}h1{font-size:26px;border-bottom:3px solid #000;padding-bottom:12px}.bars{display:flex;height:35px;margin:30px 0}.bars span{flex:1}</style></head><body><h1>Sera Workserver 2002 Printer Test Page</h1><p>This page was sent to your browser’s print dialog by the desktop.</p><p>If you can read this text, the document was rendered successfully.</p><div class="bars"><span style="background:#000"></span><span style="background:#808080"></span><span style="background:#f00"></span><span style="background:#0f0"></span><span style="background:#00f"></span><span style="background:#0ff"></span><span style="background:#f0f"></span><span style="background:#ff0"></span></div><p>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p><p>Printing is completed by the printer or PDF destination selected in your browser.</p></body></html>');
+   documentContent.close();
+   const cleanup = () => setTimeout(() => frame.remove(), 500);
+@@ -2115,5 +2115,5 @@ function openMultimedia(sys) {
+ export function registerSystem(sys) {
+   const importedFonts = [];
+-  const applications = [['display', 'Display Properties', 'display', args => openDisplay(sys, args)], ['datetime', 'Date/Time Properties', 'datetime', () => openDateTime(sys)], ['system', 'System Properties', 'system', () => openSystem(sys)], ['sysinfo', 'System Information', 'sysinfo', () => openSystemInfo(sys)], ['mouse', 'Mouse Properties', 'mouse', () => openMouse(sys)], ['keyboard', 'Keyboard Properties', 'keyboard', () => openKeyboard(sys)], ['sounds', 'Sounds Properties', 'sounds', () => openSounds(sys)], ['programs', 'Add/Remove Programs', 'programs', () => openPrograms(sys)], ['internetoptions', 'Internet Properties', 'internetoptions', () => openInternetOptions(sys)], ['network', 'Network Properties', 'network', () => openNetwork(sys)], ['printers', 'Printers', 'printers', () => openPrinters(sys)], ['regional', 'Regional Settings', 'regional', () => openRegional(sys)], ['accessibility', 'Accessibility Properties', 'accessibility', () => openAccessibility(sys)], ['fonts', 'Fonts', 'fonts', () => openFonts(sys, importedFonts)], ['power', 'Power Management', 'power', () => openPower(sys)], ['scheduled', 'Scheduled Tasks', 'scheduled', () => openScheduled(sys)], ['gamecontrollers', 'Game Controllers', 'gamecontrollers', () => openGameControllers(sys)], ['passwords', 'Passwords Properties', 'passwords', () => openPasswords(sys)], ['multimedia', 'Multimedia Properties', 'multimedia', () => openMultimedia(sys)], ['folderoptions', 'Folder Options', 'folderoptions', () => openFolderOptions(sys)], ['registry', 'Registry Editor', 'registry', () => openRegistry(sys)], ['taskmanager', 'Windows Task Manager', 'taskmanager', () => openTaskManager(sys)], ['scandisk', 'ScanDisk', 'scandisk', () => openScanDisk(sys)], ['defrag', 'Disk Defragmenter', 'defrag', () => openDefrag(sys)], ['diskcleanup', 'Disk Cleanup', 'diskcleanup', () => openDiskCleanup(sys)], ['character', 'Character Map', 'character', () => openCharacterMap(sys, importedFonts)]];
++  const applications = [['display', 'Display Properties', 'display', args => openDisplay(sys, args)], ['datetime', 'Date/Time Properties', 'datetime', () => openDateTime(sys)], ['system', 'System Properties', 'system', () => openSystem(sys)], ['sysinfo', 'System Information', 'sysinfo', () => openSystemInfo(sys)], ['mouse', 'Mouse Properties', 'mouse', () => openMouse(sys)], ['keyboard', 'Keyboard Properties', 'keyboard', () => openKeyboard(sys)], ['sounds', 'Sounds Properties', 'sounds', () => openSounds(sys)], ['programs', 'Add/Remove Programs', 'programs', () => openPrograms(sys)], ['internetoptions', 'Internet Properties', 'internetoptions', () => openInternetOptions(sys)], ['network', 'Network Properties', 'network', () => openNetwork(sys)], ['printers', 'Printers', 'printers', () => openPrinters(sys)], ['regional', 'Regional Settings', 'regional', () => openRegional(sys)], ['accessibility', 'Accessibility Properties', 'accessibility', () => openAccessibility(sys)], ['fonts', 'Fonts', 'fonts', () => openFonts(sys, importedFonts)], ['power', 'Power Management', 'power', () => openPower(sys)], ['scheduled', 'Scheduled Tasks', 'scheduled', () => openScheduled(sys)], ['gamecontrollers', 'Game Controllers', 'gamecontrollers', () => openGameControllers(sys)], ['passwords', 'Passwords Properties', 'passwords', () => openPasswords(sys)], ['multimedia', 'Multimedia Properties', 'multimedia', () => openMultimedia(sys)], ['folderoptions', 'Folder Options', 'folderoptions', () => openFolderOptions(sys)], ['registry', 'Registry Editor', 'registry', () => openRegistry(sys)], ['taskmanager', 'Sera Task Manager', 'taskmanager', () => openTaskManager(sys)], ['scandisk', 'ScanDisk', 'scandisk', () => openScanDisk(sys)], ['defrag', 'Disk Defragmenter', 'defrag', () => openDefrag(sys)], ['diskcleanup', 'Disk Cleanup', 'diskcleanup', () => openDiskCleanup(sys)], ['character', 'Character Map', 'character', () => openCharacterMap(sys, importedFonts)]];
+   applications.forEach(([id, title, name, open]) => sys.registerApp({
+     id,
+--- a/packages/system/package.json
++++ b/packages/system/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop system package",
++  "description": "Reusable Sera Workserver 2002 browser desktop system package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/ui/index.js
++++ b/packages/ui/index.js
+@@ -110,5 +110,5 @@ export class MenuManager {
+       const rail = document.createElement('div');
+       rail.className = 'start-rail';
+-      rail.innerHTML = '<span><b>Windows</b>98</span>';
++      rail.innerHTML = '<span><b>Sera</b>2002</span>';
+       panel.append(rail);
+     }
+@@ -160,5 +160,5 @@ export class MenuManager {
+         } catch (e) {
+           this.sys.dialog({
+-            title: 'Windows',
++            title: 'Sera',
+             message: e.message,
+             icon: 'error'
+@@ -221,5 +221,5 @@ export class MenuManager {
+ export function installDialogs(sys) {
+   sys.dialog = ({
+-    title = 'Windows',
++    title = 'Sera',
+     message = '',
+     icon: kind = 'info',
+@@ -283,5 +283,5 @@ export function installDialogs(sys) {
+   });
+   sys.prompt = ({
+-    title = 'Windows',
++    title = 'Sera',
+     message = '',
+     value = ''
+@@ -370,5 +370,5 @@ export function installDialogs(sys) {
+     const refresh = () => {
+       location.replaceChildren();
+-      let paths = ['C:/', 'C:/My Documents', 'C:/Windows/Desktop'];
++      let paths = ['C:/', 'C:/My Documents', 'C:/Sera/Desktop'];
+       if (!paths.includes(current)) paths.push(current);
+       for (const p of paths) {
+--- a/packages/ui/package.json
++++ b/packages/ui/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop ui package",
++  "description": "Reusable Sera Workserver 2002 browser desktop ui package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/utilities/package.json
++++ b/packages/utilities/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop utilities package",
++  "description": "Reusable Sera Workserver 2002 browser desktop utilities package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/packages/window-manager/package.json
++++ b/packages/window-manager/package.json
+@@ -3,5 +3,5 @@
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Reusable Windows 98 browser desktop window-manager package",
++  "description": "Reusable Sera Workserver 2002 browser desktop window-manager package",
+   "license": "MIT",
+   "sideEffects": [
+--- a/serve.mjs
++++ b/serve.mjs
+@@ -49,3 +49,3 @@ createServer(async (req, res) => {
+     res.end('File not found');
+   }
+-}).listen(port, '127.0.0.1', () => console.log(`Windows 98 desktop: http://localhost:${port}`));
++}).listen(port, '127.0.0.1', () => console.log(`Sera Workserver 2002 desktop: http://localhost:${port}`));
+--- a/tests/core.test.mjs
++++ b/tests/core.test.mjs
+@@ -15,5 +15,5 @@ function volume() {
+   return v;
+ }
+-test('Windows paths normalize separators and dot segments', () => {
++test('Sera paths normalize separators and dot segments', () => {
+   assert.equal(normalizePath('c:\\A\\..\\B\\file.txt'), 'C:/B/file.txt');
+ });

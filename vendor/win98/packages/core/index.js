@@ -340,7 +340,7 @@ export class VirtualFileSystem extends EventTarget {
   }
   import(json) {
     const state = JSON.parse(json);
-    if (!state || state.format !== 'win98-volume' || !Array.isArray(state.entries) || !state.entries.length || state.entries.length > 50000) throw new Error('This is not a Windows 98 desktop backup.');
+    if (!state || state.format !== 'win98-volume' || !Array.isArray(state.entries) || !state.entries.length || state.entries.length > 50000) throw new Error('This is not a Sera Workserver 2002 desktop backup.');
     const cleanEntry = entry => {
       if (!entry || !['file', 'directory'].includes(entry.type) || typeof entry.path !== 'string' || entry.type === 'file' && typeof entry.content !== 'string') throw new Error('Invalid file entry in backup.');
       const path = normalizePath(entry.path);
@@ -400,13 +400,13 @@ export class VirtualFileSystem extends EventTarget {
     this.emit();
   }
   seed() {
-    for (const path of ['C:/', 'C:/Windows', 'C:/Windows/Desktop', 'C:/Windows/Start Menu', 'C:/Windows/Temp', 'C:/My Documents', 'C:/My Documents/My Pictures', 'C:/My Documents/My Music', 'C:/Program Files', 'C:/Program Files/Accessories', 'C:/Program Files/Internet Explorer', 'C:/Recycled', 'D:/']) this.mkdir(path, {
+    for (const path of ['C:/', 'C:/Sera', 'C:/Sera/Desktop', 'C:/Sera/Start Menu', 'C:/Sera/Temp', 'C:/My Documents', 'C:/My Documents/My Pictures', 'C:/My Documents/My Music', 'C:/Program Files', 'C:/Program Files/Accessories', 'C:/Program Files/Internet Explorer', 'C:/Recycled', 'D:/']) this.mkdir(path, {
       recursive: true
     });
-    this.write('C:/My Documents/Welcome.txt', 'Welcome to Windows 98\r\n=====================\r\n\r\nThis is your own Windows 98 desktop in the browser.\r\n\r\nDouble-click desktop icons to open them. Use the Start menu to find programs, change settings, and shut down.\r\n\r\nTry these things:\r\n  - Write a note in Notepad and save it to My Documents.\r\n  - Make a picture in Paint.\r\n  - Play Minesweeper, Solitaire, FreeCell, or Hearts.\r\n  - Change your wallpaper in Display Properties.\r\n  - Open an MS-DOS Prompt and type HELP.\r\n\r\nYour virtual C: drive is stored on this device. Use My Computer > File > Back Up Disk to keep a portable copy.\r\n\r\nFor supported features and native compatibility, open Help from the Start menu.\r\n');
-    this.write('C:/My Documents/Read me first.txt', 'Windows 98 Desktop — browser edition\r\n\r\nKeyboard shortcuts\r\n  Alt+F4       Close active window\r\n  Alt+Tab      Switch windows (if the browser allows it)\r\n  Ctrl+Escape  Open Start\r\n  F2           Rename selected file / new game\r\n  F5           Refresh Explorer\r\n  Ctrl+S       Save document\r\n  Ctrl+O       Open document\r\n\r\nYour documents are device-local. Clearing this website\'s browser data removes the virtual disk. Export a backup from My Computer to preserve it.\r\n\r\nCompatibility\r\nThis is an independently implemented desktop environment, not an x86 emulator. It does not run original .exe, .com, .sys, or DOS games. Native hardware, Windows drivers, dial-up networking, and ActiveX are outside the browser runtime.\r\n');
-    this.write('C:/Windows/win.ini', '[windows]\r\nload=\r\nrun=\r\nNullPort=None\r\n[Desktop]\r\nWallpaper=None\r\nTileWallpaper=0\r\n');
-    this.write('C:/autoexec.bat', '@ECHO OFF\r\nPATH C:\\WINDOWS;C:\\WINDOWS\\COMMAND\r\nSET TEMP=C:\\WINDOWS\\TEMP\r\n');
+    this.write('C:/My Documents/Welcome.txt', 'Welcome to Sera Workserver 2002\r\n=====================\r\n\r\nThis is your own Sera Workserver 2002 desktop in the browser.\r\n\r\nDouble-click desktop icons to open them. Use the Start menu to find programs, change settings, and shut down.\r\n\r\nTry these things:\r\n  - Write a note in Notepad and save it to My Documents.\r\n  - Make a picture in Paint.\r\n  - Play Minesweeper, Solitaire, FreeCell, or Hearts.\r\n  - Change your wallpaper in Display Properties.\r\n  - Open an MS-DOS Prompt and type HELP.\r\n\r\nYour virtual C: drive is stored on this device. Use My Computer > File > Back Up Disk to keep a portable copy.\r\n\r\nFor supported features and native compatibility, open Help from the Start menu.\r\n');
+    this.write('C:/My Documents/Read me first.txt', 'Sera Workserver 2002 Desktop — browser edition\r\n\r\nKeyboard shortcuts\r\n  Alt+F4       Close active window\r\n  Alt+Tab      Switch windows (if the browser allows it)\r\n  Ctrl+Escape  Open Start\r\n  F2           Rename selected file / new game\r\n  F5           Refresh Explorer\r\n  Ctrl+S       Save document\r\n  Ctrl+O       Open document\r\n\r\nYour documents are device-local. Clearing this website\'s browser data removes the virtual disk. Export a backup from My Computer to preserve it.\r\n\r\nCompatibility\r\nThis is an independently implemented desktop environment, not an x86 emulator. It does not run original .exe, .com, .sys, or DOS games. Native hardware, Sera drivers, dial-up networking, and ActiveX are outside the browser runtime.\r\n');
+    this.write('C:/Sera/win.ini', '[windows]\r\nload=\r\nrun=\r\nNullPort=None\r\n[Desktop]\r\nWallpaper=None\r\nTileWallpaper=0\r\n');
+    this.write('C:/autoexec.bat', '@ECHO OFF\r\nPATH C:\\SERA;C:\\SERA\\COMMAND\r\nSET TEMP=C:\\SERA\\TEMP\r\n');
     this.write('C:/config.sys', 'DOS=HIGH,UMB\r\nFILES=30\r\nBUFFERS=30\r\n');
     this.write('C:/My Documents/Shopping list.txt', 'Shopping list\r\n\r\n[ ] Floppy disks\r\n[ ] Printer paper\r\n[ ] A new mouse pad\r\n[ ] Coffee\r\n');
   }

@@ -16,5 +16,5 @@ export const IMAGE_SIZE: Size = { width: 1920, height: 1080 };
 /** Bright screen area measured from monitor_level_10_light.png (identical in level 6). */
 export const SCREEN_RECT: Rect = { x: 433, y: 166, width: 1097, height: 827 };
 
-/** Logical resolution of the vendored Windows 98 desktop. */
+/** Logical resolution of the vendored Sera Workserver 2002 desktop. */
 export const OS_SIZE: Size = { width: 800, height: 600 };

@@ -39,7 +39,7 @@ export function makeHarness(opts: { sim?: readonly SimAction[]; malware?: boolea
       fs.mkdir(posixOf(b.path).replace(/\/[^/]+$/, ''), { parents: true });
       fs.writeFile(posixOf(b.path), b.content);
     }
-    fs.mkdir('/WINDOWS/system32/drivers/etc', { parents: true });
+    fs.mkdir('/SERA/system32/drivers/etc', { parents: true });
     fs.writeFile(posixOf(HOSTS_PATH), poisonedHostsText());
   }
   for (const action of opts.sim ?? []) kernel.step(action);

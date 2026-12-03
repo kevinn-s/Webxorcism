@@ -97,17 +97,17 @@ describe('simStep', () => {
   });
 
   it('binaries: protected attributes block delete until cleared; evidence-first blocks the dropper and payload', () => {
-    const payload = 'C:/WINDOWS/Temp/msupd32.exe';
-    const wdog = 'C:/WINDOWS/Temp/wdog.exe';
+    const payload = 'C:/SERA/Temp/msupd32.exe';
+    const wdog = 'C:/SERA/Temp/wdog.exe';
     expect(simStep(baseline, { t: 'binary/delete', path: wdog }, STAGE2_RULES).result).toMatchObject({ ok: false, code: 'protected-attrs', reason: 'Access is denied.' });
     expect(simStep(baseline, { t: 'binary/delete', path: payload }, STAGE2_RULES).result).toMatchObject({ ok: false, code: 'evidence-not-kept' });
     expect(simStep(baseline, { t: 'binary/delete', path: payload }, []).result.ok).toBe(true); // the rule is story, not OS
 
     const order = run([
       { t: 'sample/keep', path: payload },
-      { t: 'sample/keep', path: 'C:/WINDOWS/Temp/upd_check.bat' },
+      { t: 'sample/keep', path: 'C:/SERA/Temp/upd_check.bat' },
       { t: 'binary/delete', path: payload },
-      { t: 'binary/delete', path: 'C:/WINDOWS/Temp/upd_check.bat' },
+      { t: 'binary/delete', path: 'C:/SERA/Temp/upd_check.bat' },
       { t: 'binary/attrib', path: wdog, readonly: false, system: false, hidden: false },
       { t: 'binary/delete', path: wdog },
     ]);
@@ -210,7 +210,7 @@ describe('sim kernel (Core Req 14.3)', () => {
 
     expect(kernel.step({ t: 'power/on' }).ok).toBe(true);
     expect(kernel.step({ t: 'power/on' }).ok).toBe(false); // already on
-    expect(kernel.step({ t: 'binary/delete', path: 'C:/WINDOWS/Temp/msupd32.exe' })).toMatchObject({ ok: false, code: 'evidence-not-kept' });
+    expect(kernel.step({ t: 'binary/delete', path: 'C:/SERA/Temp/msupd32.exe' })).toMatchObject({ ok: false, code: 'evidence-not-kept' });
     expect(kernel.step({ t: 'fw/set', on: false }).ok).toBe(true); // already off: no change, no event
     expect(changed).toEqual(['power/on']);
     expect(actions).toEqual([{ t: 'power/on' }]); // the payload carries the action itself
@@ -339,12 +339,12 @@ describe('service/start', () => {
 });
 
 describe('damage/apply and power/off', () => {
-  const damage = { t: 'damage/apply', systemFiles: ['C:/WINDOWS/system32/hal.dll'], diskErrors: 2, bootSector: true, lockedDirs: ['C:/var/www/html'] } as const;
+  const damage = { t: 'damage/apply', systemFiles: ['C:/SERA/system32/hal.dll'], diskErrors: 2, bootSector: true, lockedDirs: ['C:/var/www/html'] } as const;
 
   it('damage/apply replaces the damage list and drops ownership', () => {
     const owned = run([{ t: 'repair/take-ownership', path: 'C:/var/www/html' }]);
     const after = simStep(owned, damage).state;
-    expect(after.damage).toEqual({ systemFiles: ['C:/WINDOWS/system32/hal.dll'], diskErrors: 2, bootSector: true, lockedDirs: ['C:/var/www/html'], ownedDirs: [] });
+    expect(after.damage).toEqual({ systemFiles: ['C:/SERA/system32/hal.dll'], diskErrors: 2, bootSector: true, lockedDirs: ['C:/var/www/html'], ownedDirs: [] });
   });
 
   it('validates its lists and counts', () => {

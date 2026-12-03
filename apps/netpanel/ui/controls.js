@@ -1,7 +1,7 @@
 import { h } from '../core/dom.js';
 
 /**
- * Windows 98 controls for the property sheet: push buttons, checkboxes, radio buttons and group boxes, with
+ * Sera Workserver 2002 controls for the property sheet: push buttons, checkboxes, radio buttons and group boxes, with
  * mnemonic letters ("&Disable" shows an underlined D and answers to Alt+D). Styling lives in styles.css under
  * `.nf`; these helpers only build the markup. Listeners go through the caller's Scope.
  */
@@ -50,7 +50,7 @@ export function button(scope, label, onClick, { className = '', help, name } = {
 }
 
 /**
- * A checkbox with its label. The dotted focus rectangle is drawn around the label text, as on Windows 98.
+ * A checkbox with its label. The dotted focus rectangle is drawn around the label text, as on Sera Workserver 2002.
  * @param {import('../core/lifecycle.js').Scope} scope
  * @param {string} label
  * @param {(checked: boolean) => void} onChange
@@ -104,7 +104,7 @@ export function field(label, { help, name } = {}) {
 }
 
 /**
- * Windows 98 default-button behaviour: the focused push button is the default (black outline, answers Enter);
+ * Sera Workserver 2002 default-button behaviour: the focused push button is the default (black outline, answers Enter);
  * when focus is anywhere else, `fallback` (OK, Yes) is.
  * @param {import('../core/lifecycle.js').Scope} scope
  * @param {HTMLElement} root

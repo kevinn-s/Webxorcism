@@ -63,7 +63,7 @@ export function installShell(sys) {
     }, {
       label: 'Entertainment',
       icon: 'folder',
-      items: [programItem('cdplayer', 'CD Player', 'cd'), programItem('mediaplayer', 'Windows Media Player', 'mediaplayer'), programItem('soundrecorder', 'Sound Recorder', 'soundrecorder'), programItem('volume', 'Volume Control', 'volume')]
+      items: [programItem('cdplayer', 'CD Player', 'cd'), programItem('mediaplayer', 'Sera Media Player', 'mediaplayer'), programItem('soundrecorder', 'Sound Recorder', 'soundrecorder'), programItem('volume', 'Volume Control', 'volume')]
     }, {
       label: 'Games',
       icon: 'folder',
@@ -92,7 +92,7 @@ export function installShell(sys) {
   }, ...(sys.programExtras || []).map(a => programItem(a.id, a.title, a.icon)), {
     type: 'separator'
   }, programItem('internet', 'Internet Explorer', 'ie'), programItem('outlook', 'Outlook Express', 'outlook'), programItem('command', 'MS-DOS Prompt', 'command'), {
-    label: 'Windows Explorer',
+    label: 'Sera Explorer',
     icon: 'folder',
     action: () => sys.open('explorer', {
       path: 'C:/',
@@ -105,7 +105,7 @@ export function installShell(sys) {
       return;
     }
     const menu = [{
-      label: 'Windows Update',
+      label: 'Sera Update',
       icon: 'windows',
       action: () => sys.open('help', {
         topic: 'compatibility'
@@ -235,7 +235,7 @@ export function installShell(sys) {
     return [...baseIcons.map(e => e.name === 'Recycle Bin' ? {
       ...e,
       icon: sys.vfs.recycle.length ? 'recyclefull' : 'recycle'
-    } : e), ...(sys.desktopExtras || []), ...sys.vfs.list('C:/Windows/Desktop').filter(e => !e.hidden || sys.settings.get('showHidden', false)).map(e => ({
+    } : e), ...(sys.desktopExtras || []), ...sys.vfs.list('C:/Sera/Desktop').filter(e => !e.hidden || sys.settings.get('showHidden', false)).map(e => ({
       name: e.name,
       icon: fileIcon(e),
       path: e.path
@@ -307,7 +307,7 @@ export function installShell(sys) {
               message: 'New name:',
               value: item.name
             });
-            if (name) sys.vfs.move(item.path, 'C:/Windows/Desktop/' + name);
+            if (name) sys.vfs.move(item.path, 'C:/Sera/Desktop/' + name);
           }
         }, {
           label: 'Delete',
@@ -406,7 +406,7 @@ export function installShell(sys) {
     label: 'Paste',
     disabled: !sys.clipboard?.paths?.length,
     action: () => {
-      for (const p of sys.clipboard.paths) sys.vfs[sys.clipboard.mode === 'cut' ? 'move' : 'copy'](p, 'C:/Windows/Desktop/' + basename(p));
+      for (const p of sys.clipboard.paths) sys.vfs[sys.clipboard.mode === 'cut' ? 'move' : 'copy'](p, 'C:/Sera/Desktop/' + basename(p));
       if (sys.clipboard.mode === 'cut') sys.clipboard = null;
     }
   }, {
@@ -422,7 +422,7 @@ export function installShell(sys) {
           message: 'Name:',
           value: 'New Folder'
         });
-        if (n) sys.vfs.mkdir('C:/Windows/Desktop/' + n);
+        if (n) sys.vfs.mkdir('C:/Sera/Desktop/' + n);
       }
     }, {
       label: 'Text Document',
@@ -433,7 +433,7 @@ export function installShell(sys) {
           message: 'Name:',
           value: 'New Text Document.txt'
         });
-        if (n) sys.vfs.write('C:/Windows/Desktop/' + n, '');
+        if (n) sys.vfs.write('C:/Sera/Desktop/' + n, '');
       }
     }, {
       label: 'Shortcut',
@@ -450,7 +450,7 @@ export function installShell(sys) {
           message: 'Name:',
           value: target
         });
-        if (name) sys.vfs.write('C:/Windows/Desktop/' + name + '.lnk', JSON.stringify({
+        if (name) sys.vfs.write('C:/Sera/Desktop/' + name + '.lnk', JSON.stringify({
           target
         }), {
           mime: 'application/x-win98-shortcut'
@@ -578,13 +578,13 @@ export function installShell(sys) {
   });
   sys.registerApp({
     id: 'welcome',
-    title: 'Welcome to Windows 98',
+    title: 'Welcome to Sera Workserver 2002',
     icon: 'windows',
     open: () => welcome(sys)
   });
   sys.registerApp({
     id: 'about',
-    title: 'About Windows 98',
+    title: 'About Sera Workserver 2002',
     icon: 'windows',
     open: () => about(sys)
   });
@@ -599,7 +599,7 @@ export function installShell(sys) {
     const overlay = document.createElement('div');
     overlay.className = 'startup lock-screen';
     overlay.style.zIndex = '180000';
-    overlay.innerHTML = '<div class="window active" style="position:relative;width:390px;height:190px;pointer-events:auto"><div class="titlebar">Welcome to Windows</div><div class="dialog-body" style="flex:1"><div class="dialog-message">' + sys.icon('windows', 32) + '<p>Click OK to return to your desktop.<br><br>This screen keeps your session open. Website access is managed by your browser account.</p></div><div class="dialog-buttons"><button class="win-button">OK</button></div></div></div>';
+    overlay.innerHTML = '<div class="window active" style="position:relative;width:390px;height:190px;pointer-events:auto"><div class="titlebar">Welcome to Sera</div><div class="dialog-body" style="flex:1"><div class="dialog-message">' + sys.icon('windows', 32) + '<p>Click OK to return to your desktop.<br><br>This screen keeps your session open. Website access is managed by your browser account.</p></div><div class="dialog-buttons"><button class="win-button">OK</button></div></div></div>';
     overlay.querySelector('button').onclick = () => {
       overlay.remove();
       sys.wm.activeWindow?.focus();
@@ -609,7 +609,7 @@ export function installShell(sys) {
   };
   sys.shutdown = async () => {
     const win = sys.wm.create({
-      title: 'Shut Down Windows',
+      title: 'Shut Down Sera',
       icon: 'windows',
       width: 410,
       height: 246,
@@ -633,7 +633,7 @@ export function installShell(sys) {
         await sys.vfs.flush();
       } catch (e) {
         await sys.dialog({
-          title: 'Windows',
+          title: 'Sera',
           message: 'The local disk could not be saved. Export a backup before shutting down.\n\n' + e.message,
           icon: 'error'
         });
@@ -650,7 +650,7 @@ export function installShell(sys) {
       sys.sound.play('shutdown');
       const screen = document.createElement('div');
       screen.className = 'shutdown-screen';
-      screen.innerHTML = '<div>It is now safe to turn off<br>your computer.</div><button class="win-button">Restart Windows</button>';
+      screen.innerHTML = '<div>It is now safe to turn off<br>your computer.</div><button class="win-button">Restart Sera</button>';
       screen.querySelector('button').onclick = () => location.reload();
       document.body.append(screen);
     };
@@ -669,7 +669,7 @@ function runDialog(sys) {
     resizable: false
   });
   win.body.className += ' dialog-body';
-  win.body.innerHTML = `<div class="dialog-message">${sys.icon('run', 32)}<p>Type the name of a program, folder, or document, and Windows will open it for you.</p></div><div class="property-row" style="margin:0"><label style="min-width:30px">Open:</label><input class="sunken" list="run-history" aria-label="Open"><datalist id="run-history"></datalist></div><div class="dialog-buttons" style="justify-content:flex-end"><button class="win-button">OK</button><button class="win-button">Cancel</button><button class="win-button">Browse...</button></div>`;
+  win.body.innerHTML = `<div class="dialog-message">${sys.icon('run', 32)}<p>Type the name of a program, folder, or document, and Sera will open it for you.</p></div><div class="property-row" style="margin:0"><label style="min-width:30px">Open:</label><input class="sunken" list="run-history" aria-label="Open"><datalist id="run-history"></datalist></div><div class="dialog-buttons" style="justify-content:flex-end"><button class="win-button">OK</button><button class="win-button">Cancel</button><button class="win-button">Browse...</button></div>`;
   const input = win.body.querySelector('input');
   for (const value of sys.settings.get('runHistory', [])) {
     const option = document.createElement('option');
@@ -702,13 +702,13 @@ function runDialog(sys) {
 }
 function welcome(sys) {
   const win = sys.wm.create({
-    title: 'Welcome to Windows 98',
+    title: 'Welcome to Sera Workserver 2002',
     icon: 'windows',
     width: 628,
     height: 406,
     resizable: false
   });
-  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Microsoft</div><div class="wordmark">Windows<span>98</span></div><div class="edition">SECOND EDITION</div></aside><section class="welcome-main"><h1>Welcome to Windows 98</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Windows 98</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Internet Explorer.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Windows 98 starts.</label><button class="win-button">Close</button></div>`;
+  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Workserver</div><div class="wordmark">Sera<span>2002</span></div><div class="edition">WORKSERVER EDITION</div></aside><section class="welcome-main"><h1>Welcome to Sera Workserver 2002</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Sera Workserver 2002</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Internet Explorer.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Sera Workserver 2002 starts.</label><button class="win-button">Close</button></div>`;
   win.body.querySelectorAll('[data-app]').forEach(b => b.onclick = () => sys.open(b.dataset.app, b.dataset.app === 'explorer' ? {
     path: 'computer'
   } : {}));
@@ -718,14 +718,14 @@ function welcome(sys) {
 }
 function about(sys) {
   const win = sys.wm.create({
-    title: 'About Windows 98',
+    title: 'About Sera Workserver 2002',
     icon: 'windows',
     width: 435,
     height: 299,
     resizable: false
   });
   win.body.className += ' plain-app';
-  win.body.innerHTML = `<div style="display:flex;align-items:center;gap:18px;padding:8px">${sys.icon('windows', 48)}<div style="font-family:Arial"><div style="font-size:16px;font-style:italic">Microsoft</div><div style="font-size:32px;letter-spacing:-1px"><b>Windows</b> 98</div></div></div><hr><div style="padding:0 12px;line-height:17px">Windows 98 Second Edition desktop recreation<br>Browser edition · Version 1.0.0<br><br>Built with HTML, JavaScript, and WebGPU.<br>Independent implementation. Windows is a Microsoft trademark.<br><br><span id="about-renderer"></span></div><div class="dialog-buttons" style="justify-content:flex-end;margin-top:auto"><button class="win-button">OK</button></div>`;
+  win.body.innerHTML = `<div style="display:flex;align-items:center;gap:18px;padding:8px">${sys.icon('windows', 48)}<div style="font-family:Arial"><div style="font-size:16px;font-style:italic">Workserver</div><div style="font-size:32px;letter-spacing:-1px"><b>Sera</b> 2002</div></div></div><hr><div style="padding:0 12px;line-height:17px">Sera Workserver 2002 desktop recreation<br>Browser edition · Version 1.0.0<br><br>Built with HTML, JavaScript, and WebGPU.<br>Independent implementation. Sera is a Microsoft trademark.<br><br><span id="about-renderer"></span></div><div class="dialog-buttons" style="justify-content:flex-end;margin-top:auto"><button class="win-button">OK</button></div>`;
   win.body.querySelector('#about-renderer').textContent = 'Graphics: ' + (sys.renderer?.stats.backend || 'initializing') + '  ·  ' + sys.apps.size + ' applications';
   win.body.querySelector('button').onclick = () => win.close();
   return win;
@@ -742,8 +742,8 @@ function taskbarProperties(sys) {
   const panel = win.body.querySelector('.property-panel');
   let tab = 0;
   const draw = () => {
-    if (tab === 0) panel.innerHTML = '<div class="raised" style="height:27px;margin:8px 0 26px;padding:5px"><b>▦ Start</b>　|　Window　　　　12:00 PM</div><label style="display:block;margin:13px 0"><input data-setting="quickLaunch" type="checkbox" ' + (sys.settings.get('quickLaunch', true) ? 'checked' : '') + '>Show Quick Launch</label><label style="display:block;margin:13px 0"><input data-setting="showClock" type="checkbox" ' + (sys.settings.get('showClock', true) ? 'checked' : '') + '>Show clock</label><label style="display:block;margin:13px 0"><input data-setting="showWelcome" type="checkbox" ' + (sys.settings.get('showWelcome', true) ? 'checked' : '') + '>Show Welcome to Windows at startup</label>';else {
-      panel.innerHTML = '<p style="line-height:17px">You can clear the documents that appear in the Documents menu.</p><button class="win-button">Clear</button><hr><p>Choose a program to run when Windows starts:</p><select style="width:100%"><option value="">None</option></select>';
+    if (tab === 0) panel.innerHTML = '<div class="raised" style="height:27px;margin:8px 0 26px;padding:5px"><b>▦ Start</b>　|　Window　　　　12:00 PM</div><label style="display:block;margin:13px 0"><input data-setting="quickLaunch" type="checkbox" ' + (sys.settings.get('quickLaunch', true) ? 'checked' : '') + '>Show Quick Launch</label><label style="display:block;margin:13px 0"><input data-setting="showClock" type="checkbox" ' + (sys.settings.get('showClock', true) ? 'checked' : '') + '>Show clock</label><label style="display:block;margin:13px 0"><input data-setting="showWelcome" type="checkbox" ' + (sys.settings.get('showWelcome', true) ? 'checked' : '') + '>Show Welcome to Sera at startup</label>';else {
+      panel.innerHTML = '<p style="line-height:17px">You can clear the documents that appear in the Documents menu.</p><button class="win-button">Clear</button><hr><p>Choose a program to run when Sera starts:</p><select style="width:100%"><option value="">None</option></select>';
       const select = panel.querySelector('select');
       for (const app of sys.apps.values()) if (['notepad', 'paint', 'internet', 'explorer', 'calculator'].includes(app.id)) select.add(new Option(app.title, app.id));
       select.value = sys.settings.get('startupApps', [])[0] || '';

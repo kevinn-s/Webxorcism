@@ -8,7 +8,7 @@ import { h } from '../ui/dom.js';
 import { HISTORY_LENGTH, applicationRows, endTaskMode, formatKb, processRows, pushSample, totals } from '../core/model.js';
 
 export const APP_ID = 'taskmanager';
-export const PRODUCT_NAME = 'Windows Task Manager';
+export const PRODUCT_NAME = 'Sera Task Manager';
 
 const TABS = [
   ['apps', 'Applications'],

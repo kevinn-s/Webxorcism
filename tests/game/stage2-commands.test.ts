@@ -16,10 +16,10 @@ import { textKey } from '../../src/game/stage2/text/keys';
 import { stage2Params } from '../../src/game/stage2/text/params';
 import { NORMAL_BOOT, SAFE_BOOT, makeHarness } from '../support/command-harness';
 
-const STAGER = 'C:\\WINDOWS\\Temp\\upd_check.bat';
-const PAYLOAD = 'C:\\WINDOWS\\Temp\\msupd32.exe';
-const WDOG = 'C:\\WINDOWS\\Temp\\wdog.exe';
-const HELPER = 'C:\\WINDOWS\\system32\\apache_helper.exe';
+const STAGER = 'C:\\SERA\\Temp\\upd_check.bat';
+const PAYLOAD = 'C:\\SERA\\Temp\\msupd32.exe';
+const WDOG = 'C:\\SERA\\Temp\\wdog.exe';
+const HELPER = 'C:\\SERA\\system32\\apache_helper.exe';
 const bytes = (s: string) => new TextEncoder().encode(s);
 
 describe('one web process, two names (decision 31)', () => {
@@ -77,7 +77,7 @@ describe('schtasks, sc, reg, net', () => {
     const h = makeHarness({ sim: SAFE_BOOT });
     const names = (SERVICES as readonly { name: string; discovery: string }[]);
     const out = await h.run(`sc qc ${names[0]!.name}`);
-    expect(out.stdout).toContain('BINARY_PATH_NAME   : C:\\WINDOWS\\system32\\apache_helper.exe');
+    expect(out.stdout).toContain('BINARY_PATH_NAME   : C:\\SERA\\system32\\apache_helper.exe');
     expect(h.discoveries()).toEqual([names[0]!.discovery]);
     await h.run(`sc qc ${names[1]!.name}`);
     expect(h.discoveries()).toContain(names[1]!.discovery);
@@ -141,7 +141,7 @@ describe('protected files and the evidence rule', () => {
     const refused = await h.run(`del "${STAGER}"`);
     expect(refused.exitCode).toBe(1);
     expect(refused.stderr).toContain('Access is denied');
-    expect(h.fs.exists('/WINDOWS/Temp/upd_check.bat')).toBe(true);
+    expect(h.fs.exists('/SERA/Temp/upd_check.bat')).toBe(true);
     expect(h.denied.map((d) => d.code)).toContain('evidence-not-kept');
   });
 
@@ -152,14 +152,14 @@ describe('protected files and the evidence rule', () => {
     expect((await h.run('mv "C:\\Triage\\upd_check.bat" "C:\\Triage\\upd_check.bat.malsample"')).exitCode).toBe(0);
     expect(h.sim().binaries.find((b) => b.role === 'stager')!.sampleKept).toBe(true);
     expect((await h.run(`del "${STAGER}"`)).exitCode).toBe(0);
-    expect(h.fs.exists('/WINDOWS/Temp/upd_check.bat')).toBe(false);
+    expect(h.fs.exists('/SERA/Temp/upd_check.bat')).toBe(false);
     expect(h.sim().binaries.find((b) => b.role === 'stager')!.present).toBe(false);
     expect(h.fs.exists('/Triage/upd_check.bat.malsample')).toBe(true);
   });
 
   it('a sample made outside the Terminal counts at the next removal', async () => {
     const h = makeHarness({ sim: SAFE_BOOT });
-    const body = h.fs.readFile('/WINDOWS/Temp/msupd32.exe');
+    const body = h.fs.readFile('/SERA/Temp/msupd32.exe');
     h.fs.writeFile('/Triage/msupd32.exe.malsample', body.ok ? body.value : 'x');
     expect((await h.run(`rm "${PAYLOAD}"`)).exitCode).toBe(0);
     expect(h.sim().binaries.find((b) => b.role === 'payload')!.present).toBe(false);
@@ -176,19 +176,19 @@ describe('protected files and the evidence rule', () => {
     expect((await h.run(`del /f "${WDOG}"`)).exitCode).toBe(1);
     expect((await h.run(`rm "${HELPER}"`)).exitCode).toBe(1);
     expect(h.denied.map((d) => d.code)).toContain('protected-attrs');
-    expect(h.fs.exists('/WINDOWS/Temp/wdog.exe')).toBe(true);
-    expect((await h.run(`attrib "${WDOG}"`)).stdout).toMatch(/RSH\s+C:\\WINDOWS\\Temp\\wdog\.exe/);
+    expect(h.fs.exists('/SERA/Temp/wdog.exe')).toBe(true);
+    expect((await h.run(`attrib "${WDOG}"`)).stdout).toMatch(/RSH\s+C:\\SERA\\Temp\\wdog\.exe/);
     expect((await h.run(`attrib -r -s -h "${WDOG}"`)).exitCode).toBe(0);
     expect((await h.run(`attrib "${WDOG}"`)).stdout).not.toMatch(/[RSH]\s+C:\\/);
     expect((await h.run(`del "${WDOG}"`)).exitCode).toBe(0);
-    expect(h.fs.exists('/WINDOWS/Temp/wdog.exe')).toBe(false);
+    expect(h.fs.exists('/SERA/Temp/wdog.exe')).toBe(false);
     expect(h.sim().binaries.find((b) => b.path.endsWith('wdog.exe'))!.present).toBe(false);
   });
 
   it('rmdir on a tree that holds a protected binary is refused whole', async () => {
     const h = makeHarness({ sim: SAFE_BOOT });
-    expect((await h.run('rmdir /s /q C:\\WINDOWS\\Temp')).exitCode).toBe(1);
-    expect(h.fs.exists('/WINDOWS/Temp/upd_check.bat')).toBe(true);
+    expect((await h.run('rmdir /s /q C:\\SERA\\Temp')).exitCode).toBe(1);
+    expect(h.fs.exists('/SERA/Temp/upd_check.bat')).toBe(true);
     expect(h.sim().binaries.every((b) => b.present)).toBe(true);
   });
 

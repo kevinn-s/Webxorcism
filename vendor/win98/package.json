@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A modular Windows 98 desktop in HTML, JavaScript and WebGPU",
+  "description": "A modular Sera Workserver 2002 desktop in HTML, JavaScript and WebGPU",
   "license": "MIT",
   "engines": {
     "node": ">=22"

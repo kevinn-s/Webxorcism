@@ -36,7 +36,7 @@ Approved by the user. These are fixed; change them only by asking.
 | 27 | The stand-in discovery ids in `src/game/stage2/discoveries.ts` (database, credential, netstat and web ids) are placeholders for slices that do not exist yet. They are replaced when those slices exist: see tasks 11c and 11d. | Approved |
 | 28 | Increment 8 (boot state machine) is deferred and moved to its own spec, `webxorcism-boot`. Requirement 11 is deferred. Stage 2 starts from the Safe Mode checkpoint, so nothing consumes the machine yet. | Approved |
 | 29 | Terminal error prefix is `bash:` (Core Open Question 11). | Approved |
-| 30 | Terminal paths: both POSIX and `C:\...` are accepted. A drive-letter path is mapped to POSIX with the existing `toPosix` (`C:\WINDOWS\Temp` is `/WINDOWS/Temp`, `E:\Backups` is `/mnt/e/Backups`) (Core Open Question 12). | Approved |
+| 30 | Terminal paths: both POSIX and `C:\...` are accepted. A drive-letter path is mapped to POSIX with the existing `toPosix` (`C:\SERA\Temp` is `/SERA/Temp`, `E:\Backups` is `/mnt/e/Backups`) (Core Open Question 12). | Approved |
 | 31 | The web server is one process. `systemctl` uses the unit name `apache2`; `tasklist` and the event log use the image name `httpd.exe`; both names resolve to the same process id in the sim (Core Open Question 14). | Approved |
 | 32 | Settable file times are deferred to Stage 1. Stage 2 does not need `touch -r`, so increment 9 adds no setter (Core Open Question 15). | Approved |
 | P4 | Hint tier 3 may give the exact answer, on request only. | Resolved by decision 23. |
@@ -326,7 +326,7 @@ Each checkpoint holds the seeded state plus, for later ones, the delta that the 
 
 1. ~~Two macro documents~~: resolved by decision 16.
 2. ~~Execution slot versus s2-origin~~: resolved by decision 17.
-3. ~~No malware samples in the evidence image~~: resolved in increment 4. The evidence image has the stager and the three MZ files under `WINDOWS\Temp` and `WINDOWS\system32`; the checkpoint writes them to the volume. The Triage folder is created by the player.
+3. ~~No malware samples in the evidence image~~: resolved in increment 4. The evidence image has the stager and the three MZ files under `SERA\Temp` and `WINDOWS\system32`; the checkpoint writes them to the volume. The Triage folder is created by the player.
 4. **Repair items.** `sfc`, `chkdsk`, `bootrec` and the directory unlock are in the plot's Phase 3 but not in the draft table's done-when. `content.md` adds them to `s2-restore`.
 5. ~~F8 on the first boot~~: resolved by decision 26 (ignored).
 6. ~~Deleting a binary before keeping a sample~~: resolved by decision 26 (denied by a sim rule).

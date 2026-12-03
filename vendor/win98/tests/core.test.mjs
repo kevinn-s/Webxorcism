@@ -14,7 +14,7 @@ function volume() {
   v.mkdir('C:/B');
   return v;
 }
-test('Windows paths normalize separators and dot segments', () => {
+test('Sera paths normalize separators and dot segments', () => {
   assert.equal(normalizePath('c:\\A\\..\\B\\file.txt'), 'C:/B/file.txt');
 });
 test('read-only writes preserve existing bytes and metadata', () => {

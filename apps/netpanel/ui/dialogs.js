@@ -6,7 +6,7 @@ import { ICON_16, ICONS } from './icons.js';
 /**
  * Small modal dialogs owned by the property sheet: the delete confirmation and the read-only rule properties.
  * They are built on the desktop's window manager (modal, no taskbar button, only the Close title button) with
- * this package's own controls, so they share the sheet's Windows 98 styling and icons.
+ * this package's own controls, so they share the sheet's Sera Workserver 2002 styling and icons.
  */
 
 /**

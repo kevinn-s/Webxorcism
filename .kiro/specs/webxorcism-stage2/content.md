@@ -84,21 +84,21 @@ A predicate reads state only through selectors. Items are evaluated while their 
 
 All times are +0700 on 21 Nov 2003. Every install time falls inside the attack window 02:10:00 to 03:10:00 (a test checks it).
 
-**The chain.** The reverse shell opens at 02:41:58 (last request in `access.log`). Then `httpd.exe` spawns a shell (`cmd.exe`) at 02:42:01, which runs `C:\WINDOWS\Temp\upd_check.bat`, which downloads and starts `C:\WINDOWS\Temp\msupd32.exe`. The payload is a separate file with its own hash. It drops `wdog.exe` and `apache_helper.exe` and installs the persistence items. `access.log` never shows any of it.
+**The chain.** The reverse shell opens at 02:41:58 (last request in `access.log`). Then `httpd.exe` spawns a shell (`cmd.exe`) at 02:42:01, which runs `C:\SERA\Temp\upd_check.bat`, which downloads and starts `C:\SERA\Temp\msupd32.exe`. The payload is a separate file with its own hash. It drops `wdog.exe` and `apache_helper.exe` and installs the persistence items. `access.log` never shows any of it.
 
 | Item | Detail | Installed |
 |---|---|---|
-| `upd_check.bat` (stager) | `C:\WINDOWS\Temp\upd_check.bat`, script text | 02:42:40 |
-| `msupd32.exe` (payload) | `C:\WINDOWS\Temp\msupd32.exe`, MZ | 02:43:05 |
-| `wdog.exe` | `C:\WINDOWS\Temp\wdog.exe`, MZ, read-only, system, hidden | 02:43:31 |
-| `apache_helper.exe` | `C:\WINDOWS\system32\apache_helper.exe`, MZ, read-only, system, hidden | 02:43:33 |
+| `upd_check.bat` (stager) | `C:\SERA\Temp\upd_check.bat`, script text | 02:42:40 |
+| `msupd32.exe` (payload) | `C:\SERA\Temp\msupd32.exe`, MZ | 02:43:05 |
+| `wdog.exe` | `C:\SERA\Temp\wdog.exe`, MZ, read-only, system, hidden | 02:43:31 |
+| `apache_helper.exe` | `C:\SERA\system32\apache_helper.exe`, MZ, read-only, system, hidden | 02:43:33 |
 | Service `ApacheHelperSvc` | binary `apache_helper.exe`, auto start, event 7045 | 02:44:12 |
 | Service `NetIfMonSvc` "Network Interface Monitor" | binary `wdog.exe`, auto start, event 7045 | 02:44:40 |
 | Task `NetInterfaceCheck` | at startup, runs `wdog.exe`, as SYSTEM | 02:45:20 |
 | Task `DiskCacheCleanup` | every 10 minutes, runs `apache_helper.exe`, as SYSTEM | 02:45:24 |
 | Task `WinTimeSyncCheck` | at logon, runs `wdog.exe`, as SYSTEM | 02:45:28 |
-| Run value `NetCheck` | `C:\WINDOWS\Temp\wdog.exe` | 02:46:02 |
-| IFEO `taskmgr.exe` `Debugger` | `C:\WINDOWS\Temp\wdog.exe` | 02:46:09 |
+| Run value `NetCheck` | `C:\SERA\Temp\wdog.exe` | 02:46:02 |
+| IFEO `taskmgr.exe` `Debugger` | `C:\SERA\Temp\wdog.exe` | 02:46:09 |
 | Boot Execute entry | `autocheck apache_helper` (added after `autocheck autochk *`) | 02:46:15 |
 | Account `svc_sys` | events 624 (02:47:30) and 636 (02:47:34, added to Administrators) | 02:47:30 |
 | `hosts` poisoned | antivirus update domains to `127.0.0.1` | 02:48:50 |

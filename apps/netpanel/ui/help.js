@@ -2,7 +2,7 @@ import { h } from '../core/dom.js';
 import { ICONS } from './icons.js';
 
 /**
- * The title bar's "?" button: Windows 98 "What's This?" help. Pressing it arms help mode (help cursor); the
+ * The title bar's "?" button: Sera Workserver 2002 "What's This?" help. Pressing it arms help mode (help cursor); the
  * next click on a control opens a small yellow popup explaining it, without operating the control. A click
  * anywhere, Escape, or pressing "?" again ends it.
  *
@@ -90,7 +90,7 @@ export function installHelp({ win, scope, root }) {
     { capture: true }
   );
 
-  /** F1 on a focused control shows its help, as on Windows 98. */
+  /** F1 on a focused control shows its help, as on Sera Workserver 2002. */
   scope.on(win.el, 'keydown', event => {
     if (event.key !== 'F1') return;
     event.preventDefault();

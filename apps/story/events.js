@@ -13,7 +13,7 @@ import { at, formatIso } from './time.js';
 const SCM = 'Service Control Manager';
 const DOMAIN = 'SERASOFT';
 const HTTPD = 'C:\\Program Files\\Apache\\bin\\httpd.exe';
-const CMD = 'C:\\WINDOWS\\system32\\cmd.exe';
+const CMD = 'C:\\SERA\\system32\\cmd.exe';
 const bin = id => BINARIES.find(b => b.id === id);
 const STAGER = bin('file-stager-bat').winPath;
 const PAYLOAD = bin('file-payload-exe').winPath;
@@ -115,14 +115,14 @@ function storyEvents() {
   // Account creation. The two net.exe records show how it was done (living off the land).
   out.push(
     sec('ev-sec-592-net-user', 592, 'Audit Success', '2003-11-21 02:47:25', 'SYSTEM', 'Detailed Tracking', 'A new process has been created.', {
-      'Process Name': 'C:\\WINDOWS\\system32\\net.exe',
+      'Process Name': 'C:\\SERA\\system32\\net.exe',
       'Parent Process': CMD,
       'Command Line': 'net user svc_sys * /add',
       'Logon ID': '(0x0,0x3E7)'
     }),
     sec('ev-sec-624-svcsys', 624, 'Audit Success', ROGUE_ACCOUNT.createdAt, 'SYSTEM', 'Account Management', `User Account Created:\n\tNew Account Name:\t${ROGUE_ACCOUNT.name}\n\tNew Domain:\t${DOMAIN}\n\tCaller User Name:\tSYSTEM`),
     sec('ev-sec-592-net-localgroup', 592, 'Audit Success', '2003-11-21 02:47:32', 'SYSTEM', 'Detailed Tracking', 'A new process has been created.', {
-      'Process Name': 'C:\\WINDOWS\\system32\\net.exe',
+      'Process Name': 'C:\\SERA\\system32\\net.exe',
       'Parent Process': CMD,
       'Command Line': 'net localgroup administrators svc_sys /add',
       'Logon ID': '(0x0,0x3E7)'
@@ -135,7 +135,7 @@ function storyEvents() {
     sys('ev-sys-7036-av-stopped', 7036, 'Information', '2003-11-21 02:50:05', SCM, 'N/A', 'The SeraAV Realtime Protection service entered the stopped state.'),
     sys('ev-sys-7036-fw-stopped', 7036, 'Information', '2003-11-21 02:50:09', SCM, 'N/A', 'The SeraOS Firewall service entered the stopped state.'),
     sec('ev-sec-592-vssadmin', 592, 'Audit Success', '2003-11-21 02:52:30', 'SYSTEM', 'Detailed Tracking', 'A new process has been created.', {
-      'Process Name': 'C:\\WINDOWS\\system32\\vssadmin.exe',
+      'Process Name': 'C:\\SERA\\system32\\vssadmin.exe',
       'Parent Process': CMD,
       'Command Line': 'vssadmin delete shadows /all /quiet',
       'Logon ID': '(0x0,0x3E7)'
@@ -153,8 +153,8 @@ function storyEvents() {
     sys('ev-sys-7045-av-update', 7045, 'Information', '2003-11-04 09:15:22', SCM, 'N/A', 'A service was installed in the system.\nService Name:  SeraAV Update Service\nService File Name:  C:\\Program Files\\SeraAV\\seraupd.exe\nService Type:  user mode service\nService Start Type:  auto start\nService Account:  LocalSystem'),
     sys('ev-sys-6008-old', 6008, 'Error', '2003-10-29 07:58:11', 'EventLog', 'N/A', 'The previous system shutdown at 07:41:02 on 29/10/2003 was unexpected.'),
     sec('ev-sec-592-backup-last', 592, 'Audit Success', '2003-11-20 23:00:04', 'SYSTEM', 'Detailed Tracking', 'A new process has been created.', {
-      'Process Name': 'C:\\WINDOWS\\system32\\ntbackup.exe',
-      'Parent Process': 'C:\\WINDOWS\\system32\\svchost.exe',
+      'Process Name': 'C:\\SERA\\system32\\ntbackup.exe',
+      'Parent Process': 'C:\\SERA\\system32\\svchost.exe',
       'Command Line': 'ntbackup.exe backup @C:\\Backup\\nightly.bks /n "Nightly" /m normal',
       'Logon ID': '(0x0,0x3E7)'
     }),
@@ -164,7 +164,7 @@ function storyEvents() {
 
 const STAFF = ['jlim', 'mchen', 'helpdesk', 'pnguyen'];
 
-/** Seeded background: staff logons, a few failed passwords, Windows Time state changes, nightly backup failures. */
+/** Seeded background: staff logons, a few failed passwords, Sera Time state changes, nightly backup failures. */
 function noiseEvents(seed) {
   const random = createRandom(seed);
   const out = [];
@@ -189,7 +189,7 @@ function noiseEvents(seed) {
     }
     if (random.chance(0.5)) {
       const wall = `${date} 06:${String(random.int(0, 59)).padStart(2, '0')}:${String(random.int(0, 59)).padStart(2, '0')}`;
-      out.push(sys(id('7036'), 7036, 'Information', wall, SCM, 'N/A', 'The Windows Time service entered the running state.'));
+      out.push(sys(id('7036'), 7036, 'Information', wall, SCM, 'N/A', 'The Sera Time service entered the running state.'));
     }
   }
   out.push(app(id('userenv'), 1000, 'Warning', '2003-11-17 08:41:03', 'Userenv', 'SYSTEM', 'The profile for SERASOFT\\mchen could not be loaded from the server and a local copy was used.'));

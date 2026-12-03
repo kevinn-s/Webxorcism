@@ -15,6 +15,7 @@ Part 1 (the haunting) is designed here. Parts 2 to 4 are listed in `requirements
 | S1-7 | The browser freezes after a few seconds on the horror page, so the player must use Task Manager. The plot gets steps 2a and 2b (not renumbered, since code and docs cite step numbers). | user |
 | S1-8 | Pop-up and malware text is written by the agent, then edited by the author. Some pop-ups are genuine system errors (missing DLLs, system files gone). | user |
 | S1-9 | The Task Manager is a build app that reads sim processes; the vendor one lists windows only. | finding, 2 Dec |
+| S1-10 | The operating system is "Sera Workserver 2002", and nothing on screen says Windows. The system folder is `C:\SERA`. Done as vendor patch P-06 plus a rename across the story, tests and text. Kept: the registry path `Microsoft\Windows\CurrentVersion`, browser user agents, "Microsoft Internet Explorer", and the word "windows" for GUI windows. `docs/game-plot.md` is the author's file and still says `C:\WINDOWS` in six places. | user, 3 Dec |
 
 ## Where it fits
 

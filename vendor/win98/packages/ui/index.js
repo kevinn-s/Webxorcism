@@ -109,7 +109,7 @@ export class MenuManager {
     if (start) {
       const rail = document.createElement('div');
       rail.className = 'start-rail';
-      rail.innerHTML = '<span><b>Windows</b>98</span>';
+      rail.innerHTML = '<span><b>Sera</b>2002</span>';
       panel.append(rail);
     }
     const content = document.createElement('div');
@@ -159,7 +159,7 @@ export class MenuManager {
           await item.action?.();
         } catch (e) {
           this.sys.dialog({
-            title: 'Windows',
+            title: 'Sera',
             message: e.message,
             icon: 'error'
           });
@@ -220,7 +220,7 @@ export class MenuManager {
 }
 export function installDialogs(sys) {
   sys.dialog = ({
-    title = 'Windows',
+    title = 'Sera',
     message = '',
     icon: kind = 'info',
     buttons = [{
@@ -282,7 +282,7 @@ export function installDialogs(sys) {
     });
   });
   sys.prompt = ({
-    title = 'Windows',
+    title = 'Sera',
     message = '',
     value = ''
   } = {}) => new Promise(resolve => {
@@ -369,7 +369,7 @@ export function installDialogs(sys) {
     };
     const refresh = () => {
       location.replaceChildren();
-      let paths = ['C:/', 'C:/My Documents', 'C:/Windows/Desktop'];
+      let paths = ['C:/', 'C:/My Documents', 'C:/Sera/Desktop'];
       if (!paths.includes(current)) paths.push(current);
       for (const p of paths) {
         const o = new Option(p, p);

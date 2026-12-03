@@ -16,7 +16,7 @@ describe('the pop-up list', () => {
     }
   });
 
-  it('system pop-ups name real Windows failures (a DLL, a protection fault, a file that is gone)', () => {
+  it('system pop-ups name real system failures (a DLL, a protection fault, a file that is gone)', () => {
     const text = POPUPS.filter((p) => p.kind === 'system').map((p) => p.text).join('\n');
     expect(text).toMatch(/\.DLL/);
     expect(text).toMatch(/Protection Error|illegal operation|invalid page fault/);

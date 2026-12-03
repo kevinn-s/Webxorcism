@@ -2,7 +2,7 @@
   "name": "@win98/graphics",
   "version": "1.0.0",
   "type": "module",
-  "description": "Reusable Windows 98 browser desktop graphics package",
+  "description": "Reusable Sera Workserver 2002 browser desktop graphics package",
   "license": "MIT",
   "sideEffects": [
     "*.css"

@@ -117,7 +117,7 @@ export interface SimNetwork {
 export type BinaryRole = 'stager' | 'payload' | 'dropped';
 export interface SimBinary {
   readonly id: string;
-  /** Upstream volume form, for example `C:/WINDOWS/Temp/wdog.exe`. */
+  /** Upstream volume form, for example `C:/SERA/Temp/wdog.exe`. */
   readonly path: string;
   readonly role: BinaryRole;
   readonly present: boolean;

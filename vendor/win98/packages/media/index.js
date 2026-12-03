@@ -1,4 +1,4 @@
-/* Local, dependency-free Windows 98 media and communications applications. */
+/* Local, dependency-free Sera Workserver 2002 media and communications applications. */
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || 0));
 const uid = () => globalThis.crypto?.randomUUID?.() || `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -282,7 +282,7 @@ export function registerMedia(sys) {
     },
     async play() {
       if (!this.current()) {
-        await tell('Windows Media Player', 'Import an audio file or choose File > Load Sample Audio to start playback.');
+        await tell('Sera Media Player', 'Import an audio file or choose File > Load Sample Audio to start playback.');
         return;
       }
       try {
@@ -332,7 +332,7 @@ export function registerMedia(sys) {
       if (existing >= 0) this.select(existing);else {
         this.tracks.push({
           id: uid(),
-          title: 'Windows Welcome',
+          title: 'Sera Welcome',
           artist: 'Locally synthesized sample',
           builtin: true,
           url: null,
@@ -395,7 +395,7 @@ export function registerMedia(sys) {
     async exportCurrent() {
       const track = this.current();
       if (!track) return;
-      if (track.builtin) sys.download(welcomeWave(), 'Windows Welcome.wav', 'audio/wav');else if (track.file) sys.download(track.file, track.title, track.mime || 'application/octet-stream');else if (track.path) {
+      if (track.builtin) sys.download(welcomeWave(), 'Sera Welcome.wav', 'audio/wav');else if (track.file) sys.download(track.file, track.title, track.mime || 'application/octet-stream');else if (track.path) {
         const value = sys.vfs.read(track.path);
         const bytes = dataURLBlob(value);
         if (bytes) sys.download(bytes, track.title, track.mime || 'audio/webm');
@@ -466,7 +466,7 @@ export function registerMedia(sys) {
   }
   function player(args = {}) {
     const win = makeWin({
-      title: 'Windows Media Player',
+      title: 'Sera Media Player',
       icon: 'mediaplayer',
       width: 540,
       height: 435,
@@ -486,7 +486,7 @@ export function registerMedia(sys) {
     const logo = E('span', 'media-player-logo');
     logo.append(E('i'), E('i'), E('i'), E('i'));
     const branding = E('div');
-    branding.append(E('div', 'media-brand-microsoft', 'Microsoft'), E('div', 'media-brand-name', 'Windows Media Player'));
+    branding.append(E('div', 'media-brand-microsoft', 'Workserver'), E('div', 'media-brand-name', 'Sera Media Player'));
     brand.append(logo, branding);
     screen.append(canvas, brand);
     const seekRow = E('div', 'media-seek-row');
@@ -548,7 +548,7 @@ export function registerMedia(sys) {
       })]
     }, {
       label: 'Help',
-      items: [menu('About Windows Media Player', () => tell('Windows Media Player', 'Windows Media Player — Classic Edition\n\nPlay audio files imported from your computer, saved recordings, or the locally synthesized Windows Welcome sample. Supported formats depend on your browser.'))]
+      items: [menu('About Sera Media Player', () => tell('Sera Media Player', 'Sera Media Player — Classic Edition\n\nPlay audio files imported from your computer, saved recordings, or the locally synthesized Sera Welcome sample. Supported formats depend on your browser.'))]
     }]);
     const bar = status(win, 'Stopped');
     let listSignature = '';
@@ -563,7 +563,7 @@ export function registerMedia(sys) {
       mute.classList.toggle('media-pressed', engine.muted);
       mute.title = engine.muted ? 'Unmute' : 'Mute';
       bar.textContent = engine.error || `${!track ? 'No media loaded' : audio.ended ? 'Finished' : audio.paused ? audio.currentTime > 0 ? 'Paused' : 'Stopped' : 'Playing'}${track ? ` — ${track.title}` : ''}${engine.repeat ? '  • Repeat' : ''}${engine.shuffle ? '  • Shuffle' : ''}`;
-      win.setTitle(track ? `${track.title} - Windows Media Player` : 'Windows Media Player');
+      win.setTitle(track ? `${track.title} - Sera Media Player` : 'Sera Media Player');
       const signature = engine.tracks.map(t => `${t.id}:${t.duration || ''}`).join('|');
       if (listSignature !== signature) {
         listSignature = signature;
@@ -645,7 +645,7 @@ export function registerMedia(sys) {
       }), separator, menu('Exit', () => win.close())]
     }, {
       label: 'View',
-      items: [menu('Volume Control', () => sys.open('volume')), menu('Windows Media Player', () => sys.open('mediaplayer'))]
+      items: [menu('Volume Control', () => sys.open('volume')), menu('Sera Media Player', () => sys.open('mediaplayer'))]
     }, {
       label: 'Options',
       items: [menu('Continuous Play', () => {
@@ -657,7 +657,7 @@ export function registerMedia(sys) {
       })]
     }, {
       label: 'Help',
-      items: [menu('About CD Player', () => tell('CD Player', 'CD Player — Local Audio Edition\n\nBrowsers cannot access physical audio CD drives. This player uses the same imported audio playlist as Windows Media Player. Import audio files to play your own music.'))]
+      items: [menu('About CD Player', () => tell('CD Player', 'CD Player — Local Audio Edition\n\nBrowsers cannot access physical audio CD drives. This player uses the same imported audio playlist as Sera Media Player. Import audio files to play your own music.'))]
     }]);
     const root = E('div', 'media-cd-content');
     const displayRow = E('div', 'media-cd-display-row');
@@ -1473,12 +1473,12 @@ export function registerMedia(sys) {
   const welcomeMail = {
     id: 'outlook-welcome',
     folder: 'Inbox',
-    from: 'Windows 98 Welcome',
+    from: 'Sera Workserver 2002 Welcome',
     fromEmail: 'welcome@localhost',
     to: 'user@localhost',
     cc: '',
     subject: 'Welcome to Outlook Express',
-    body: 'Welcome to Outlook Express!\n\nThis local mailbox is ready for your messages and address book.\n\n• Choose Create Mail to compose a message.\n• Save a message to Drafts and return to it later.\n• Export a draft as an .eml file, or choose Open in Mail App to hand it to your configured e-mail application.\n• Add your contacts in the Address Book.\n\nMessages and contacts stay in this desktop. No e-mail account is connected, and this application does not send or receive messages.\n\nEnjoy your Windows 98 desktop.',
+    body: 'Welcome to Outlook Express!\n\nThis local mailbox is ready for your messages and address book.\n\n• Choose Create Mail to compose a message.\n• Save a message to Drafts and return to it later.\n• Export a draft as an .eml file, or choose Open in Mail App to hand it to your configured e-mail application.\n• Add your contacts in the Address Book.\n\nMessages and contacts stay in this desktop. No e-mail account is connected, and this application does not send or receive messages.\n\nEnjoy your Sera Workserver 2002 desktop.',
     date: '1998-06-25T09:00:00.000Z',
     read: false
   };
@@ -1984,7 +1984,7 @@ export function registerMedia(sys) {
   }
   [{
     id: 'mediaplayer',
-    title: 'Windows Media Player',
+    title: 'Sera Media Player',
     icon: 'mediaplayer',
     open: player
   }, {

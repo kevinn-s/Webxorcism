@@ -46,8 +46,8 @@ export const EVENTS = [
     computer: STORY.computer,
     description: `${PLACEHOLDER}\n\nA process-creation audit (Event ID 592). Used to verify the structured-metadata fields in the detail view and the "Pin to Timeline" action.`,
     data: {
-      'Process Name': 'C:\\WINDOWS\\Temp\\wdog.exe',
-      'Parent Process': 'C:\\WINDOWS\\system32\\cmd.exe',
+      'Process Name': 'C:\\SERA\\Temp\\wdog.exe',
+      'Parent Process': 'C:\\SERA\\system32\\cmd.exe',
       'Command Line': 'wdog.exe -install -q',
       'Logon ID': '(0x0,0x3E7)'
     }

@@ -85,8 +85,8 @@ describe('the payload is a separate file', () => {
     expect(shell.data!['Parent Process']).toMatch(/httpd\.exe$/);
     expect(shell.data!['Process Name']).toMatch(/cmd\.exe$/);
     expect(shell.data!['Command Line']).toContain('upd_check.bat');
-    expect(payload.data!['Parent Process']).toBe('C:\\WINDOWS\\Temp\\upd_check.bat');
-    expect(payload.data!['Process Name']).toBe('C:\\WINDOWS\\Temp\\msupd32.exe');
+    expect(payload.data!['Parent Process']).toBe('C:\\SERA\\Temp\\upd_check.bat');
+    expect(payload.data!['Process Name']).toBe('C:\\SERA\\Temp\\msupd32.exe');
   });
 
   it('persistence items point at the dropped files, never at the payload', () => {
@@ -229,7 +229,7 @@ describe('the sim seed', () => {
   it('the registry has the three hijacks and the legitimate values next to them', () => {
     const run = sim.registry[REGISTRY_ITEMS.run.key]!;
     expect(run.map((v) => v.name)).toEqual(['SeraAV', 'NetCheck']);
-    expect(sim.registry[REGISTRY_ITEMS.ifeo.key]![0]).toMatchObject({ name: 'Debugger', data: 'C:\\WINDOWS\\Temp\\wdog.exe' });
+    expect(sim.registry[REGISTRY_ITEMS.ifeo.key]![0]).toMatchObject({ name: 'Debugger', data: 'C:\\SERA\\Temp\\wdog.exe' });
     const boot = sim.registry[REGISTRY_ITEMS.bootExecute.key]!.find((v) => v.name === 'BootExecute')!;
     expect(boot.data).toEqual(['autocheck autochk *', 'autocheck apache_helper']);
   });
@@ -291,11 +291,11 @@ describe('checkpoints with sim deltas', () => {
   it('the checkpoint files hold the planted programs and the poisoned hosts file', () => {
     const r = resolveCheckpoint(CHECKPOINTS, 's2-safe-mode');
     expect(r.ok && Object.keys(r.value.files).sort()).toEqual([
-      '/WINDOWS/Temp/msupd32.exe',
-      '/WINDOWS/Temp/upd_check.bat',
-      '/WINDOWS/Temp/wdog.exe',
-      '/WINDOWS/system32/apache_helper.exe',
-      '/WINDOWS/system32/drivers/etc/hosts',
+      '/SERA/Temp/msupd32.exe',
+      '/SERA/Temp/upd_check.bat',
+      '/SERA/Temp/wdog.exe',
+      '/SERA/system32/apache_helper.exe',
+      '/SERA/system32/drivers/etc/hosts',
     ]);
   });
 });

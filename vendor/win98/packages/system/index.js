@@ -32,7 +32,7 @@ const tell = (sys, title, message, icon = 'info') => sys.dialog({
     value: 'ok'
   }]
 });
-const safely = (sys, action, title = 'Windows') => (...args) => Promise.resolve().then(() => action(...args)).catch(error => tell(sys, title, error?.message || String(error), 'error'));
+const safely = (sys, action, title = 'Sera') => (...args) => Promise.resolve().then(() => action(...args)).catch(error => tell(sys, title, error?.message || String(error), 'error'));
 const button = (sys, label, action, className = '') => {
   const node = el('button', `win-button sys-button ${className}`, label);
   node.type = 'button';
@@ -479,7 +479,7 @@ function openDisplay(sys, args = {}) {
     const sample = el('div', 'sys-sample-body');
     sample.append(el('span', '', 'Window Text'), el('span', 'sys-sample-selection', 'Selected Item'), el('span', 'sys-sample-button', 'Message Text'));
     preview.append(inactive, active, sample);
-    const schemes = select([['standard', 'Windows Standard'], ['desert', 'Desert'], ['marine', 'Marine'], ['plum', 'Plum'], ['highcontrast', 'High Contrast']], draft.theme, 'Color scheme');
+    const schemes = select([['standard', 'Sera Standard'], ['desert', 'Desert'], ['marine', 'Marine'], ['plum', 'Plum'], ['highcontrast', 'High Contrast']], draft.theme, 'Color scheme');
     const colors = {
       standard: ['#c0c0c0', '#000080', '#ffffff'],
       desert: ['#d6c4a1', '#6e5535', '#ffffff'],
@@ -615,7 +615,7 @@ function openDateTime(sys) {
 function systemFacts(sys) {
   const stats = sys.renderer?.stats || {};
   const files = entries(sys);
-  return [['Desktop', 'Windows 98 — browser edition'], ['Applications', appList(sys).length], ['Open windows', sys.wm.list().length], ['Virtual files', files.filter(entry => !isDir(entry)).length], ['Virtual folders', files.filter(isDir).length], ['Recycle Bin items', sys.vfs.recycle?.length || 0], ['Browser platform', navigator.platform || 'Not reported'], ['Browser language', navigator.language || 'Not reported'], ['Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Not reported'], ['Browser viewport', `${innerWidth} × ${innerHeight} CSS pixels`], ['Renderer', stats.backend || 'Not initialized'], ['Graphics adapter', stats.adapter || 'Not reported'], ['Renderer fallback reason', stats.fallbackReason || 'None reported'], ['CPU frame submission', `${Number(stats.frameTime || 0).toFixed(2)} ms`], ['Frames rendered', stats.frames || 0], ['Logical processors reported', navigator.hardwareConcurrency || 'Not reported'], ['Device memory estimate', navigator.deviceMemory ? `${navigator.deviceMemory} GB (browser estimate)` : 'Not reported'], ['Page uptime', `${Math.floor(performance.now() / 60000)} minutes`], ['Network status', navigator.onLine ? 'Browser reports online' : 'Browser reports offline'], ['Browser user agent', navigator.userAgent || 'Not reported']];
+  return [['Desktop', 'Sera Workserver 2002 — browser edition'], ['Applications', appList(sys).length], ['Open windows', sys.wm.list().length], ['Virtual files', files.filter(entry => !isDir(entry)).length], ['Virtual folders', files.filter(isDir).length], ['Recycle Bin items', sys.vfs.recycle?.length || 0], ['Browser platform', navigator.platform || 'Not reported'], ['Browser language', navigator.language || 'Not reported'], ['Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Not reported'], ['Browser viewport', `${innerWidth} × ${innerHeight} CSS pixels`], ['Renderer', stats.backend || 'Not initialized'], ['Graphics adapter', stats.adapter || 'Not reported'], ['Renderer fallback reason', stats.fallbackReason || 'None reported'], ['CPU frame submission', `${Number(stats.frameTime || 0).toFixed(2)} ms`], ['Frames rendered', stats.frames || 0], ['Logical processors reported', navigator.hardwareConcurrency || 'Not reported'], ['Device memory estimate', navigator.deviceMemory ? `${navigator.deviceMemory} GB (browser estimate)` : 'Not reported'], ['Page uptime', `${Math.floor(performance.now() / 60000)} minutes`], ['Network status', navigator.onLine ? 'Browser reports online' : 'Browser reports offline'], ['Browser user agent', navigator.userAgent || 'Not reported']];
 }
 function openSystem(sys) {
   const p = propertyWindow(sys, {
@@ -627,7 +627,7 @@ function openSystem(sys) {
   p.applyButton.hidden = true;
   p.addTab('General', panel => {
     const heading = el('div', 'sys-product-heading');
-    heading.append(icon(sys, 'computer', 48), el('div', '', 'Microsoft Windows 98\nBrowser Edition'));
+    heading.append(icon(sys, 'computer', 48), el('div', '', 'Sera Workserver 2002\nBrowser Edition'));
     panel.append(heading);
     panel.append(group('System', note('A complete desktop environment running in your browser. Files and settings are stored locally for this site.')), valueTable(systemFacts(sys).slice(1, 6)), actions(button(sys, 'System Information...', () => sys.open('sysinfo'))));
   });
@@ -649,7 +649,7 @@ function openSystemInfo(sys) {
     content.replaceChildren(valueTable(systemFacts(sys)));
   }
   root.append(actions(button(sys, 'Refresh', refresh), button(sys, 'Export Report...', async () => {
-    const text = `Windows 98 Desktop — System Information\n${new Date().toISOString()}\n\n` + systemFacts(sys).map(([key, value]) => `${key}: ${value}`).join('\n');
+    const text = `Sera Workserver 2002 Desktop — System Information\n${new Date().toISOString()}\n\n` + systemFacts(sys).map(([key, value]) => `${key}: ${value}`).join('\n');
     const path = await sys.fileDialog({
       mode: 'save',
       path: 'C:/My Documents',
@@ -670,7 +670,7 @@ function openTaskManager(sys) {
   const {
     win,
     root
-  } = windowBase(sys, 'Windows Task Manager', 'taskmanager', 540, 410);
+  } = windowBase(sys, 'Sera Task Manager', 'taskmanager', 540, 410);
   root.classList.add('sys-taskmanager');
   const t = table(['Task', 'Status']);
   let selected = null;
@@ -1168,7 +1168,7 @@ function openDiskCleanup(sys) {
         toggle.checked ? selected.add(item.key) : selected.delete(item.key);
         update();
       });
-      t.body.append(tableRow([toggle, basename(item.path), item.kind === 'recycle' ? 'Recycle Bin' : 'Windows\\Temp', sizeText(item.size)]));
+      t.body.append(tableRow([toggle, basename(item.path), item.kind === 'recycle' ? 'Recycle Bin' : 'Sera\\Temp', sizeText(item.size)]));
     }
     if (!candidates.length) t.body.append(tableRow(['', 'No deleted items or temporary files found.', '', '']));
     update();
@@ -1221,7 +1221,7 @@ function openDiskCleanup(sys) {
     status.textContent = `Deleted ${removed} items.${errors.length ? ` ${errors.length} items could not be deleted.` : ''}`;
     if (errors.length) await tell(sys, 'Disk Cleanup', errors.join('\n'), 'warning');
   }
-  root.append(note('Choose the deleted items and files in C:\\Windows\\Temp that you want to remove. Other documents are left alone.'), t.outer, actions(button(sys, 'Select All', () => {
+  root.append(note('Choose the deleted items and files in C:\\Sera\\Temp that you want to remove. Other documents are left alone.'), t.outer, actions(button(sys, 'Select All', () => {
     candidates.forEach(item => {
       selected.add(item.key);
       item.toggle.checked = true;
@@ -1470,7 +1470,7 @@ function openMouse(sys) {
     panel.append(group('Button test', target, result), note('Button assignment, pointer speed, and double-click timing are controlled by your host operating system. This test reports the mouse events received by the browser.'));
   });
   p.addTab('Pointers', (panel, draft, change) => {
-    const scheme = select([['default', 'Windows Standard'], ['large', 'Large Pointer'], ['crosshair', 'Crosshair']], draft.pointer, 'Pointer scheme');
+    const scheme = select([['default', 'Sera Standard'], ['large', 'Large Pointer'], ['crosshair', 'Crosshair']], draft.pointer, 'Pointer scheme');
     const preview = el('div', 'sys-pointer-preview', 'Move the pointer into this box to preview it.');
     function update() {
       preview.style.cursor = scheme.value === 'crosshair' ? 'crosshair' : scheme.value === 'large' ? 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2736%27 height=%2744%27%3E%3Cpath d=%27M2 2v31l8-8 7 16 7-3-7-15h12Z%27 fill=%27white%27 stroke=%27black%27 stroke-width=%272%27/%3E%3C/svg%3E") 2 2, default' : 'default';
@@ -1669,7 +1669,7 @@ function printTestPage(sys) {
   document.body.append(frame);
   const documentContent = frame.contentDocument;
   documentContent.open();
-  documentContent.write('<!doctype html><html><head><title>Windows 98 Printer Test Page</title><style>body{font:14px Arial,sans-serif;margin:22mm;color:#000;background:#fff}h1{font-size:26px;border-bottom:3px solid #000;padding-bottom:12px}.bars{display:flex;height:35px;margin:30px 0}.bars span{flex:1}</style></head><body><h1>Windows 98 Printer Test Page</h1><p>This page was sent to your browser’s print dialog by the desktop.</p><p>If you can read this text, the document was rendered successfully.</p><div class="bars"><span style="background:#000"></span><span style="background:#808080"></span><span style="background:#f00"></span><span style="background:#0f0"></span><span style="background:#00f"></span><span style="background:#0ff"></span><span style="background:#f0f"></span><span style="background:#ff0"></span></div><p>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p><p>Printing is completed by the printer or PDF destination selected in your browser.</p></body></html>');
+  documentContent.write('<!doctype html><html><head><title>Sera Workserver 2002 Printer Test Page</title><style>body{font:14px Arial,sans-serif;margin:22mm;color:#000;background:#fff}h1{font-size:26px;border-bottom:3px solid #000;padding-bottom:12px}.bars{display:flex;height:35px;margin:30px 0}.bars span{flex:1}</style></head><body><h1>Sera Workserver 2002 Printer Test Page</h1><p>This page was sent to your browser’s print dialog by the desktop.</p><p>If you can read this text, the document was rendered successfully.</p><div class="bars"><span style="background:#000"></span><span style="background:#808080"></span><span style="background:#f00"></span><span style="background:#0f0"></span><span style="background:#00f"></span><span style="background:#0ff"></span><span style="background:#f0f"></span><span style="background:#ff0"></span></div><p>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p><p>Printing is completed by the printer or PDF destination selected in your browser.</p></body></html>');
   documentContent.close();
   const cleanup = () => setTimeout(() => frame.remove(), 500);
   frame.contentWindow.addEventListener('afterprint', cleanup, {
@@ -2114,7 +2114,7 @@ function openMultimedia(sys) {
 }
 export function registerSystem(sys) {
   const importedFonts = [];
-  const applications = [['display', 'Display Properties', 'display', args => openDisplay(sys, args)], ['datetime', 'Date/Time Properties', 'datetime', () => openDateTime(sys)], ['system', 'System Properties', 'system', () => openSystem(sys)], ['sysinfo', 'System Information', 'sysinfo', () => openSystemInfo(sys)], ['mouse', 'Mouse Properties', 'mouse', () => openMouse(sys)], ['keyboard', 'Keyboard Properties', 'keyboard', () => openKeyboard(sys)], ['sounds', 'Sounds Properties', 'sounds', () => openSounds(sys)], ['programs', 'Add/Remove Programs', 'programs', () => openPrograms(sys)], ['internetoptions', 'Internet Properties', 'internetoptions', () => openInternetOptions(sys)], ['network', 'Network Properties', 'network', () => openNetwork(sys)], ['printers', 'Printers', 'printers', () => openPrinters(sys)], ['regional', 'Regional Settings', 'regional', () => openRegional(sys)], ['accessibility', 'Accessibility Properties', 'accessibility', () => openAccessibility(sys)], ['fonts', 'Fonts', 'fonts', () => openFonts(sys, importedFonts)], ['power', 'Power Management', 'power', () => openPower(sys)], ['scheduled', 'Scheduled Tasks', 'scheduled', () => openScheduled(sys)], ['gamecontrollers', 'Game Controllers', 'gamecontrollers', () => openGameControllers(sys)], ['passwords', 'Passwords Properties', 'passwords', () => openPasswords(sys)], ['multimedia', 'Multimedia Properties', 'multimedia', () => openMultimedia(sys)], ['folderoptions', 'Folder Options', 'folderoptions', () => openFolderOptions(sys)], ['registry', 'Registry Editor', 'registry', () => openRegistry(sys)], ['taskmanager', 'Windows Task Manager', 'taskmanager', () => openTaskManager(sys)], ['scandisk', 'ScanDisk', 'scandisk', () => openScanDisk(sys)], ['defrag', 'Disk Defragmenter', 'defrag', () => openDefrag(sys)], ['diskcleanup', 'Disk Cleanup', 'diskcleanup', () => openDiskCleanup(sys)], ['character', 'Character Map', 'character', () => openCharacterMap(sys, importedFonts)]];
+  const applications = [['display', 'Display Properties', 'display', args => openDisplay(sys, args)], ['datetime', 'Date/Time Properties', 'datetime', () => openDateTime(sys)], ['system', 'System Properties', 'system', () => openSystem(sys)], ['sysinfo', 'System Information', 'sysinfo', () => openSystemInfo(sys)], ['mouse', 'Mouse Properties', 'mouse', () => openMouse(sys)], ['keyboard', 'Keyboard Properties', 'keyboard', () => openKeyboard(sys)], ['sounds', 'Sounds Properties', 'sounds', () => openSounds(sys)], ['programs', 'Add/Remove Programs', 'programs', () => openPrograms(sys)], ['internetoptions', 'Internet Properties', 'internetoptions', () => openInternetOptions(sys)], ['network', 'Network Properties', 'network', () => openNetwork(sys)], ['printers', 'Printers', 'printers', () => openPrinters(sys)], ['regional', 'Regional Settings', 'regional', () => openRegional(sys)], ['accessibility', 'Accessibility Properties', 'accessibility', () => openAccessibility(sys)], ['fonts', 'Fonts', 'fonts', () => openFonts(sys, importedFonts)], ['power', 'Power Management', 'power', () => openPower(sys)], ['scheduled', 'Scheduled Tasks', 'scheduled', () => openScheduled(sys)], ['gamecontrollers', 'Game Controllers', 'gamecontrollers', () => openGameControllers(sys)], ['passwords', 'Passwords Properties', 'passwords', () => openPasswords(sys)], ['multimedia', 'Multimedia Properties', 'multimedia', () => openMultimedia(sys)], ['folderoptions', 'Folder Options', 'folderoptions', () => openFolderOptions(sys)], ['registry', 'Registry Editor', 'registry', () => openRegistry(sys)], ['taskmanager', 'Sera Task Manager', 'taskmanager', () => openTaskManager(sys)], ['scandisk', 'ScanDisk', 'scandisk', () => openScanDisk(sys)], ['defrag', 'Disk Defragmenter', 'defrag', () => openDefrag(sys)], ['diskcleanup', 'Disk Cleanup', 'diskcleanup', () => openDiskCleanup(sys)], ['character', 'Character Map', 'character', () => openCharacterMap(sys, importedFonts)]];
   applications.forEach(([id, title, name, open]) => sys.registerApp({
     id,
     title,
