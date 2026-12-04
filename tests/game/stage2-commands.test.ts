@@ -542,3 +542,32 @@ describe('barks from the commands', () => {
     expect(h.denied).toEqual([{ type: 'binary/delete', code: 'evidence-not-kept' }]);
   });
 });
+describe('mysql, looking at the WordPress tables (plot steps 14 to 16)', () => {
+  it('lists the tables and shows the rogue admin next to admin', async () => {
+    const h = makeHarness({ sim: SAFE_BOOT });
+    expect((await h.run('mysql wordpress -e "SHOW TABLES"')).stdout).toContain('wp_posts');
+    const users = (await h.run('mysql wordpress -e "SELECT ID, user_login, user_registered FROM wp_users"')).stdout;
+    expect(users).toContain('admin');
+    expect(users).toContain('wp_support');
+    expect(users).toContain('2003-11-21 02:56:09');
+    expect((await h.run('mysql wordpress -e "SELECT * FROM wp_users WHERE user_login = \'wp_support\'"')).stdout).toContain('support@mail-relay.invalid');
+  });
+  it('shows the edited post with a post_modified equal to the post.php request, and the clean dump restores it', async () => {
+    const h = makeHarness({ sim: SAFE_BOOT });
+    const q = 'mysql wordpress -e "SELECT ID, post_title, post_modified FROM wp_posts ORDER BY post_modified DESC LIMIT 1"';
+    expect((await h.run(q)).stdout).toContain('2003-11-21 03:00:55');
+    expect((await h.run('mysql wordpress -e "SELECT option_value FROM wp_options WHERE option_name = \'permalink_structure\'"')).stdout).not.toContain('%postname%');
+    h.step({ t: 'db/import', file: `E:/Backups/${PHASE_NAMES.cleanDump}` });
+    expect((await h.run(q)).stdout).not.toContain('2003-11-21 03:00:55');
+    expect((await h.run('mysql wordpress -e "SELECT user_login FROM wp_users"')).stdout).not.toContain('wp_support');
+  });
+  it('refuses an unknown table or column in the words of the server', async () => {
+    const h = makeHarness({ sim: SAFE_BOOT });
+    expect((await h.run('mysql wordpress -e "SELECT * FROM wp_nothing"')).stderr).toContain('ERROR 1146');
+    expect((await h.run('mysql wordpress -e "SELECT nope FROM wp_users"')).stderr).toContain('ERROR 1054');
+  });
+  it('sudo mysql lists the accounts, backup among them (step 16)', async () => {
+    const h = makeHarness({ sim: SAFE_BOOT });
+    expect((await h.run('sudo mysql -e "SELECT user,host FROM mysql.user;"')).stdout).toContain('backup');
+  });
+});

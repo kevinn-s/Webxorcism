@@ -6,5 +6,6 @@ export * from './constants.js';
 export * from './malware.js';
 export * from './machine.js';
 export * from './events.js';
+export * from './wordpress.js';
 export { at, formatIso, OFFSET_MINUTES } from './time.js';
 export { createRandom, DEFAULT_SEED } from './random.js';

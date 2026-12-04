@@ -39,8 +39,8 @@ Each increment ends with `npm run check` green and one commit. Stop and report a
 
 ## Part 3: logs and database (detail after part 2)
 
-- [ ] Stage 1 `access.log` generator in the story file (SMOL chain, `php://filter` request, `cmd=` requests, rogue login)
-- [ ] WordPress tables in the `db` slice (`wp_users`, `wp_posts`, `wp_options`). ASK for the rogue admin's name and the injected post names first.
+- [x] `access.log` for Stage 1 already exists in the Log Viewer fixture (`apps/log-viewer/data/access-log.js`)
+- [x] WordPress tables (`apps/story/wordpress.js`): rogue admin `wp_support` (registered 02:56:09), the front page (post 2) saved at 03:00:55, permalinks broken at 03:02:18. `mysql` answers `SHOW TABLES` and `SELECT ... FROM wp_users|wp_posts|wp_options` with `WHERE`, `ORDER BY`, `LIMIT`; the clean dump restores the rows
 
 ## Part 4: the website (Requirement 13)
 

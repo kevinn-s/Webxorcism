@@ -6,7 +6,7 @@
  * `SELECT user,host FROM mysql.user`, `SELECT user_login FROM wp_users`, `SHOW DATABASES`, `FLUSH PRIVILEGES`
  * and `source FILE`.
  */
-import { PHASE_NAMES } from '../story';
+import { PHASE_NAMES, WP_COLUMNS, WP_TABLES, wordpressRows } from '../story';
 import { lower, posixOf, rejectFlag, volumeOf, type CommandCtx, type CommandDef, type CommandEnv } from './types';
 
 /** Split on `;` outside quotes. */
@@ -96,10 +96,48 @@ export function mysql(env: CommandEnv): CommandDef {
       ctx.out(box(['user', 'host'], [...db.accounts].sort((a, b) => a.user.localeCompare(b.user) || a.host.localeCompare(b.host)).map((a) => [a.user, a.host])));
       return 0;
     }
-    if ((m = /^select user_login from (?:(\w+)\.)?wp_users$/i.exec(stmt))) {
-      const database = m[1] ?? st.db;
+    if (/^show tables$/i.test(stmt)) {
+      if (!st.db) return fail(ctx, '1046', '3D000', 'No database selected');
+      if (lower(st.db) !== PHASE_NAMES.dbName) return fail(ctx, '1044', '42000', `Access denied for user '${st.user}'@'localhost' to database '${st.db}'`);
+      ctx.out(box([`Tables_in_${PHASE_NAMES.dbName}`], WP_TABLES.map((t: string) => [t])));
+      return 0;
+    }
+    if ((m = /^select\s+(.+?)\s+from\s+(?:(\w+)\.)?(wp_\w+)(?:\s+where\s+(\w+)\s*(=|like)\s*(['"])(.*?)\6|\s+where\s+(\w+)\s*=\s*(\d+))?(?:\s+order by\s+(\w+)(?:\s+(asc|desc))?)?(?:\s+limit\s+(\d+))?$/i.exec(stmt))) {
+      const database = m[2] ?? st.db;
       if (!database) return fail(ctx, '1046', '3D000', 'No database selected');
-      ctx.out(box(['user_login'], db.wpUsers.map((u) => [u.login])));
+      if (lower(database) !== PHASE_NAMES.dbName) return fail(ctx, '1049', '42000', `Unknown database '${database}'`);
+      const table = lower(m[3]!);
+      const columns = (WP_COLUMNS as Record<string, readonly string[]>)[table];
+      if (!columns) return fail(ctx, '1146', '42S02', `Table '${PHASE_NAMES.dbName}.${table}' doesn't exist`);
+      const restored = db.imports.some((f) => lower(f.split(/[\\/]/).pop()!) === lower(PHASE_NAMES.cleanDump));
+      let rows = (wordpressRows(restored) as Record<string, Record<string, string | number>[]>)[table]!;
+      const wanted = m[1]!.trim() === '*' ? [...columns] : m[1]!.split(',').map((c) => c.trim().replace(/^`|`$/g, ''));
+      const real = (c: string) => columns.find((x) => lower(x) === lower(c));
+      const picked: string[] = [];
+      for (const c of wanted) {
+        const col = real(c);
+        if (!col) return fail(ctx, '1054', '42S22', `Unknown column '${c}' in 'field list'`);
+        picked.push(col);
+      }
+      const whereCol = m[4] ?? m[8];
+      if (whereCol) {
+        const col = real(whereCol);
+        if (!col) return fail(ctx, '1054', '42S22', `Unknown column '${whereCol}' in 'where clause'`);
+        const value = m[7] ?? m[9]!;
+        if (lower(m[5] ?? '=') === 'like') {
+          const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp('^' + escaped.replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i');
+          rows = rows.filter((r) => re.test(String(r[col])));
+        } else rows = rows.filter((r) => String(r[col]).toLowerCase() === value.toLowerCase());
+      }
+      if (m[10]) {
+        const col = real(m[10]);
+        if (!col) return fail(ctx, '1054', '42S22', `Unknown column '${m[10]}' in 'order clause'`);
+        const dir = lower(m[11] ?? 'asc') === 'desc' ? -1 : 1;
+        rows = [...rows].sort((a, b) => (a[col]! < b[col]! ? -1 : a[col]! > b[col]! ? 1 : 0) * dir);
+      }
+      if (m[12]) rows = rows.slice(0, Number(m[12]));
+      if (rows.length) ctx.out(box(picked, rows.map((r) => picked.map((c) => String(r[c])))));
       return 0;
     }
     if (/^show databases$/i.test(stmt)) {
