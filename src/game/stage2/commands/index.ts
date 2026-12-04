@@ -4,7 +4,7 @@
  * Each wrapper keeps the previous command, so disposing restores the core behaviour.
  */
 import { md5sum, sha1sum, unzip } from './data';
-import { attrib, del, guardCp, guardMv, guardRm, icacls, rmdir, takeown } from './files';
+import { attrib, del, guardCat, guardCp, guardMv, guardRm, icacls, rmdir, takeown } from './files';
 import { mysql } from './mysql';
 import { processCommands } from './processes';
 import { repairCommands } from './repair';
@@ -25,6 +25,7 @@ export function installStage2Commands(deps: { registry: CommandRegistry; env: Co
   add(guardRm(env, registry));
   add(guardMv(env, registry));
   add(guardCp(env, registry));
+  add(guardCat(env, registry));
 
   for (const def of processCommands(env)) add(def);
   for (const def of repairCommands(env)) add(def);

@@ -41,6 +41,17 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
   const stagedClean = new Set();
   /** @type {Array<ReturnType<typeof custodyRecord>>} */
   const custody = [];
+  // What the player judges is game state (stage2 task 10.2): every change is sent through `sys.game`, one record per
+  // action, and the window reads it back, so a closed and reopened window shows the same case.
+  const game = sys.game;
+  const send = action => game?.dispatch?.(action);
+  const GAME_TAB = { hex: 'hex', text: 'text', application: 'app', metadata: 'meta', versions: 'prev' };
+  if (game?.select) {
+    const known = new Set(EVIDENCE.map(f => f.id));
+    for (const [id, tag] of Object.entries(game.select('tags'))) if (known.has(id)) tags.set(id, tag);
+    for (const id of Object.keys(game.select('stagedClean'))) if (known.has(id)) stagedClean.add(id);
+    for (const rec of game.select('custody')) custody.push({ ...rec });
+  }
 
   let loaded = false;
   /** Current Tree Viewer selection ({ type: 'node' | 'ext' | 'bin' | 'custody', id }); null until a source is added. */
@@ -111,6 +122,9 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
     getAnnotations: file => ({ tag: tags.get(file.id), stagedClean: stagedClean.has(file.id), records: custody.filter(rec => rec.fileId === file.id) }),
     onStageClean: (file, source) => stageClean(file, source),
     onQuarantine: file => setTag(file, 'quarantine'),
+    onInspect: (file, tab) => {
+      if (GAME_TAB[tab]) send({ t: 'evidence/inspect', fileId: file.id, tab: GAME_TAB[tab] });
+    },
     status
   });
 
@@ -280,6 +294,7 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
   function loadDataSource() {
     if (loaded) return;
     loaded = true;
+    send({ t: 'discover', id: 'source:local-disk-c', via: 'forensics:add-data-source' });
     selection = { type: 'node', id: 'all' };
     renderTree();
     applyView();
@@ -379,7 +394,10 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
     const input = /** @type {HTMLInputElement} */ (event.target);
     if (input.dataset.index === undefined) return;
     const rec = custody[Number(input.dataset.index)];
-    if (rec) rec.note = input.value;
+    if (rec) {
+      rec.note = input.value;
+      send({ t: 'custody/note', index: Number(input.dataset.index), note: input.value });
+    }
   });
 
   // ---- Tagging ----
@@ -393,6 +411,9 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
       // Evidence and Quarantine are custody-tracked actions.
       if (tag === 'evidence' || tag === 'quarantine') custody.push(custodyRecord({ who: STORY.examiner, whenMs: Date.now(), action: TAG_LABEL[tag], file }));
     }
+    const judged = tags.get(file.id);
+    if (judged) send({ t: 'evidence/tag', fileId: file.id, tag: judged, fileName: file.name, filePath: `${file.dir}/${file.name}` });
+    else send({ t: 'evidence/untag', fileId: file.id });
     table.refreshTags();
     renderTree();
     syncControls();
@@ -405,7 +426,11 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
 
   function stageClean(file, source) {
     tags.set(file.id, 'restore');
-    if (source === 'shadow') stagedClean.add(file.id);
+    send({ t: 'evidence/tag', fileId: file.id, tag: 'restore', fileName: file.name, filePath: `${file.dir}/${file.name}` });
+    if (source === 'shadow') {
+      stagedClean.add(file.id);
+      send({ t: 'evidence/stage-clean', fileId: file.id });
+    }
     table.refreshTags();
     renderTree();
     if (selection?.type === 'bin') applyView();
@@ -613,6 +638,8 @@ export function createForensicsWindow({ sys, args = {}, onClosed }) {
   renderTree();
   applyView();
   updateExportButton();
+  // A case that already has the disk loaded opens with it loaded.
+  if (game?.select?.('discoveries')['source:local-disk-c']) loadDataSource();
 
   win.addCleanup(() => {
     scope.dispose();

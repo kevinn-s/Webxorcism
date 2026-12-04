@@ -1,6 +1,7 @@
 import { h, uid } from '../core/dom.js';
 import { deleteRule, setFirewallField, setRuleEnabled } from '../core/draft.js';
 import { button, checkbox, setText } from './controls.js';
+import { BACKDOOR_RULES } from '../../story/index.js';
 import { confirmDelete, showRuleProperties } from './dialogs.js';
 
 const COLUMNS = [
@@ -102,6 +103,9 @@ export function createExceptionsTab(ctx) {
   async function openProperties() {
     const rule = selectedRule();
     if (!rule) return;
+    // Looking at what a rule allows is how the player finds the backdoor ports (a recorded discovery, stage2 task 10).
+    const backdoor = BACKDOOR_RULES.find(r => r.id === rule.id);
+    if (backdoor) sys.game?.dispatch?.({ t: 'discover', id: backdoor.discovery, via: 'netpanel:properties' });
     await showRuleProperties(sys, rule);
     if (!ctx.closed) table.focus({ preventScroll: true });
   }

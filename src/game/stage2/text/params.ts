@@ -8,6 +8,7 @@ import {
   ATTACK_WINDOW,
   BACKDOOR_RULES,
   BINARIES,
+  DAMAGE,
   HOSTS_PATH,
   PHASE_NAMES,
   POISONED_HOSTS,
@@ -82,6 +83,8 @@ export function stage2Params(): Record<string, string> {
     // Phase 3 and 4
     recoveredDir: toWin(RECOVERED_DIR),
     webRoot: toWin(PHASE_NAMES.webRoot),
+    // The file server's folder, locked by the wiper with the web root (`DAMAGE.lockedDirs`).
+    dataDir: toWin(DAMAGE.lockedDirs.find((d: string) => d !== PHASE_NAMES.webRoot)!),
     pluginPath: `${toWin(PHASE_NAMES.pluginsDir)}\\${PHASE_NAMES.vulnerablePlugin}`,
     backupArchive: PHASE_NAMES.backupArchive,
     backupArchivePath: `${backupDirWin}\\${PHASE_NAMES.backupArchive}`,

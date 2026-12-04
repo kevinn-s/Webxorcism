@@ -23,6 +23,10 @@ export function installWebsite(deps: {
   /** Where the site is served, ending in `/`: the folder that holds `normal/` and `cursed/`. */
   siteBase: string;
   fetchText?: (url: string) => Promise<string>;
+  /** Whether the site has been recovered: Stage 2's recovery is done and the web server runs. */
+  recovered?: () => boolean;
+  /** Called once each time a page of the recovered site is served, with its name (`index`, `about`, ...). */
+  onRecoveredPage?: (page: string) => void;
 }): Website {
   const fetchText = deps.fetchText ?? (async (url: string) => {
     const res = await fetch(url, { cache: 'no-cache' });
@@ -31,11 +35,11 @@ export function installWebsite(deps: {
   });
   const normalBase = new URL('normal/', deps.siteBase).href;
   const cursedImage = new URL('cursed/index.png', deps.siteBase).href;
-  let indexHtml: Promise<string> | null = null;
+  const pages = new Map<string, Promise<string>>();
 
   const state = () => {
     const flags = deps.store.getState().flags;
-    return { cursed: flags[SITE_CURSED_FLAG] === true, stageOver: flags['stage1:complete'] === true };
+    return { cursed: flags[SITE_CURSED_FLAG] === true, stageOver: flags['stage1:complete'] === true, recovered: deps.recovered?.() === true };
   };
 
   async function route(url: string): Promise<{ html: string; title: string } | null> {
@@ -46,12 +50,19 @@ export function installWebsite(deps: {
       if (r.becameCursed) deps.store.update((s) => (s.flags[SITE_CURSED_FLAG] === true ? s : { ...s, flags: { ...s.flags, [SITE_CURSED_FLAG]: true } }));
       return cursedPage(cursedImage);
     }
-    indexHtml ??= fetchText(new URL('index.html', normalBase).href).catch((e) => {
-      indexHtml = null; // try again next time
-      throw e;
-    });
+    const file = r.page === 'index' ? 'index.html' : `${r.page}.html`;
+    if (!pages.has(file)) {
+      pages.set(
+        file,
+        fetchText(new URL(file, normalBase).href).catch((e) => {
+          pages.delete(file); // try again next time
+          throw e;
+        }),
+      );
+    }
     try {
-      const html = await indexHtml;
+      const html = await pages.get(file)!;
+      if (state().recovered) deps.onRecoveredPage?.(r.page);
       const title = /<title>([^<]*)<\/title>/i.exec(html)?.[1]?.trim() || 'Centaury';
       return { html: preparePage(html, normalBase), title };
     } catch {

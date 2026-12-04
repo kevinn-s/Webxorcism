@@ -5,7 +5,7 @@ import { findProcess, isEradicated, netRows, resolveProcessName } from '../../sr
 import { logHashesFor } from '../../src/game/stage2/commands/data';
 import { DISCOVERY } from '../../src/game/stage2/discoveries';
 import { STAGE2_COMMANDS } from '../../src/game/stage2/terminal-commands';
-import { BACKDOOR_RULES, PHASE_NAMES, REGISTRY_ITEMS, ROGUE_ACCOUNT, SERVICES, TASKS } from '../../src/game/stage2/story';
+import { BACKDOOR_RULES, PHASE_NAMES, POISONED_HOSTS, REGISTRY_ITEMS, ROGUE_ACCOUNT, SERVICES, TASKS } from '../../src/game/stage2/story';
 import { md5, sha1 } from '../../apps/forensics/core/hash.js';
 import { planBark } from '../../src/core/barks';
 import { BARK_INDEX, EXPECTED_PINS, barkEventForSim } from '../../src/game/stage2/bark-runtime';
@@ -569,5 +569,14 @@ describe('mysql, looking at the WordPress tables (plot steps 14 to 16)', () => {
   it('sudo mysql lists the accounts, backup among them (step 16)', async () => {
     const h = makeHarness({ sim: SAFE_BOOT });
     expect((await h.run('sudo mysql -e "SELECT user,host FROM mysql.user;"')).stdout).toContain('backup');
+  });
+});
+describe('cat of the hosts file (item pe-6)', () => {
+  it('records the discovery while the poisoned lines are in it, and not for another file', async () => {
+    const h = makeHarness({ sim: SAFE_BOOT });
+    await h.run('cat /home/op/readme.txt');
+    expect(h.discoveries()).not.toContain('hosts:poisoned');
+    expect((await h.run('cat /SERA/system32/drivers/etc/hosts')).exitCode).toBe(0);
+    expect(h.discoveries()).toContain(POISONED_HOSTS.discovery);
   });
 });

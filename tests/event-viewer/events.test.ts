@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { EVENTS, STORY, TIMELINE_SLOTS } from '../../apps/event-viewer/data/events.js';
 import { CHANNELS, LEVELS, channelCounts } from '../../apps/event-viewer/core/event-model.js';
+import { TIMELINE_EXPECTED } from '../../apps/story/index.js';
 
-/**
- * These guard the placeholder data contract only. The real Stage 2 logs are deferred (design.md rule 6); when
- * they arrive they must keep the same EventRecord shape and the 6-slot timeline these assert.
- */
-describe('placeholder events', () => {
-  it('ships one minimal event per channel', () => {
-    expect(channelCounts(EVENTS)).toEqual({ Application: 1, Security: 1, System: 1 });
+/** The Event Viewer shows the story's event log (Core Req 14.6) and the six-slot Incident Timeline. */
+describe('story events', () => {
+  it('has all three channels, with the night of the attack in them', () => {
+    const counts = channelCounts(EVENTS) as Record<string, number>;
+    for (const channel of ['Application', 'Security', 'System']) expect(counts[channel]).toBeGreaterThan(5);
+  });
+  it('holds every record a timeline slot accepts, under the ids the game judges', () => {
+    const ids = new Set((EVENTS as any[]).map(e => e.id));
+    for (const accepted of Object.values(TIMELINE_EXPECTED).flat()) expect(ids.has(accepted as string)).toBe(true);
+  });
+  it('uses the slot ids the story answers', () => {
+    expect((TIMELINE_SLOTS as any[]).map(s => s.id).sort()).toEqual(Object.keys(TIMELINE_EXPECTED).sort());
   });
 
   it('every event has the required EventRecord fields with valid enums and unique ids', () => {
@@ -56,7 +62,7 @@ describe('timeline slots', () => {
     expect(labels).toEqual(['Initial Access', 'Execution', 'Persistence', 'Account Creation', 'Defense Evasion', 'Wiper / Shutdown']);
   });
 
-  it('ships no validation predicates yet (deferred to the story file)', () => {
+  it('ships no validation predicates in the app: the game judges the pins', () => {
     for (const slot of TIMELINE_SLOTS as any[]) expect(slot.expectedEventIds).toBeUndefined();
   });
 });

@@ -17,12 +17,14 @@ import { SITE } from '../../../apps/story/constants.js';
 export const SITE_CURSED_FLAG = 'stage1:site-cursed';
 
 export type Route =
-  | { readonly kind: 'normal'; readonly page: 'index' }
+  | { readonly kind: 'normal'; readonly page: string }
   | { readonly kind: 'cursed'; readonly becameCursed: boolean }
   | { readonly kind: 'not-found'; readonly path: string };
 
 const SITE_HOST = new URL(SITE).hostname.replace(/^www\./, '');
 const CURSING_PAGES = new Set(['services.html', 'gallery.html']);
+/** The pages that answer once the site has been recovered (Stage 2 end): every page of the author's menu. */
+export const RECOVERED_PAGES: readonly string[] = ['about', 'services', 'gallery', 'blog', 'contact'];
 
 /** Whether `url` is on the site, with or without `www.`, over http or https. */
 export function isSiteUrl(url: string): boolean {
@@ -38,6 +40,8 @@ export interface RouteState {
   readonly cursed: boolean;
   /** Stage 1 is over: nothing curses the site any more. */
   readonly stageOver: boolean;
+  /** Stage 2 is done: the site is back from the backup, nothing is cursed and every page answers. */
+  readonly recovered?: boolean;
 }
 
 /** Where an address on the site goes. Returns null for an address that is not on the site. */
@@ -45,6 +49,11 @@ export function routeSite(url: string, state: RouteState): Route | null {
   if (!isSiteUrl(url)) return null;
   const path = new URL(url).pathname;
   const page = path.replace(/^\/+/, '').toLowerCase();
+  if (state.recovered) {
+    if (page === '' || page === 'index.html' || page === 'index.htm') return { kind: 'normal', page: 'index' };
+    const named = RECOVERED_PAGES.find((p) => page === `${p}.html`);
+    return named ? { kind: 'normal', page: named } : { kind: 'not-found', path };
+  }
   if (page === '' || page === 'index.html' || page === 'index.htm') return state.cursed ? { kind: 'cursed', becameCursed: false } : { kind: 'normal', page: 'index' };
   if (CURSING_PAGES.has(page)) {
     if (state.cursed) return { kind: 'cursed', becameCursed: false };

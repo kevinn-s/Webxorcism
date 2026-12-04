@@ -8,7 +8,7 @@
  */
 import type { SimBinary } from '../../../core/sim/model';
 import { DISCOVERY } from '../discoveries';
-import { PHASE_NAMES } from '../story';
+import { HOSTS_PATH, PHASE_NAMES, POISONED_HOSTS } from '../story';
 import { stage1Text } from '../../stage1/text';
 import { HELPER_IMAGE } from './sim-queries';
 import {
@@ -425,6 +425,25 @@ export function guardMv(env: CommandEnv, registry: CommandRegistry): CommandDef 
 }
 
 /** Wrap the core `cp`: after a copy, a defanged sample in Triage is recorded. */
+/**
+ * `cat` of the hosts file while it still holds the poisoned lines is how the player finds them (stage2 item pe-6).
+ * Reading it in Notepad is not seen by the Terminal; the Terminal is the way the hints name.
+ */
+export function guardCat(env: CommandEnv, registry: CommandRegistry): CommandDef | null {
+  const prev = registry.get('cat');
+  if (!prev) return null;
+  const poisoned = new Set(POISONED_HOSTS.entries.map((e: { host: string }) => lower(e.host)));
+  return {
+    ...prev,
+    async run(ctx: CommandCtx) {
+      const code = await prev.run(ctx);
+      if (code !== 0) return code;
+      const readsHosts = ctx.argv.slice(1).some((a) => !isFlagToken(a) && lower(volumeOf(posixOf(ctx, a)) ?? '') === lower(HOSTS_PATH));
+      if (readsHosts && env.sim().hosts.some((h) => poisoned.has(lower(h.host)))) env.discover(POISONED_HOSTS.discovery, 'terminal:cat');
+      return code;
+    },
+  };
+}
 export function guardCp(env: CommandEnv, registry: CommandRegistry): CommandDef | null {
   const prev = registry.get('cp');
   if (!prev) return null;

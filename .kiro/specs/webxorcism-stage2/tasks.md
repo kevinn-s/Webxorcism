@@ -64,13 +64,15 @@ Pending decisions to ask before the increment that needs them are in `design.md`
   - [ ] For 11b: seed `E:/Backups` (`web_clean_12nov.zip` in the archive format, `backup.log` with its hash, `db_clean.sql`) when the backup drive is connected.
 
 - [ ] 10. Move app state into GameState
-  - [ ] 10.1 Event Viewer: real events from the story file, `expectedRecordIds`, pins through `sys.game`
-  - [ ] 10.2 Forensic Viewer: tags, custody, staged clean versions, inspected tabs through `sys.game`; no bulk tagging
-  - [ ] 10.3 Log Viewer: flags through `sys.game` (one flag per action)
-  - [ ] 10.4 Netpanel: store as the network slice
-  - [ ] 10.5 Barks fire from these actions
+  - [x] 10.1 Event Viewer: real events from the story file, pins through `sys.game` (the app restores its pins from the game state)
+  - [x] 10.2 Forensic Viewer: tags, custody, staged clean versions, inspected tabs, the disk source and custody notes through `sys.game`, one record per action; the window reads them back when it opens
+  - [x] 10.3 Log Viewer: flags through `sys.game` (one flag per action)
+  - [x] 10.4 Netpanel: `src/bridge/netpanel.ts` keeps the panel and `sim.network` in step both ways; opening a backdoor rule's Properties records its port discovery
+  - [x] 10.5 Barks fire from these actions (the bridge announces every dispatched action)
 
-- [ ] 11. Phases end to end, one at a time, each with a scenario in `tests/stages/`
+- [x] 11. Phases end to end. `tests/game/stage2-solve.test.ts` plays all of Stage 2 through the objective engine by following the tier 3 hints; `s2-files` and `s2-report` check the bridges in the browser
+  - Built for it: `src/bridge/fs-watch.ts` (the `watch` facts), `backup-drive.ts` (the backup set appears when E: is connected), `hosts-watch.ts` (editing the hosts file changes `sim.hosts`), `cred-watch.ts` (item rc-5), `incident-report.ts` (the report app), the `cat` guard (item pe-6), the recovered site routing and the `web:verified` check (item cl-2). Hints re-3 and re-5 now name the file server's folder too.
+  - Old plan, kept for the record:
   - [ ] 11a. Phase 2 (`s2-timeline`, `s2-origin`, `s2-persistence`, `s2-salvage`), STOP AND REPORT
   - [ ] 11b. Phase 3 (`s2-eradicate`, `s2-restore`), STOP AND REPORT. Ask P7 first
   - [ ] 11c. Phase 4 (`s2-recover`), STOP AND REPORT

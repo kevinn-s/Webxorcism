@@ -196,6 +196,8 @@ check('Annotations shows the file\'s Tag and its custody note', /Evidence/.test(
 
 // --- Generate Report ---
 check('Generate Report is enabled once a custody record exists', !(await win.locator('.fv-report').isDisabled()));
+const judged = await frame.evaluate(() => { const g = window.win98.game; return { tags: Object.values(g.select('tags')), custody: g.select('custody').map(r => r.action), inspected: Object.keys(g.select('inspected')).length, source: g.select('discoveries')['source:local-disk-c'] !== undefined }; });
+check('the tags, the custody log, the opened tabs and the disk source are game state', judged.tags.includes('evidence') && judged.tags.includes('restore') && judged.custody.includes('Quarantine') && judged.custody.includes('Evidence') && judged.inspected > 0 && judged.source, JSON.stringify(judged));
 const [download] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), win.locator('.fv-report').click()]);
 const reportText = readFileSync(await download.path(), 'utf8');
 check('Generate Report downloads Chain_of_Custody_Report.txt', download.suggestedFilename() === 'Chain_of_Custody_Report.txt', download.suggestedFilename());
@@ -223,11 +225,10 @@ check('manifest notes the clean Previous Version source for the macro doc', /Pre
 await closeApp();
 check('closing removes the window', (await win.count()) === 0);
 await frame.evaluate(() => window.win98.open('forensics'));
-check('reopening starts empty again', (await until(async () => (await win.count()) === 1)) && (await win.locator('.fv-tree-item').count()) === 0);
-await win.locator('.fv-add-source').click();
-await until(async () => (await dialog.count()) === 1);
+check('reopening shows the case as the game kept it: the disk loaded, the tags and the custody log back', (await until(async () => (await win.count()) === 1)) && (await win.locator('.fv-tree-item').count()) > 0 && (await countOf('Evidence')) >= 1);
+check('and the disk cannot be added twice', await win.locator('.fv-add-source').isDisabled());
 await closeApp();
-check('closing the window with the dialog open closes the dialog too', (await dialog.count()) === 0 && (await win.count()) === 0);
+check('closing the window removes it', (await win.count()) === 0);
 check('no runtime errors across the whole run', errors.length === 0, JSON.stringify(errors));
 
 const failed = results.filter(r => !r.ok).length;

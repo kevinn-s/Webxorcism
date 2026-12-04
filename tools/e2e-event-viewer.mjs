@@ -45,13 +45,16 @@ check('menu bar present (Log, View, Timeline, Help)', JSON.stringify(await win.l
 const treeLabels = await win.locator('.ev-tree-item').allInnerTexts();
 check('tree lists Application, Security and System logs with counts', treeLabels.length === 3 && treeLabels.every(t => /\d/.test(t)), treeLabels.join(' | '));
 
-// Default channel is Security (1 placeholder event)
-check('default channel shows its event', (await rows().count()) === 1, String(await rows().count()));
+// Default channel is Security, with the whole night in it
+const securityRows = await rows().count();
+check('default channel shows its events', securityRows > 10, String(securityRows));
 
 // --- Level/type icon on the row ---
 check('row renders a retro level icon', (await win.locator('.ev-table tbody .ev-type-icon svg').count()) >= 1);
 
 // --- Detail view with structured metadata (the 592 event is in Security) ---
+await win.locator('.ev-id-input').fill('592');
+await page.waitForTimeout(80);
 await rows().first().click();
 const detailText = await win.locator('.ev-detail-panel').innerText();
 check('detail shows the full description and Event ID', /Event ID 592/.test(detailText), detailText.slice(0, 40));
@@ -59,27 +62,29 @@ const dataText = await win.locator('.ev-detail-data').innerText();
 check('detail shows Process Name / Parent Process / Command Line', /Process Name/.test(dataText) && /Parent Process/.test(dataText) && /Command Line/.test(dataText));
 
 // --- Filtering across channels ---
+await win.locator('.ev-clear').click();
 await tree('Application').click();
 await page.waitForTimeout(80);
-check('switching channel shows that channel only', (await rows().count()) === 1);
-await win.locator('.ev-level-select').selectOption('Error');
+const applicationRows = await rows().count();
+check('switching channel shows that channel only', applicationRows > 0 && applicationRows < securityRows, String(applicationRows));
+await win.locator('.ev-level-select').selectOption('Information');
 await page.waitForTimeout(80);
 check('level filter with no matches empties the list', (await rows().count()) === 0, String(await rows().count()));
 await win.locator('.ev-clear').click();
 await page.waitForTimeout(80);
-check('Clear Filters restores the channel view', (await rows().count()) === 1);
+check('Clear Filters restores the channel view', (await rows().count()) === applicationRows);
 
 // Event ID filter
 await tree('System').click();
 await win.locator('.ev-id-input').fill('6008');
 await page.waitForTimeout(80);
-check('exact Event ID filter matches', (await rows().count()) === 1);
+check('exact Event ID filter matches the unexpected shutdowns', (await rows().count()) === 2, String(await rows().count()));
 await win.locator('.ev-id-input').fill('1234');
 await page.waitForTimeout(80);
 check('non-matching Event ID empties the list', (await rows().count()) === 0);
 await win.locator('.ev-clear').click();
 
-// --- Sorting (go back to Security which has the 592 event; single row still verifies the control works) ---
+// --- Sorting ---
 await tree('Security').click();
 await win.locator('.ev-table thead button[data-sort="eventId"]').click();
 check('sorting by Event ID sets aria-sort', (await win.locator('.ev-table th.ev-col-id').getAttribute('aria-sort')) !== 'none');
@@ -92,6 +97,7 @@ await win.locator('.ev-pin-btn').click();
 await frame.locator('#menu-layer .menu-item', { hasText: 'Execution' }).first().click();
 await page.waitForTimeout(100);
 check('timeline slot shows the pinned event chip', (await win.locator('.ev-tl-slot.is-filled .ev-tl-chip').count()) === 1);
+check('the pin is in the game state, one record in its slot', await frame.evaluate(() => { const p = window.win98.game.select('pins'); return Object.keys(p).length === 1 && typeof p.execution === 'string'; }));
 check('timeline counter advances to 1/6', /1 \/ 6/.test(await win.locator('.ev-tl-counter').innerText()));
 check('pinned row shows a pin marker', (await win.locator('.ev-table tbody tr.is-pinned').count()) === 1);
 check('detail reports the pinned slot', /Pinned to: Execution/.test(await win.locator('.ev-detail-panel').innerText()));
@@ -110,6 +116,7 @@ check('pinning the same event elsewhere moves it (still 1 filled)', state2.fille
 // --- Unpin from the board ---
 await win.locator('.ev-tl-slot.is-filled .ev-tl-unpin').first().click();
 await page.waitForTimeout(100);
+check('the game state follows a move and an unpin', await frame.evaluate(() => Object.keys(window.win98.game.select('pins')).length === 0));
 check('unpinning clears the slot and the counter', /0 \/ 6/.test(await win.locator('.ev-tl-counter').innerText()) && (await win.locator('.ev-table tbody tr.is-pinned').count()) === 0);
 
 // --- Collapse the board ---

@@ -187,7 +187,20 @@ export function createEventViewerWindow({ sys, args = {}, onClosed }) {
   }
 
   // ---- Timeline change: refresh pin markers, detail status, completion hook ----
+  /** Pins are game state (one record per action): the board is the view, `sys.game` keeps the judgement. */
+  const game = sys.game;
+  let restoring = false;
+  function syncPinsToGame(state) {
+    if (restoring || !game?.dispatch) return;
+    const held = game.select('pins');
+    for (const slot of state.slots) {
+      const mine = slot.pinnedEventId;
+      if (mine && held[slot.id] !== mine) game.dispatch({ t: 'timeline/pin', slotId: slot.id, recordId: mine });
+      else if (!mine && held[slot.id]) game.dispatch({ t: 'timeline/unpin', slotId: slot.id });
+    }
+  }
   function onTimelineChange(state) {
+    syncPinsToGame(state);
     table.refreshPins();
     detail.refresh();
     statusTimeline.textContent = `Timeline ${state.filled}/${state.total}${state.complete ? ' \u2713' : ''}`;
@@ -276,7 +289,12 @@ export function createEventViewerWindow({ sys, args = {}, onClosed }) {
     }
   };
 
-  // First paint.
+  // First paint. Pins made earlier (a save, an earlier window) are put back on the board first.
+  if (game?.select) {
+    restoring = true;
+    for (const [slotId, recordId] of Object.entries(game.select('pins'))) if (eventsById.has(recordId)) board.pin(slotId, recordId);
+    restoring = false;
+  }
   renderTree();
   applyFilters();
   onTimelineChange(board.getState());

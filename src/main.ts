@@ -2,6 +2,14 @@ import backdropUrl from '../assets/background/monitor_light_normal.jpg?url';
 import normalWallpaperUrl from '../assets/sera_os_desktop_background/normal_mode.jpg?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
 import { applyWallpaperFor, type DesktopWithSettings } from './bridge/desktop-wallpaper';
+import { startBackupDrive } from './bridge/backup-drive';
+import { startHostsWatch } from './bridge/hosts-watch';
+import { HOSTS_PATH } from './game/stage2/story';
+import { registerIncidentReport } from './bridge/incident-report';
+import { startCredWatch } from './bridge/cred-watch';
+import { DISCOVERY } from './game/stage2/discoveries';
+import { WEB_ROOT, webrootFixture } from './game/stage1/webroot';
+import { backupSet } from './game/stage2/backup-set';
 import { startFsWatch } from './bridge/fs-watch';
 import { startNetpanelBridge, type PanelStore } from './bridge/netpanel';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
@@ -177,6 +185,15 @@ async function boot(): Promise<void> {
     store.update((s) => ({ ...s, host: { ready: true, packagesFailed: failed } }));
     // Objectives read the disk and the network through the game state; these bridges keep it current.
     startFsWatch({ vfs: sys.vfs as never, store, paths: WATCHED_PATHS });
+    startBackupDrive({ vfs: sys.vfs as never, kernel: sim, files: backupSet });
+    startHostsWatch({ vfs: sys.vfs as never, kernel: sim, path: `C:${HOSTS_PATH.replace(/^C:/i, '')}` });
+    const wpConfig = `${WEB_ROOT}/wp-config.php`;
+    startCredWatch({
+      vfs: sys.vfs as never,
+      path: `C:${wpConfig}`,
+      original: webrootFixture().files[wpConfig] ?? '',
+      onRotated: () => void bridge.dispatch({ t: 'discover', id: DISCOVERY.wpKeysRotated, via: 'notepad:wp-config' }),
+    });
     const netpanel = sys.netpanel as { store?: PanelStore } | undefined;
     if (netpanel?.store) startNetpanelBridge({ panel: netpanel.store, store, kernel: sim });
     else console.warn('The Network & Firewall panel is not registered: it will not follow the game.');
@@ -195,7 +212,23 @@ async function boot(): Promise<void> {
       });
     }
     // The construction company's site in the Browser, at the story's address. It is served next to the desktop.
-    const website = installWebsite({ sys: sys as never, store, siteBase: new URL('site/', scene.osFrame.contentDocument?.baseURI ?? desktopUrl.href).href });
+    // After the recovery the site answers on every page; visiting the home page and the pages that failed on the first
+    // day, with the web server running, is the check that closes the incident (item cl-2).
+    const visited = new Set<string>();
+    const website = installWebsite({
+      sys: sys as never,
+      store,
+      siteBase: new URL('site/', scene.osFrame.contentDocument?.baseURI ?? desktopUrl.href).href,
+      recovered: () => {
+        const s = store.getState();
+        return s.game.objectives.done['s2-recover'] === true && s.sim.services.some((x) => x.name.toLowerCase() === 'apache2' && x.running);
+      },
+      onRecoveredPage: (page) => {
+        visited.add(page);
+        if (['index', 'about', 'blog', 'contact'].every((p) => visited.has(p))) void bridge.dispatch({ t: 'discover', id: DISCOVERY.siteVerified, via: 'browser:site' });
+      },
+    });
+    registerIncidentReport(sys as never, bridge);
     // The Browser hangs a few seconds after it shows the cursed main page.
     startFreezeWatch({
       sys: sys as never,

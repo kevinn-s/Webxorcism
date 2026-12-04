@@ -2,8 +2,8 @@
  * Discovery ids that are not part of the malware catalog. A discovery is a recorded fact that the player surfaced
  * something (stage2 Req 2.5); the catalog items carry their own ids (`task:NetInterfaceCheck`, `port:1337`, ...).
  *
- * STAND-INS: `wpKeysRotated` and `siteVerified` replace state the sim does not have yet (the WordPress config
- * keys, the web server). They are replaced in tasks 11c and 11d (decision 27); nothing records them today.
+ * `wpKeysRotated` is recorded by the config watcher (`src/bridge/cred-watch.ts`). `siteVerified` is still a
+ * stand-in until task 11d.
  * The database and credential facts are predicates over `sim.db` (increment 9), not discoveries.
  * `processesChecked`, `netstatClean` and `backupHashVerified` are recorded by Terminal commands (increment 9);
  * `diskSourceAdded` by the Forensic Viewer (increment 10).

@@ -36,7 +36,7 @@ const SCRIPT_EXTENSIONS = new Set(['php', 'js', 'bat', 'cmd', 'vbs']);
  *   status: (text: string) => void
  * }} config
  */
-export function createInspector({ scope, cutoffMs, getShadow, getAnnotations, onStageClean, onQuarantine, status }) {
+export function createInspector({ scope, cutoffMs, getShadow, getAnnotations, onStageClean, onQuarantine, onInspect, status }) {
   let current = null;
   let activeTab = 'hex';
   /** Listeners created by the current render live in this child scope, so re-rendering never accumulates them. */
@@ -70,6 +70,7 @@ export function createInspector({ scope, cutoffMs, getShadow, getAnnotations, on
       setChildren(panel, h('p', { class: 'fv-inspect-empty', text: 'Select a file in the result table to view its content. Everything shown here is read-only; active content is blocked.' }));
       return;
     }
+    onInspect?.(current, activeTab);
     if (activeTab === 'hex') renderHex();
     else if (activeTab === 'text') renderText();
     else if (activeTab === 'application') renderApplication();
