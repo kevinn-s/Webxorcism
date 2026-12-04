@@ -67,7 +67,6 @@ export function registerCentaurySentinel(sys, { services = createNullServices() 
   });
 
   sys.programExtras = [...(sys.programExtras ?? []), { id: APP_ID, title: PRODUCT_NAME, icon: 'sentinel' }];
-  sys.desktopExtras = [...(sys.desktopExtras ?? []), { name: PRODUCT_NAME, icon: 'sentinel', id: APP_ID }];
   sys.refreshDesktop?.();
 
   const api = {

@@ -474,7 +474,7 @@ async function boot() {
   applyPreferences();
   document.querySelector('#startup').remove();
   document.body.dataset.ready = 'true';
-  if (sys.settings.get('showWelcome', true)) sys.open('welcome');
+  if (sys.settings.get('showWelcome', false)) sys.open('welcome');
   for (const id of sys.settings.get('startupApps', [])) if (sys.apps.has(id)) sys.open(id);
   if (sys.vfs.lastError) sys.notify('Local storage is unavailable. Export your documents before closing this session.');
   installWebMCP();

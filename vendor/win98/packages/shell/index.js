@@ -252,11 +252,12 @@ export function installShell(sys) {
       b.setAttribute('aria-label', item.name);
       b.dataset.name = item.name;
       b.innerHTML = sys.icon(item.icon, 32) + (item.shortcut ? '<span class="shortcut">↗</span>' : '') + `<span class="desktop-label">${h(item.name)}</span>`;
-      const pos = positions[item.name] || {
+      const pos = {
         x: Math.floor(index / rows) * 80 + 3,
         y: index % rows * 76 + 5
       };
       b.style.left = Math.min(pos.x, desktop.clientWidth - 76) + 'px';
+      b.style.cursor = 'default';
       b.style.top = Math.min(pos.y, desktop.clientHeight - 68) + 'px';
       b.classList.toggle('selected', desktopSelected.has(item.name));
       const launch = () => item.path ? sys.openPath(item.path) : sys.open(item.id, item.args);
@@ -321,41 +322,6 @@ export function installShell(sys) {
           }) : sys.open(item.id === 'explorer' && item.args.path === 'computer' ? 'system' : item.name === 'Recycle Bin' ? 'recycle' : 'display')
         }], e.clientX, e.clientY);
       };
-      b.onpointerdown = e => {
-        if (e.button !== 0) return;
-        const sx = e.clientX,
-          sy = e.clientY,
-          ox = parseInt(b.style.left),
-          oy = parseInt(b.style.top),
-          pid = e.pointerId;
-        let moved = false;
-        b.setPointerCapture(pid);
-        const move = e => {
-          if (e.pointerId !== pid) return;
-          const dx = e.clientX - sx,
-            dy = e.clientY - sy;
-          if (!moved && Math.hypot(dx, dy) < 5) return;
-          moved = true;
-          b.style.left = Math.round(Math.max(0, Math.min(desktop.clientWidth - 78, ox + dx))) + 'px';
-          b.style.top = Math.round(Math.max(0, Math.min(desktop.clientHeight - 68, oy + dy))) + 'px';
-        };
-        const up = () => {
-          b.removeEventListener('pointermove', move);
-          b.removeEventListener('pointerup', up);
-          b.removeEventListener('pointercancel', up);
-          if (moved) {
-            positions[item.name] = {
-              x: parseInt(b.style.left),
-              y: parseInt(b.style.top)
-            };
-            sys.settings.set('desktopPositions', positions);
-            b.dataset.dragged = '1';
-          }
-        };
-        b.addEventListener('pointermove', move);
-        b.addEventListener('pointerup', up);
-        b.addEventListener('pointercancel', up);
-      };
       iconLayer.append(b);
     });
   }
@@ -365,7 +331,6 @@ export function installShell(sys) {
   window.addEventListener('resize', refreshDesktop);
   function arrangeIcons() {
     for (const k of Object.keys(positions)) delete positions[k];
-    sys.settings.set('desktopPositions', positions);
     refreshDesktop();
   }
   const desktopMenu = () => [{
@@ -708,7 +673,7 @@ function welcome(sys) {
     height: 406,
     resizable: false
   });
-  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Workserver</div><div class="wordmark">Sera<span>2002</span></div><div class="edition">WORKSERVER EDITION</div></aside><section class="welcome-main"><h1>Welcome to Sera Workserver 2002</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Sera Workserver 2002</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Browser.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Sera Workserver 2002 starts.</label><button class="win-button">Close</button></div>`;
+  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Workserver</div><div class="wordmark">Sera<span>2002</span></div><div class="edition">WORKSERVER EDITION</div></aside><section class="welcome-main"><h1>Welcome to Sera Workserver 2002</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Sera Workserver 2002</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Browser.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', false) ? 'checked' : ''}>Show this screen each time Sera Workserver 2002 starts.</label><button class="win-button">Close</button></div>`;
   win.body.querySelectorAll('[data-app]').forEach(b => b.onclick = () => sys.open(b.dataset.app, b.dataset.app === 'explorer' ? {
     path: 'computer'
   } : {}));
@@ -742,7 +707,7 @@ function taskbarProperties(sys) {
   const panel = win.body.querySelector('.property-panel');
   let tab = 0;
   const draw = () => {
-    if (tab === 0) panel.innerHTML = '<div class="raised" style="height:27px;margin:8px 0 26px;padding:5px"><b>▦ Start</b>　|　Window　　　　12:00 PM</div><label style="display:block;margin:13px 0"><input data-setting="quickLaunch" type="checkbox" ' + (sys.settings.get('quickLaunch', true) ? 'checked' : '') + '>Show Quick Launch</label><label style="display:block;margin:13px 0"><input data-setting="showClock" type="checkbox" ' + (sys.settings.get('showClock', true) ? 'checked' : '') + '>Show clock</label><label style="display:block;margin:13px 0"><input data-setting="showWelcome" type="checkbox" ' + (sys.settings.get('showWelcome', true) ? 'checked' : '') + '>Show Welcome to Sera at startup</label>';else {
+    if (tab === 0) panel.innerHTML = '<div class="raised" style="height:27px;margin:8px 0 26px;padding:5px"><b>▦ Start</b>　|　Window　　　　12:00 PM</div><label style="display:block;margin:13px 0"><input data-setting="quickLaunch" type="checkbox" ' + (sys.settings.get('quickLaunch', true) ? 'checked' : '') + '>Show Quick Launch</label><label style="display:block;margin:13px 0"><input data-setting="showClock" type="checkbox" ' + (sys.settings.get('showClock', true) ? 'checked' : '') + '>Show clock</label><label style="display:block;margin:13px 0"><input data-setting="showWelcome" type="checkbox" ' + (sys.settings.get('showWelcome', false) ? 'checked' : '') + '>Show Welcome to Sera at startup</label>';else {
       panel.innerHTML = '<p style="line-height:17px">You can clear the documents that appear in the Documents menu.</p><button class="win-button">Clear</button><hr><p>Choose a program to run when Sera starts:</p><select style="width:100%"><option value="">None</option></select>';
       const select = panel.querySelector('select');
       for (const app of sys.apps.values()) if (['notepad', 'paint', 'internet', 'explorer', 'calculator'].includes(app.id)) select.add(new Option(app.title, app.id));
