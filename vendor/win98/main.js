@@ -26,6 +26,14 @@ window.win98 = sys;
       if (url.origin === location.origin) customIcons.windows = `<image href="${url.href.replace(/"/g, '%22')}" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>`;
     } catch {}
   }
+  // The Browser's icon: `?browserIcon=<image of this site>` replaces the Internet Explorer 'e' everywhere it is drawn.
+  const browserIcon = new URLSearchParams(location.search).get('browserIcon');
+  if (browserIcon) {
+    try {
+      const url = new URL(browserIcon, location.href);
+      if (url.origin === location.origin) customIcons['internet-explorer'] = `<image href="${url.href.replace(/"/g, '%22')}" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>`;
+    } catch {}
+  }
 }
 sys.registerApp = app => {
   if (!app?.id || typeof app.open !== 'function') throw new TypeError('Applications must have an id and open function.');

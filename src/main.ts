@@ -45,6 +45,7 @@ import { deleteIndexedDb, planBoot, showStageError, VOLUME_DB } from './scene/st
 import './styles/main.css';
 
 const brandLogos = import.meta.glob('../assets/branding/sera_logo.*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const browserIcons = import.meta.glob('../assets/branding/browser_icon.*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 /** localStorage, or null when the browser refuses it (private mode, disabled storage). */
 function safeStorage(): (KeyValueStorage & { removeItem(key: string): void }) | null {
@@ -147,6 +148,8 @@ async function boot(): Promise<void> {
   // The system logo is the author's: any `assets/branding/sera_logo.*` replaces the stock flag everywhere the desktop draws it.
   const logoUrl = Object.values(brandLogos)[0];
   if (logoUrl) desktopUrl.searchParams.set('logo', logoUrl);
+  const browserIconUrl = Object.values(browserIcons)[0];
+  if (browserIconUrl) desktopUrl.searchParams.set('browserIcon', browserIconUrl);
   if (volumeDb !== VOLUME_DB) desktopUrl.searchParams.set('db', volumeDb);
   const scene = mountScene({ backdropUrl, desktopUrl: desktopUrl.pathname + desktopUrl.search });
 
