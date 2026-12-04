@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.mp4': 'video/mp4' };
 
 /** Find a Chromium: CHROME_PATH, or a Playwright download in the default cache. */
 export function findChrome() {
@@ -63,6 +63,8 @@ export async function desktopFrame(page, timeout = 30000) {
   let frame;
   while (!(frame = page.frames().find((f) => f.url().includes('/desktop/')))) {
     if (Date.now() > end) throw new Error('desktop iframe did not appear');
+    // Without a stage jump the title screen comes first and the scene mounts only after a key press.
+    if (await page.$('#intro.is-title:not(.is-leaving)')) await page.keyboard.press('Enter');
     await page.waitForTimeout(50);
   }
   await frame.waitForFunction(() => document.body.dataset.ready === 'true', null, { timeout: Math.max(1000, end - Date.now()) });

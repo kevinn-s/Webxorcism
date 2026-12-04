@@ -46,3 +46,132 @@ body {
   inset: 0;
   pointer-events: none;
 }
+
+/* Title sequence (src/scene/intro.ts). It sits above the stage and fades out over the scene as it mounts. */
+@font-face {
+  /* The desktop's own bitmap face, so the prompt shares the pixel grain of the logo and of SERA OS. */
+  font-family: 'Intro MS Sans Serif';
+  src: url('../../vendor/win98/assets/ms_sans_serif_bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  transition: opacity 350ms ease-out;
+}
+
+#intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The clip covers the title until it ends, so the title is already decoded when it is revealed. */
+#intro-glitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* The title screen is one picture (the logo is part of it), scaled to cover the window like a wallpaper, never
+   stretched. `--intro-cover-w` is the width that picture is drawn at, so the prompt scales with it and stays on the
+   monitor glass, under the logo, at any window shape. */
+#intro-title {
+  /* 2752 / 1536 = 1.7917. The logo spans about 45% of the picture's width, so the picture is never drawn wider than 2x
+     the window: in a tall, narrow window it fits the width instead of covering the height (black bars above and below),
+     and the logo is never cut off at the sides. */
+  --intro-cover-w: min(max(100vw, 179.17vh), 200vw);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+#intro-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--intro-cover-w);
+  aspect-ratio: 2752 / 1536;
+  transform: translate(-50%, -50%);
+}
+
+#intro-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The logo is in the picture; the heading stays for screen readers and for the page title. */
+#intro-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#intro-start {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66%;
+  width: max-content;
+  margin: 0 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 700 clamp(16px, calc(var(--intro-cover-w) * 0.0125), 40px) / 1.2 'Intro MS Sans Serif', 'MS Sans Serif', 'Tahoma', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #eef0f5;
+  /* A hard black offset, like the logo's outline, keeps the text readable over the glitch stripes. */
+  text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+#intro.is-title #intro-start {
+  /* A few blinks to draw the eye, then the prompt holds steady. */
+  animation: intro-blink 1.1s steps(1, end) 4;
+}
+
+#intro-start:hover {
+  color: #ffd2d8;
+  text-shadow: 3px 3px 0 #8e0f22, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+#intro-start:active {
+  transform: translate(2px, 2px);
+  text-shadow: 1px 1px 0 #8e0f22, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+#intro-start:focus-visible {
+  outline: 3px dashed #eef0f5;
+  outline-offset: 6px;
+}
+
+@keyframes intro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #intro {
+    transition: none;
+  }
+
+  #intro.is-title #intro-start {
+    animation: none;
+  }
+}

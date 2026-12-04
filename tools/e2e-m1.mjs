@@ -1,14 +1,14 @@
 // M1 end-to-end check: the desktop renders inside the monitor screen and pointer input lands correctly.
 // Usage: npm run build && npm run e2e:m1   (needs a Chromium; set CHROME_PATH or install via `npx playwright install chromium`)
-import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import http from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { findChrome } from './lib/e2e-harness.mjs';
 
 const DIST = resolve('dist');
 const SUBPATH = '/webxorcism/'; // simulates a GitHub Pages project site, proves base './' works
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.mp4': 'video/mp4' };
 
 const server = http.createServer(async (req, res) => {
   const url = decodeURIComponent((req.url ?? '/').split('?')[0]);
@@ -37,6 +37,10 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 1024]]) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base);
+  await page.waitForSelector('#intro.is-title', { timeout: 10000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => f.src.includes('/desktop/')));
+  await page.waitForFunction(() => !document.getElementById('intro'));
   const frame = page.frames().find((f) => f.url().includes('/desktop/'));
   await frame.waitForFunction(() => !!window.win98 && window.win98.started !== undefined, null, { timeout: 20000 });
   await page.waitForTimeout(3500);

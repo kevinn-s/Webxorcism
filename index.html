@@ -21,6 +21,18 @@
         <div id="crt-slot" aria-hidden="true"></div>
       </div>
     </div>
+    <!-- Title sequence, driven by src/scene/intro.ts and removed once the player starts. -->
+    <div id="intro">
+      <main id="intro-title">
+        <!-- One picture, with the WEBXORCISM logo in it (assets/intro/background.jpg, 2752x1536). The prompt sits on the monitor glass. -->
+        <div id="intro-art">
+          <img id="intro-bg" src="./assets/intro/background.jpg" alt="" width="2752" height="1536" fetchpriority="high" draggable="false" />
+          <h1 id="intro-heading">WEBXORCISM</h1>
+          <button id="intro-start" type="button">Press any key to play</button>
+        </div>
+      </main>
+      <video id="intro-glitch" src="./assets/intro/glitch_screen_on.mp4" width="1280" height="720" muted playsinline preload="auto" aria-hidden="true"></video>
+    </div>
     <noscript>JavaScript is required.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>

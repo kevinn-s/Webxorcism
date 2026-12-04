@@ -1,11 +1,10 @@
 import backdropUrl from '../assets/background/monitor_light_normal.jpg?url';
+import normalWallpaperUrl from '../assets/sera_os_desktop_background/normal_mode.jpg?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
+import { applyWallpaperFor, type DesktopWithSettings } from './bridge/desktop-wallpaper';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
-import { startSiteWatch } from './bridge/site-renderer';
-import { installWebsite } from './bridge/website';
-import { installTerminalCommands, setTerminalClock } from './bridge/terminal';
-import { createCommandEnv } from './game/stage2/commands/env';
 import { whenDesktopReady } from './bridge/host';
+import { installTerminalCommands, setTerminalClock } from './bridge/terminal';
 import { createBus } from './core/bus';
 import { applyCheckpoint, resolveCheckpoint } from './core/checkpoint';
 import type { SeraEvents } from './core/events';
@@ -15,18 +14,22 @@ import { bindAutosave, loadSave, type KeyValueStorage } from './core/save';
 import { createSimKernel, hydrateSim } from './core/sim/kernel';
 import { createStore } from './core/store';
 import { CHECKPOINTS } from './game/checkpoints';
+import { createBarkController } from './game/stage2/bark-runtime';
+import { createCommandEnv } from './game/stage2/commands/env';
+import { seedStage1Sim } from './game/stage1/sim-seed';
+import { startSiteWatch } from './bridge/site-renderer';
+import { installWebsite } from './bridge/website';
+import { startFreezeWatch } from './game/stage1/freeze-start';
+import { STORY_START, storyNow } from './game/stage1/clock';
+import { startHaunting, type HauntingHandle } from './game/stage1/haunting-start';
+import { startBoot, type BootHandle } from './game/boot/boot-start';
+import { startHud } from './game/stage2/hud-start';
 import { OBJECTIVES } from './game/stage2/objectives';
 import { STAGE2_RULES } from './game/stage2/rules';
 import { seedStage2Sim } from './game/stage2/sim-seed';
 import { STORY } from './game/stage2/story';
-import { createBarkController } from './game/stage2/bark-runtime';
-import { seedStage1Sim } from './game/stage1/sim-seed';
-import { STORY_START, storyNow } from './game/stage1/clock';
-import { startFreezeWatch } from './game/stage1/freeze-start';
-import { startHaunting, type HauntingHandle } from './game/stage1/haunting-start';
-import { startBoot, type BootHandle } from './game/boot/boot-start';
-import { startHud } from './game/stage2/hud-start';
 import type { HudHandle } from './hud/hud';
+import { playIntro, skipIntro } from './scene/intro';
 import { mountScene } from './scene/scene';
 import { deleteIndexedDb, planBoot, showStageError, VOLUME_DB } from './scene/stage';
 import './styles/main.css';
@@ -59,10 +62,14 @@ async function boot(): Promise<void> {
     deleteDatabase: (name) => deleteIndexedDb(name),
   });
   if (!plan.ok) {
+    skipIntro();
     showStageError(plan.error, CHECKPOINTS);
     return;
   }
   const { stage, checkpoint, saveKey, volumeDb } = plan.value;
+  // The title sequence runs before the scene mounts; stage jumps go straight to their checkpoint.
+  if (stage) skipIntro();
+  else await playIntro({ reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
 
   // The story seed regenerates the sim; a save or checkpoint adds only the actions applied to it (Core Req 14.4, 14.6).
   // A jump into Stage 1 starts from the machine before the wipe; every other start is the Stage 2 seed.
@@ -123,6 +130,7 @@ async function boot(): Promise<void> {
   // the current host from here, and one-time work is guarded.
   let desktopSys: Record<string, unknown> | null = null;
   let checkpointApplied = false;
+  let wallpaperBound = false;
   const reloadDesktop = async () => {
     try {
       await (desktopSys?.vfs as { flush?: () => Promise<void> } | undefined)?.flush?.();
@@ -137,6 +145,21 @@ async function boot(): Promise<void> {
     installGameBridge(sys, bridge);
     const commandEnv = createCommandEnv({ store, kernel: sim, rules: STAGE2_RULES, dispatch: (a) => bridge.dispatch(a) });
     if (!installTerminalCommands(sys, commandEnv)) console.warn('The Terminal is not registered: the Stage 2 commands were not installed.');
+    // Safe Mode has a black desktop; the picture comes back with the next normal boot.
+    const bootModeOf = () => store.getState().sim.bootMode;
+    let shownMode = bootModeOf();
+    if (!wallpaperBound) {
+      wallpaperBound = true;
+      store.subscribe(() => {
+        const mode = bootModeOf();
+        if (mode === shownMode || !desktopSys) return;
+        shownMode = mode;
+        applyWallpaperFor(desktopSys as DesktopWithSettings, mode, normalWallpaperUrl, window.location.href);
+      });
+    }
+    if (!applyWallpaperFor(sys as DesktopWithSettings, shownMode, normalWallpaperUrl, window.location.href)) {
+      console.warn('Desktop wallpaper not applied: the desktop exposes no settings store.');
+    }
     const failed = Array.isArray(sys.errors)
       ? (sys.errors as { module?: unknown }[]).map((e) => String(e.module ?? '')).filter(Boolean)
       : [];
