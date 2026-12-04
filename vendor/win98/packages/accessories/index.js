@@ -1983,7 +1983,7 @@ export class VirtualDOS {
       DEL: 'DEL filespec [/S]\nDeletes matching files from the virtual drive. /S includes subdirectories.',
       DIR: 'DIR [path or filespec] [/B] [/S] [/W] [/O:N] [/O:-N] [/O:D]\nLists files and folders. /B: names only; /S: include subdirectories; /W: wide listing.',
       ECHO: 'ECHO [ON|OFF|text]\nDisplays text. Use ECHO. for an empty line. ECHO text > file creates a file; >> appends.',
-      EXIT: 'EXIT\nCloses the MS-DOS Prompt.',
+      EXIT: 'EXIT\nCloses the Command Prompt.',
       FIND: 'FIND [/I] [/V] [/C] [/N] "string" [file]\nFinds lines containing text. /I: ignore case; /V: nonmatching lines; /C: count; /N: line numbers.',
       HELP: 'HELP [command]\nDisplays help for an available command.',
       MD: 'MD path\nCreates a virtual directory, including missing parent directories.',
@@ -2016,7 +2016,7 @@ export class VirtualDOS {
 }
 function createCommand(sys, args = {}) {
   const win = sys.wm.create({
-    title: 'MS-DOS Prompt',
+    title: 'Command Prompt',
     icon: 'command',
     width: 700,
     height: 435,
@@ -2027,7 +2027,7 @@ function createCommand(sys, args = {}) {
   win.body.classList.add('acc-app-body');
   const terminal = element('div', 'acc-dos-terminal');
   terminal.tabIndex = -1;
-  terminal.setAttribute('aria-label', 'MS-DOS Prompt');
+  terminal.setAttribute('aria-label', 'Command Prompt');
   const output = element('div', 'acc-dos-output');
   output.setAttribute('role', 'log');
   output.setAttribute('aria-live', 'polite');
@@ -2055,7 +2055,7 @@ function createCommand(sys, args = {}) {
   });
   const updatePrompt = () => {
     prompt.textContent = `${dosPath(shell.cwd)}>`;
-    win.setTitle(`MS-DOS Prompt - ${dosPath(shell.cwd)}`);
+    win.setTitle(`Command Prompt - ${dosPath(shell.cwd)}`);
   };
   const write = (text, className = '') => {
     if (text !== '') output.append(element('div', `acc-dos-line ${className}`, text));
@@ -2166,7 +2166,7 @@ export function registerAccessories(sys) {
   });
   sys.registerApp({
     id: 'command',
-    title: 'MS-DOS Prompt',
+    title: 'Command Prompt',
     icon: 'command',
     open: (args = {}) => createCommand(sys, args)
   });

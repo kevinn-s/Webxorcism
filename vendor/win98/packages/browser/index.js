@@ -2,7 +2,7 @@ import { escapeHTML as h } from '@win98/core';
 export function registerBrowser(sys) {
   sys.registerApp({
     id: 'internet',
-    title: 'Internet Explorer',
+    title: 'Browser',
     icon: 'ie',
     open: args => browser(sys, args)
   });
@@ -18,7 +18,7 @@ function browser(sys, {
   path
 } = {}) {
   const win = sys.wm.create({
-    title: 'Microsoft Internet Explorer',
+    title: 'Browser',
     icon: 'ie',
     width: 780,
     height: 545,
@@ -28,7 +28,7 @@ function browser(sys, {
   let history = [],
     index = -1,
     current = '',
-    title = 'Microsoft Internet Explorer',
+    title = 'Browser',
     stopped = false;
   win.body.innerHTML = '<div class="toolbar ie-toolbar"><button data-action="back">◀<span>Back</span></button><button data-action="forward">▶<span>Forward</span></button><button data-action="stop">▧<span>Stop</span></button><button data-action="refresh">' + sys.icon('ie', 22) + '<span>Refresh</span></button><button data-action="home">' + sys.icon('computer', 22) + '<span>Home</span></button><span class="toolbar-separator"></span><button data-action="search">' + sys.icon('find', 22) + '<span>Search</span></button><button data-action="favorites">' + sys.icon('folder', 22) + '<span>Favorites</span></button><button data-action="history">' + sys.icon('clock', 22) + '<span>History</span></button><span class="toolbar-separator"></span><button data-action="mail">' + sys.icon('outlook', 22) + '<span>Mail</span></button><button data-action="print">' + sys.icon('printers', 22) + '<span>Print</span></button></div><div class="ie-address"><label>Address</label><input class="sunken" aria-label="Address"><button class="win-button" style="min-width:40px">Go</button></div><div class="ie-content"></div>';
   const toolbar = win.body.querySelector('.toolbar'),
@@ -41,7 +41,7 @@ function browser(sys, {
     if (/^(about:|file:|[a-z]:[\\/])/i.test(s)) return s;
     if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
     const u = new URL(s);
-    if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Internet Explorer supports http, https, local files, and about pages.');
+    if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Browser supports http, https, local files, and about pages.');
     if (u.username || u.password) throw new Error('Please enter a URL without embedded credentials.');
     return u.href;
   }
@@ -64,7 +64,7 @@ function browser(sys, {
       value = normalize(target);
     } catch (e) {
       sys.dialog({
-        title: 'Internet Explorer',
+        title: 'Browser',
         message: e.message,
         icon: 'error'
       });
@@ -96,7 +96,7 @@ function browser(sys, {
       frame.srcdoc = routed.html;
       content.append(frame);
       status.textContent = 'Done';
-      win.setTitle(title + ' - Microsoft Internet Explorer');
+      win.setTitle(title + ' - Browser');
       sys.events?.dispatchEvent(new CustomEvent('browser:navigate', {
         detail: {
           url: value,
@@ -105,7 +105,7 @@ function browser(sys, {
       }));
       return;
     }
-    if (value === 'about:blank') localPage('', 'Blank Page');else if (value === 'about:home') localPage(`<div class="internet-head"><div style="font:13px Arial">Microsoft Internet Explorer</div><h1>Welcome to the Internet</h1></div><table width="100%" cellspacing="0" cellpadding="9"><tr valign="top"><td width="155" bgcolor="#eeeeee"><b>Explore</b><hr><p><a href="#" data-nav="about:guide">Internet Guide</a></p><p><a href="#" data-nav="about:search">Search the Web</a></p><p><a href="#" data-nav="about:favorites">My Favorites</a></p><p><a href="#" data-app="outlook">Read My Mail</a></p><hr><a href="#" data-app="help">Sera Help</a></td><td><h2 style="color:#000080;margin-top:0">Your window to the world.</h2><p>Type an address in the Address bar, and press Enter to visit a website.</p><p>Start exploring with these useful places:</p><ul><li><a href="#" data-nav="https://www.wikipedia.org">Wikipedia</a></li><li><a href="#" data-nav="https://www.archive.org">Internet Archive</a></li><li><a href="#" data-nav="https://www.webdesignmuseum.org">Web Design Museum</a></li></ul><h3 style="color:#000080">Getting started</h3><p>Use <b>Back</b> and <b>Forward</b> to revisit pages. Add your favorite websites to the Favorites menu.</p><p><a href="#" data-nav="about:guide">Learn about browsing in this desktop</a></p></td></tr></table><hr><small>Internet Explorer · Browser edition</small>`, 'Welcome to the Internet');else if (value === 'about:guide') localPage('<h1>Using Internet Explorer</h1><hr><h2>To visit a website</h2><p>Type a website address in the Address bar, then press Enter. External pages open in an embedded browser view.</p><p>Some websites do not allow themselves to be displayed inside another page. Use <b>Open in browser</b> above an external page to open those websites in your regular browser.</p><h2>To open a local document</h2><p>Choose File → Open Local File. HTML files on your virtual disk are displayed in an isolated document frame. Scripts in local files do not run.</p><h2>Favorites and history</h2><p>Use Favorites → Add to Favorites to save the current address. History records addresses visited in this window.</p><p>This browser uses the host browser engine. It does not emulate Trident, ActiveX, Java applets, plug-ins, or legacy Internet Explorer security behavior.</p><a href="#" data-nav="about:home">Back to the home page</a>', 'Internet Guide');else if (value === 'about:search') {
+    if (value === 'about:blank') localPage('', 'Blank Page');else if (value === 'about:home') localPage(`<div class="internet-head"><div style="font:13px Arial">Browser</div><h1>Welcome to the Internet</h1></div><table width="100%" cellspacing="0" cellpadding="9"><tr valign="top"><td width="155" bgcolor="#eeeeee"><b>Explore</b><hr><p><a href="#" data-nav="about:guide">Internet Guide</a></p><p><a href="#" data-nav="about:search">Search the Web</a></p><p><a href="#" data-nav="about:favorites">My Favorites</a></p><p><a href="#" data-app="outlook">Read My Mail</a></p><hr><a href="#" data-app="help">Sera Help</a></td><td><h2 style="color:#000080;margin-top:0">Your window to the world.</h2><p>Type an address in the Address bar, and press Enter to visit a website.</p><p>Start exploring with these useful places:</p><ul><li><a href="#" data-nav="https://www.wikipedia.org">Wikipedia</a></li><li><a href="#" data-nav="https://www.archive.org">Internet Archive</a></li><li><a href="#" data-nav="https://www.webdesignmuseum.org">Web Design Museum</a></li></ul><h3 style="color:#000080">Getting started</h3><p>Use <b>Back</b> and <b>Forward</b> to revisit pages. Add your favorite websites to the Favorites menu.</p><p><a href="#" data-nav="about:guide">Learn about browsing in this desktop</a></p></td></tr></table><hr><small>Browser · Browser edition</small>`, 'Welcome to the Internet');else if (value === 'about:guide') localPage('<h1>Using Browser</h1><hr><h2>To visit a website</h2><p>Type a website address in the Address bar, then press Enter. External pages open in an embedded browser view.</p><p>Some websites do not allow themselves to be displayed inside another page. Use <b>Open in browser</b> above an external page to open those websites in your regular browser.</p><h2>To open a local document</h2><p>Choose File → Open Local File. HTML files on your virtual disk are displayed in an isolated document frame. Scripts in local files do not run.</p><h2>Favorites and history</h2><p>Use Favorites → Add to Favorites to save the current address. History records addresses visited in this window.</p><p>This browser uses the host browser engine. It does not emulate Trident, ActiveX, Java applets, plug-ins, or legacy Browser security behavior.</p><a href="#" data-nav="about:home">Back to the home page</a>', 'Internet Guide');else if (value === 'about:search') {
       localPage('<div class="internet-head"><h1>Search the Web</h1></div><h2>What would you like to find?</h2><form id="web-search"><input aria-label="Search the Web" style="width:72%;height:25px" class="sunken"><button class="win-button">Search</button></form><p>Search results are opened in your browser so all links work normally.</p>', 'Search the Web');
       content.querySelector('form').onsubmit = e => {
         e.preventDefault();
@@ -149,7 +149,7 @@ function browser(sys, {
       content.append(banner, frame);
       status.textContent = 'External website   |   ' + new URL(value).hostname;
     }
-    win.setTitle(title + ' - Microsoft Internet Explorer');
+    win.setTitle(title + ' - Browser');
     sys.events?.dispatchEvent(new CustomEvent('browser:navigate', {
       detail: {
         url: value,
@@ -427,11 +427,11 @@ function browser(sys, {
     }, {
       type: 'separator'
     }, {
-      label: 'About Internet Explorer',
+      label: 'About Browser',
       action: () => sys.dialog({
-        title: 'About Internet Explorer',
+        title: 'About Browser',
         icon: 'ie',
-        message: 'Microsoft Internet Explorer — desktop recreation\n\nWeb pages use your host browser engine. Trident, ActiveX, and legacy plug-ins are not emulated.'
+        message: 'Browser — desktop recreation\n\nWeb pages use your host browser engine. Trident, ActiveX, and legacy plug-ins are not emulated.'
       })
     }]
   }]);
@@ -487,7 +487,7 @@ const topics = {
   accessories: {
     label: 'Accessories',
     title: 'Useful everyday applications',
-    html: '<h2>Notepad and WordPad</h2><p>Notepad edits plain text. WordPad edits formatted documents with fonts, paragraphs, lists and colors. WordPad saves HTML or plain text; it does not provide binary .DOC/.RTF compatibility. Both support open, save, save as, print, find, and changed-document prompts.</p><h2>Paint</h2><p>Paint provides sixteen drawing tools, selections, colors, text, shapes, undo and redo, zoom, crop, resize, flip, rotate, and PNG saving. Right-click to draw with the background color. Import PNG, JPEG, GIF and other image formats supported by your browser.</p><h2>Calculator</h2><p>Choose Standard or Scientific mode. Enter numbers with the keyboard or buttons. Memory, percent, repeated equals, trigonometry, logarithms, powers and integer operations are supported.</p><h2>MS-DOS Prompt</h2><p>Type <b>HELP</b> for supported commands. Commands act on the same virtual files as Explorer. This interpreter does not execute x86 .EXE or .COM programs.</p>'
+    html: '<h2>Notepad and WordPad</h2><p>Notepad edits plain text. WordPad edits formatted documents with fonts, paragraphs, lists and colors. WordPad saves HTML or plain text; it does not provide binary .DOC/.RTF compatibility. Both support open, save, save as, print, find, and changed-document prompts.</p><h2>Paint</h2><p>Paint provides sixteen drawing tools, selections, colors, text, shapes, undo and redo, zoom, crop, resize, flip, rotate, and PNG saving. Right-click to draw with the background color. Import PNG, JPEG, GIF and other image formats supported by your browser.</p><h2>Calculator</h2><p>Choose Standard or Scientific mode. Enter numbers with the keyboard or buttons. Memory, percent, repeated equals, trigonometry, logarithms, powers and integer operations are supported.</p><h2>Command Prompt</h2><p>Type <b>HELP</b> for supported commands. Commands act on the same virtual files as Explorer. This interpreter does not execute x86 .EXE or .COM programs.</p>'
   },
   games: {
     label: 'Games',
@@ -497,7 +497,7 @@ const topics = {
   media: {
     label: 'Music and mail',
     title: 'Entertainment and communications',
-    html: '<h2>Sera Media Player</h2><p>Import audio or open a saved audio file. Use playback, seeking, volume, playlist, shuffle, repeat, and the audio visualization. A short generated sample is included. Supported audio formats depend on your browser.</p><h2>Sound Recorder</h2><p>Click Record to ask for microphone access. Stop, play back, then save the recording to the virtual disk. The file format matches the format provided by the browser. Microphone access requires permission.</p><h2>Outlook Express and Address Book</h2><p>Mail is local to this desktop. Compose, save drafts, reply, forward, delete, and export messages as .eml. Address Book stores contacts and exports CSV. <b>Open in Mail App</b> hands a draft to your actual mail application; the desktop does not connect to SMTP or receive live email.</p>'
+    html: '<h2>Sera Media Player</h2><p>Import audio or open a saved audio file. Use playback, seeking, volume, playlist, shuffle, repeat, and the audio visualization. A short generated sample is included. Supported audio formats depend on your browser.</p><h2>Sound Recorder</h2><p>Click Record to ask for microphone access. Stop, play back, then save the recording to the virtual disk. The file format matches the format provided by the browser. Microphone access requires permission.</p><h2>Mail and Address Book</h2><p>Mail is local to this desktop. Compose, save drafts, reply, forward, delete, and export messages as .eml. Address Book stores contacts and exports CSV. <b>Open in Mail App</b> hands a draft to your actual mail application; the desktop does not connect to SMTP or receive live email.</p>'
   },
   graphics: {
     label: 'Graphics and screen savers',
@@ -507,7 +507,7 @@ const topics = {
   keyboard: {
     label: 'Keyboard shortcuts',
     title: 'Keyboard shortcuts',
-    html: '<table><tr><th>Shortcut</th><th>Action</th></tr><tr><td>Ctrl+Escape</td><td>Open Start</td></tr><tr><td>Alt+F4</td><td>Close active window</td></tr><tr><td>F6</td><td>Switch to the next window</td></tr><tr><td>Alt+Tab</td><td>Switch windows when the host browser delivers the keys</td></tr><tr><td>Ctrl+Shift+Escape</td><td>Open Task Manager when delivered by the browser</td></tr><tr><td>F1</td><td>Open Help</td></tr><tr><td>F2</td><td>Rename a file or start a new game</td></tr><tr><td>Ctrl+S / Ctrl+O</td><td>Save / Open in editors</td></tr><tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / Redo in editors</td></tr><tr><td>Ctrl+C / X / V</td><td>Copy / Cut / Paste</td></tr><tr><td>Delete</td><td>Delete selected files or a Paint selection</td></tr><tr><td>F5</td><td>Refresh Explorer or Internet Explorer</td></tr></table><p>Host operating system and browser shortcuts can take priority over the desktop.</p>'
+    html: '<table><tr><th>Shortcut</th><th>Action</th></tr><tr><td>Ctrl+Escape</td><td>Open Start</td></tr><tr><td>Alt+F4</td><td>Close active window</td></tr><tr><td>F6</td><td>Switch to the next window</td></tr><tr><td>Alt+Tab</td><td>Switch windows when the host browser delivers the keys</td></tr><tr><td>Ctrl+Shift+Escape</td><td>Open Task Manager when delivered by the browser</td></tr><tr><td>F1</td><td>Open Help</td></tr><tr><td>F2</td><td>Rename a file or start a new game</td></tr><tr><td>Ctrl+S / Ctrl+O</td><td>Save / Open in editors</td></tr><tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / Redo in editors</td></tr><tr><td>Ctrl+C / X / V</td><td>Copy / Cut / Paste</td></tr><tr><td>Delete</td><td>Delete selected files or a Paint selection</td></tr><tr><td>F5</td><td>Refresh Explorer or Browser</td></tr></table><p>Host operating system and browser shortcuts can take priority over the desktop.</p>'
   },
   compatibility: {
     label: 'Compatibility',

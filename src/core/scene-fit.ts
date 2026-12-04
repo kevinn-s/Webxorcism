@@ -23,6 +23,24 @@ export function computeSceneFit(viewport: Size, image: Size): Placement {
   return fitContain(image, viewport);
 }
 
+/**
+ * The scene filling the whole viewport (no black bars): the backdrop is scaled to cover it and the monitor glass is
+ * kept in the middle, so a wide window crops the top and bottom of the picture instead of leaving bars at the sides.
+ * When that would cut the glass itself (a tall, narrow window), the whole picture is shown instead.
+ */
+export function computeSceneView(viewport: Size, image: Size, glass: Rect): Placement {
+  const scale = Math.max(viewport.width / image.width, viewport.height / image.height);
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const x = clamp(viewport.width / 2 - (glass.x + glass.width / 2) * scale, viewport.width - image.width * scale, 0);
+  const y = clamp(viewport.height / 2 - (glass.y + glass.height / 2) * scale, viewport.height - image.height * scale, 0);
+  const eps = 1e-6;
+  const visible =
+    x + glass.x * scale >= -eps &&
+    x + (glass.x + glass.width) * scale <= viewport.width + eps &&
+    y + glass.y * scale >= -eps &&
+    y + (glass.y + glass.height) * scale <= viewport.height + eps;
+  return visible ? { scale, x, y } : fitContain(image, viewport);
+}
 /** OS desktop placed inside the screen rectangle; x/y are relative to the screen rect. */
 export function computeScreenFit(screen: Rect, os: Size): Placement {
   return fitContain(os, screen);

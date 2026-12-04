@@ -37,12 +37,14 @@ import { startHud } from './game/stage2/hud-start';
 import { GAME_OBJECTIVES, WATCHED_PATHS } from './game/objectives';
 import { STAGE2_RULES } from './game/stage2/rules';
 import { seedStage2Sim } from './game/stage2/sim-seed';
-import { STORY } from './game/stage2/story';
+import { SITE as STORY_SITE, STORY } from './game/stage2/story';
 import type { HudHandle } from './hud/hud';
 import { playIntro, skipIntro } from './scene/intro';
 import { mountScene } from './scene/scene';
 import { deleteIndexedDb, planBoot, showStageError, VOLUME_DB } from './scene/stage';
 import './styles/main.css';
+
+const brandLogos = import.meta.glob('../assets/branding/sera_logo.*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 /** localStorage, or null when the browser refuses it (private mode, disabled storage). */
 function safeStorage(): (KeyValueStorage & { removeItem(key: string): void }) | null {
@@ -142,6 +144,9 @@ async function boot(): Promise<void> {
   if (hook) Object.defineProperty(window, '__webxorcism', { value: hook, configurable: true });
 
   const desktopUrl = new URL(`${import.meta.env.BASE_URL}desktop/index.html`, window.location.href);
+  // The system logo is the author's: any `assets/branding/sera_logo.*` replaces the stock flag everywhere the desktop draws it.
+  const logoUrl = Object.values(brandLogos)[0];
+  if (logoUrl) desktopUrl.searchParams.set('logo', logoUrl);
   if (volumeDb !== VOLUME_DB) desktopUrl.searchParams.set('db', volumeDb);
   const scene = mountScene({ backdropUrl, desktopUrl: desktopUrl.pathname + desktopUrl.search });
 
@@ -161,6 +166,8 @@ async function boot(): Promise<void> {
 
   whenDesktopReady(scene.osFrame, (sys) => {
     desktopSys = sys;
+    // Opening the Browser goes straight to the company's site.
+    (sys.settings as { set?: (key: string, value: unknown) => void } | undefined)?.set?.('homepage', STORY_SITE);
     installGameBridge(sys, bridge);
     const commandEnv = createCommandEnv({ store, kernel: sim, rules: STAGE2_RULES, dispatch: (a) => bridge.dispatch(a) });
     if (!installTerminalCommands(sys, commandEnv)) console.warn('The Terminal is not registered: the Stage 2 commands were not installed.');

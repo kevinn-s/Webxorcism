@@ -16,7 +16,7 @@
  * centre, subtitle at the bottom of the desktop area.
  */
 import { IMAGE_SIZE, SCREEN_RECT, type Size } from './scene-config';
-import { computeSceneFit, fitContain } from './scene-fit';
+import { computeSceneView, fitContain } from './scene-fit';
 
 export type HudMode = 'monitor' | 'fourThree';
 export type HudForm = 'wide' | 'compact' | 'fourThree';
@@ -64,7 +64,7 @@ export const trackerMinHeight = (fontPx: number) => 2 * lineHeightOf(fontPx) + 2
 
 /** The screen rect in viewport px, from the same constants as the scene (Core Req 2.3). */
 export function screenRectInViewport(viewport: Size): HudRect {
-  const fit = computeSceneFit(viewport, IMAGE_SIZE);
+  const fit = computeSceneView(viewport, IMAGE_SIZE, SCREEN_RECT);
   return {
     x: fit.x + SCREEN_RECT.x * fit.scale,
     y: fit.y + SCREEN_RECT.y * fit.scale,

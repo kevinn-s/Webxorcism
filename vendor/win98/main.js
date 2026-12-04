@@ -3,7 +3,7 @@ import { Settings, VirtualFileSystem, escapeHTML, normalizePath } from './packag
 import { registerExplorer } from './packages/explorer/index.js';
 import { DesktopRenderer } from './packages/graphics/index.js';
 import { installShell } from './packages/shell/index.js';
-import { MenuManager, icon, installDialogs } from './packages/ui/index.js';
+import { MenuManager, customIcons, icon, installDialogs } from './packages/ui/index.js';
 import { WindowManager } from './packages/window-manager/index.js';
 const sys = {
   apps: new Map(),
@@ -17,6 +17,16 @@ const sys = {
   started: Date.now()
 };
 window.win98 = sys;
+// A host can brand the system logo: `?logo=<image of this site>` replaces the 'windows' icon wherever it is drawn.
+{
+  const logo = new URLSearchParams(location.search).get('logo');
+  if (logo) {
+    try {
+      const url = new URL(logo, location.href);
+      if (url.origin === location.origin) customIcons.windows = `<image href="${url.href.replace(/"/g, '%22')}" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>`;
+    } catch {}
+  }
+}
 sys.registerApp = app => {
   if (!app?.id || typeof app.open !== 'function') throw new TypeError('Applications must have an id and open function.');
   sys.apps.set(app.id, app);

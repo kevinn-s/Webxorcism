@@ -77,7 +77,7 @@ export default {
 
     await frame.evaluate(() => window.win98.open('taskmanager').then(() => true));
     const rows = await frame.evaluate(() => [...document.querySelectorAll('.tm-panel:not([hidden]) tbody tr')].map((r) => r.textContent));
-    check('Task Manager lists it as Not Responding', rows.some((t) => t.includes('Not Responding') && t.includes('Internet Explorer')), rows.join(' | '));
+    check('Task Manager lists it as Not Responding', rows.some((t) => t.includes('Not Responding') && t.includes('Browser')), rows.join(' | '));
     await frame.evaluate(() => [...document.querySelectorAll('.tm-panel:not([hidden]) tbody tr')].find((r) => r.textContent.includes('Not Responding')).click());
     await frame.evaluate(() => [...document.querySelectorAll('.tm-button')].find((b) => b.textContent === 'End Task').click());
     await frame.waitForFunction(() => !window.win98.wm.list().some((w) => w.appId === 'internet' && !w.closed), null, { timeout: 5000 });

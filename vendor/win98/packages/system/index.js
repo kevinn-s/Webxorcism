@@ -643,7 +643,7 @@ function openSystemInfo(sys) {
   const {
     win,
     root
-  } = windowBase(sys, 'Microsoft System Information', 'sysinfo', 620, 465);
+  } = windowBase(sys, 'System Information', 'sysinfo', 620, 465);
   const content = el('div', 'sys-fill');
   function refresh() {
     content.replaceChildren(valueTable(systemFacts(sys)));

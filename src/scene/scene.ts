@@ -1,5 +1,5 @@
 import { IMAGE_SIZE, OS_SIZE, SCREEN_RECT } from '../core/scene-config';
-import { computeSceneFit, computeScreenFit } from '../core/scene-fit';
+import { computeSceneView, computeScreenFit } from '../core/scene-fit';
 
 export interface SceneOptions {
   backdropUrl: string;
@@ -45,7 +45,7 @@ export function mountScene(opts: SceneOptions): Scene {
   os.style.transform = `scale(${fit.scale})`;
 
   const refit = (): void => {
-    const p = computeSceneFit({ width: window.innerWidth, height: window.innerHeight }, IMAGE_SIZE);
+    const p = computeSceneView({ width: window.innerWidth, height: window.innerHeight }, IMAGE_SIZE, SCREEN_RECT);
     stage.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.scale})`;
     stage.style.visibility = 'visible';
   };

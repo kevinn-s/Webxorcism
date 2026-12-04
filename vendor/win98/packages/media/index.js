@@ -1415,7 +1415,7 @@ export function registerMedia(sys) {
       items: [menu('New Message', useContact)]
     }, {
       label: 'Help',
-      items: [menu('About Address Book', () => tell('Address Book', 'Contacts are saved locally in this desktop. Create, edit, delete, search, and export contacts, or select one to address a local Outlook Express draft.'))]
+      items: [menu('About Address Book', () => tell('Address Book', 'Contacts are saved locally in this desktop. Create, edit, delete, search, and export contacts, or select one to address a local Mail draft.'))]
     }]);
     function render() {
       const query = search.value.trim().toLowerCase();
@@ -1477,8 +1477,8 @@ export function registerMedia(sys) {
     fromEmail: 'welcome@localhost',
     to: 'user@localhost',
     cc: '',
-    subject: 'Welcome to Outlook Express',
-    body: 'Welcome to Outlook Express!\n\nThis local mailbox is ready for your messages and address book.\n\n• Choose Create Mail to compose a message.\n• Save a message to Drafts and return to it later.\n• Export a draft as an .eml file, or choose Open in Mail App to hand it to your configured e-mail application.\n• Add your contacts in the Address Book.\n\nMessages and contacts stay in this desktop. No e-mail account is connected, and this application does not send or receive messages.\n\nEnjoy your Sera Workserver 2002 desktop.',
+    subject: 'Welcome to Mail',
+    body: 'Welcome to Mail!\n\nThis local mailbox is ready for your messages and address book.\n\n• Choose Create Mail to compose a message.\n• Save a message to Drafts and return to it later.\n• Export a draft as an .eml file, or choose Open in Mail App to hand it to your configured e-mail application.\n• Add your contacts in the Address Book.\n\nMessages and contacts stay in this desktop. No e-mail account is connected, and this application does not send or receive messages.\n\nEnjoy your Sera Workserver 2002 desktop.',
     date: '1998-06-25T09:00:00.000Z',
     read: false
   };
@@ -1505,7 +1505,7 @@ export function registerMedia(sys) {
   function openCompose(args = {}) {
     const existing = args.draftId ? messages.find(m => m.id === args.draftId && m.folder === 'Drafts') : null;
     const win = makeWin({
-      title: `${existing?.subject || args.subject || 'New Message'} - Outlook Express`,
+      title: `${existing?.subject || args.subject || 'New Message'} - Mail`,
       icon: 'outlook',
       width: 675,
       height: 510,
@@ -1575,7 +1575,7 @@ export function registerMedia(sys) {
     }
     function markDirty() {
       dirty = true;
-      win.setTitle(`${subject.input.value || 'New Message'} - Outlook Express`);
+      win.setTitle(`${subject.input.value || 'New Message'} - Mail`);
       bar.textContent = 'Draft modified';
     }
     [to.input, cc.input, subject.input, body].forEach(input => input.addEventListener('input', markDirty));
@@ -1586,7 +1586,7 @@ export function registerMedia(sys) {
       if (index < 0) messages.push(message);else messages[index] = message;
       persistMail();
       dirty = false;
-      win.setTitle(`${message.subject || 'New Message'} - Outlook Express`);
+      win.setTitle(`${message.subject || 'New Message'} - Mail`);
       bar.textContent = `Saved to Drafts at ${new Date().toLocaleTimeString()}`;
       return true;
     }
@@ -1630,7 +1630,7 @@ export function registerMedia(sys) {
       items: [menu('Address Book', () => addressBook())]
     }, {
       label: 'Help',
-      items: [menu('About Local Mail', () => tell('Outlook Express', 'Save Draft stores this message in the local Drafts folder. Export creates a standard .eml file. Open in Mail App creates a mailto request for your configured e-mail application. Nothing is sent by this desktop.'))]
+      items: [menu('About Local Mail', () => tell('Mail', 'Save Draft stores this message in the local Drafts folder. Export creates a standard .eml file. Open in Mail App creates a mailto request for your configured e-mail application. Nothing is sent by this desktop.'))]
     }]);
     listen(win, win.el, 'keydown', event => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -1641,7 +1641,7 @@ export function registerMedia(sys) {
     win.onBeforeClose = () => {
       if (!dirty) return true;
       sys.dialog({
-        title: 'Outlook Express',
+        title: 'Mail',
         message: 'Save changes to this message?',
         buttons: [{
           label: 'Yes',
@@ -1668,7 +1668,7 @@ export function registerMedia(sys) {
   function outlook(args = {}) {
     if (args.compose || args.to || args.draftId) return openCompose(args);
     const win = makeWin({
-      title: 'Outlook Express',
+      title: 'Mail',
       icon: 'outlook',
       width: 830,
       height: 560,
@@ -1702,7 +1702,7 @@ export function registerMedia(sys) {
       const m = selected();
       if (!m) return;
       if (folder === 'Deleted Items') {
-        if (!(await confirm('Outlook Express', 'Permanently delete this message?'))) return;
+        if (!(await confirm('Mail', 'Permanently delete this message?'))) return;
         messages = messages.filter(message => message.id !== m.id);
       } else {
         m.previousFolder = m.folder;
@@ -1745,7 +1745,7 @@ export function registerMedia(sys) {
     const foldersHeader = E('div', 'media-pane-header', 'Folders');
     const folderTree = E('div', 'media-mail-folder-tree sunken');
     const treeRoot = E('div', 'media-tree-root');
-    treeRoot.append(icon('outlook'), E('span', '', 'Outlook Express'));
+    treeRoot.append(icon('outlook'), E('span', '', 'Mail'));
     const localRoot = E('div', 'media-tree-local');
     localRoot.append(E('span', '', '−'), icon('folder'), E('span', '', 'Local Folders'));
     folderTree.append(treeRoot, localRoot);
@@ -1805,7 +1805,7 @@ export function registerMedia(sys) {
         return;
       }
       const detail = makeWin({
-        title: `${m.subject || '(No subject)'} - Outlook Express`,
+        title: `${m.subject || '(No subject)'} - Mail`,
         icon: 'outlook',
         width: 640,
         height: 480,
@@ -1830,7 +1830,7 @@ export function registerMedia(sys) {
       label: 'File',
       items: [menu('New Message', create, 'Ctrl+N'), menu('Open Message', openMessage), menu('Export Selected Message...', () => {
         if (selected()) exportMail(selected());
-      }), separator, menu('Work Offline', () => tell('Outlook Express', 'This mailbox works locally. No e-mail account or mail server is connected. Use Open in Mail App from a draft to continue in your configured e-mail application.')), separator, menu('Exit', () => win.close())]
+      }), separator, menu('Work Offline', () => tell('Mail', 'This mailbox works locally. No e-mail account or mail server is connected. Use Open in Mail App from a draft to continue in your configured e-mail application.')), separator, menu('Exit', () => win.close())]
     }, {
       label: 'Edit',
       items: [menu('Delete', remove, 'Del'), menu('Restore Deleted Message', restore), separator, menu('Mark as Read', () => {
@@ -1863,8 +1863,8 @@ export function registerMedia(sys) {
       label: 'Tools',
       items: [menu('Address Book', () => addressBook()), menu('Empty Deleted Items', async () => {
         const count = messages.filter(m => m.folder === 'Deleted Items').length;
-        if (!count) return tell('Outlook Express', 'Deleted Items is already empty.');
-        if (await confirm('Outlook Express', `Permanently delete ${count} message${count === 1 ? '' : 's'}?`)) {
+        if (!count) return tell('Mail', 'Deleted Items is already empty.');
+        if (await confirm('Mail', `Permanently delete ${count} message${count === 1 ? '' : 's'}?`)) {
           messages = messages.filter(m => m.folder !== 'Deleted Items');
           persistMail();
         }
@@ -1875,11 +1875,11 @@ export function registerMedia(sys) {
         const m = selected();
         if (m?.folder === 'Drafts') openCompose({
           draftId: m.id
-        });else tell('Outlook Express', 'Select a message in the Drafts folder to edit it.');
+        });else tell('Mail', 'Select a message in the Drafts folder to edit it.');
       })]
     }, {
       label: 'Help',
-      items: [menu('About Outlook Express', () => tell('Outlook Express', 'Outlook Express — Local Edition\n\nYour inbox, drafts, deleted messages, and address book are saved locally. Create and export .eml messages or open a draft in your configured e-mail application. This desktop does not send or receive e-mail.'))]
+      items: [menu('About Mail', () => tell('Mail', 'Mail — Local Edition\n\nYour inbox, drafts, deleted messages, and address book are saved locally. Create and export .eml messages or open a draft in your configured e-mail application. This desktop does not send or receive e-mail.'))]
     }]);
     function fillHeader(node, m) {
       node.replaceChildren();
@@ -1893,7 +1893,7 @@ export function registerMedia(sys) {
       const visible = messages.filter(m => m.folder === folder).sort((a, b) => String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? '')) * (ascending ? 1 : -1));
       locationValue.textContent = `Local Folders \\ ${folder}`;
       folderHeading.textContent = folder;
-      win.setTitle(`${folder} - Outlook Express`);
+      win.setTitle(`${folder} - Mail`);
       Object.entries(folderNodes).forEach(([name, node]) => {
         node.classList.toggle('selected', name === folder);
         const unread = messages.filter(m => m.folder === name && !m.read).length;
@@ -2004,7 +2004,7 @@ export function registerMedia(sys) {
     open: volumeControl
   }, {
     id: 'outlook',
-    title: 'Outlook Express',
+    title: 'Mail',
     icon: 'outlook',
     open: outlook
   }, {

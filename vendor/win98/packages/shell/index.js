@@ -33,12 +33,12 @@ export function installShell(sys) {
     icon: 'recycle',
     id: 'recycle'
   }, {
-    name: 'Internet Explorer',
+    name: 'Browser',
     icon: 'ie',
     id: 'internet',
     shortcut: true
   }, {
-    name: 'Outlook Express',
+    name: 'Mail',
     icon: 'outlook',
     id: 'outlook',
     shortcut: true
@@ -91,7 +91,7 @@ export function installShell(sys) {
     }
   }, ...(sys.programExtras || []).map(a => programItem(a.id, a.title, a.icon)), {
     type: 'separator'
-  }, programItem('internet', 'Internet Explorer', 'ie'), programItem('outlook', 'Outlook Express', 'outlook'), programItem('command', 'MS-DOS Prompt', 'command'), {
+  }, programItem('internet', 'Browser', 'ie'), programItem('outlook', 'Mail', 'outlook'), programItem('command', 'Command Prompt', 'command'), {
     label: 'Sera Explorer',
     icon: 'folder',
     action: () => sys.open('explorer', {
@@ -195,7 +195,7 @@ export function installShell(sys) {
   start.onclick = toggleStart;
   document.querySelector('#start-icon').innerHTML = sys.icon('windows', 22);
   const quick = document.querySelector('#quick-launch');
-  for (const [title, ic, action] of [['Show Desktop', 'windows', () => sys.wm.showDesktop()], ['Launch Internet Explorer', 'ie', () => sys.open('internet')], ['Launch Outlook Express', 'outlook', () => sys.open('outlook')]]) {
+  for (const [title, ic, action] of [['Show Desktop', 'windows', () => sys.wm.showDesktop()], ['Launch Browser', 'ie', () => sys.open('internet')], ['Launch Mail', 'outlook', () => sys.open('outlook')]]) {
     const b = document.createElement('button');
     b.title = title;
     b.setAttribute('aria-label', title);
@@ -708,7 +708,7 @@ function welcome(sys) {
     height: 406,
     resizable: false
   });
-  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Workserver</div><div class="wordmark">Sera<span>2002</span></div><div class="edition">WORKSERVER EDITION</div></aside><section class="welcome-main"><h1>Welcome to Sera Workserver 2002</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Sera Workserver 2002</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Internet Explorer.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Sera Workserver 2002 starts.</label><button class="win-button">Close</button></div>`;
+  win.body.innerHTML = `<div class="welcome-content"><aside class="welcome-brand">${sys.icon('windows', 32)}<div class="microsoft">Workserver</div><div class="wordmark">Sera<span>2002</span></div><div class="edition">WORKSERVER EDITION</div></aside><section class="welcome-main"><h1>Welcome to Sera Workserver 2002</h1><p>Discover what your computer can do.<br>Click a topic to get started.</p><button class="welcome-action" data-app="help">${sys.icon('help', 32)}<span><strong>Discover Sera Workserver 2002</strong><span>A quick tour of your new desktop.</span></span></button><button class="welcome-action" data-app="internet">${sys.icon('ie', 32)}<span><strong>Connect to the Internet</strong><span>Explore the Web with Browser.</span></span></button><button class="welcome-action" data-app="display">${sys.icon('display', 32)}<span><strong>Customize your desktop</strong><span>Choose a background and a screen saver.</span></span></button><button class="welcome-action" data-app="explorer">${sys.icon('documents', 32)}<span><strong>Explore your computer</strong><span>Open your files and discover the accessories.</span></span></button></section></div><div class="welcome-footer"><label><input type="checkbox" ${sys.settings.get('showWelcome', true) ? 'checked' : ''}>Show this screen each time Sera Workserver 2002 starts.</label><button class="win-button">Close</button></div>`;
   win.body.querySelectorAll('[data-app]').forEach(b => b.onclick = () => sys.open(b.dataset.app, b.dataset.app === 'explorer' ? {
     path: 'computer'
   } : {}));
