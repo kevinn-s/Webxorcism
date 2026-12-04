@@ -147,8 +147,7 @@ confronted by the haunting.
     the Start Menu and Shutdown button have vanished, hijacked by the malware;
     the malware executes a Wiper that destroys system files until the entire OS
     is corrupted and mouse/keyboard inputs are completely paralyzed.
-26. **Physical Action:** With no controllable options left on screen, look under
-    the desk and unplug the PC power cable directly from the wall outlet
+26. QTA to forcefully shutdown the PC.
     (**Stage 1 Complete**).
 
 ---
@@ -228,8 +227,8 @@ Open **Event Viewer** alongside an interactive **Incident Timeline** board; fill
 Map every hiding spot and trigger with terminal commands, delete nothing:
 
 - `tasklist /svc`: confirm no rogue process survived SafeBoot.
-- **Scheduled tasks (2 to 3):** `schtasks /query /v` uncovers the tasks that revive the malware (e.g. `NetInterfaceCheck`, On Startup, pointing to `C:\WINDOWS\Temp\wdog.exe`).
-- **Fake services (2):** `sc qc ...` reveals services such as `ApacheHelperSvc` pointing to `C:\WINDOWS\system32\apache_helper.exe`.
+- **Scheduled tasks (2 to 3):** `schtasks /query /v` uncovers the tasks that revive the malware (e.g. `NetInterfaceCheck`, On Startup, pointing to `C:\SERA\Temp\wdog.exe`).
+- **Fake services (2):** `sc qc ...` reveals services such as `ApacheHelperSvc` pointing to `C:\SERA\system32\apache_helper.exe`.
 - **Registry sabotage:** `reg query` on the `Run` key, **IFEO** (hijacking `taskmgr.exe`), and **Boot Execute**.
 - **Accounts & network:** `net localgroup administrators` (`svc_sys`), the poisoned `hosts` file (AV update domains redirected to `127.0.0.1`), backdoor ports `1337`/`4444` opened in Firewall.
 
@@ -239,7 +238,7 @@ Done before any destructive step, because repair (`chkdsk`/`sfc`) and wipe can o
 
 - Insert the **DFIR Toolkit CD-R** (physically read-only media, period-accurate for 2003) and launch its portable Autopsy-style forensic viewer: three panes under a green `READ-ONLY MODE: active content blocked` banner. The top toolbar has **Add Data Source**, **Date Range**, **Search**, **Export Restore Bin** and **Generate Report**.
 - **Add the disk:** the Tree Viewer starts empty. Click **Add Data Source** and choose **Local Disk (C:) [Read-Only]** in the dialog to load the server disk image under **Data Sources**.
-- **Navigate** the tree: **Data Sources** (the disk image and its folders: `My Documents`, `My Pictures`, `My Music`, `uploads`, `WINDOWS\Temp`, `WINDOWS\system32`), **Views** (**File Types > By Extension** with counts for Images, Videos, Audio, Archives, Databases, Documents and Executable, plus **Deleted Files**), **Tags** (`Restore`, `Quarantine`, `Evidence`) and **Case** (**Chain of Custody**).
+- **Navigate** the tree: **Data Sources** (the disk image and its folders: `My Documents`, `My Pictures`, `My Music`, `uploads`, `SERA\Temp`, `SERA\system32`), **Views** (**File Types > By Extension** with counts for Images, Videos, Audio, Archives, Databases, Documents and Executable, plus **Deleted Files**), **Tags** (`Restore`, `Quarantine`, `Evidence`) and **Case** (**Chain of Custody**).
 - Filter files modified **13 to 21 Nov 2003** (Date Range preset) across user directories and `uploads/`, and check **Deleted Files** for documents the attacker deleted. The result table shows `Name`, `Location`, `Modified Time (+0700)`, `Created Time`, `Size` and `Status` (Active / Deleted), plus a `Tag` badge.
 - Inspect each file in the content tabs **Hex** (`MZ` / `4D 5A` magic-byte mismatches), **Text** (raw script, e.g. injected PHP), **Application** (safe image/document preview, audio playback), **File Metadata** (timestamps, hash, MIME/extension, EXIF) and **Annotations** (its Tag and custody notes), then tag it **Restore**, **Quarantine**, or **Evidence**. Timestomped files evade the date filter, so catch them by size anomalies, double extensions, and magic bytes.
 - **VSS extraction:** overwritten work photos trigger Application-tab jumpscares; switch to the **Previous Versions** tab (snapshot source: Volume Shadow Copy, pre-breach, before 21 Nov 02:10) to pull clean versions with **Stage Clean Version for Restore**.
@@ -301,7 +300,7 @@ reboot, and they drive the (parked) fail-state.
 - **Scheduled tasks (2 to 3):** at least one On-Startup trigger (survives reboot).
   Optionally pair one with a timer trigger that respawns a killed process minutes
   later, mirroring the Stage 1 "there are more of me" beat. Example:
-  `NetInterfaceCheck` running `C:\WINDOWS\Temp\wdog.exe`.
+  `NetInterfaceCheck` running `C:\SERA\Temp\wdog.exe`.
 - **Fake services (2):** e.g. `ApacheHelperSvc` running `apache_helper.exe`.
 - **Registry:** `Run` key, IFEO (hijacks `taskmgr.exe`), Boot Execute.
 - **Runs as:** SYSTEM, so a user-level End Task or kill cannot stop what they start.
