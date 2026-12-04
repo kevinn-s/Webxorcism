@@ -1,0 +1,291 @@
+/* ==========================================================
+   Centaury - Master Stylesheet
+   Layout: 780px fixed table grid, optimized for 800x600
+   ========================================================== */
+
+body {
+	margin: 0;
+	padding: 0;
+	background: #FFFFFF;
+	color: #000000;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+}
+
+td, th, p, div, input, select, textarea {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+}
+
+p { margin: 0 0 8px 0; line-height: 15px; }
+img { border: 0; }
+form { margin: 0; padding: 0; }
+
+a:link, a:visited { color: #003399; text-decoration: underline; }
+a:hover, a:active { color: #CC0000; text-decoration: underline; }
+
+input, select, button, textarea { border-radius: 0; }
+
+/* ---------- Photo slots ----------
+   Each slot points at a file in images/photos/. Until the real photo
+   is dropped in, the browser shows the grey box with its alt text. */
+img.ph {
+	display: block;
+	background: #E2E2E2;
+	border: 1px solid #666666;
+	color: #666666;
+	font-size: 10px;
+	object-fit: cover;
+}
+img.ph-inline { display: inline-block; vertical-align: top; }
+
+/* ---------- Form controls ---------- */
+input.txt, textarea.txt {
+	border: 1px solid #7F9DB9;
+	background: #FFFFFF;
+	padding: 1px 2px;
+	font-size: 11px;
+	vertical-align: middle;
+}
+input.txt { height: 14px; }
+textarea.txt { font-family: Verdana, Arial, sans-serif; }
+
+.btn {
+	font-family: Verdana, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #000000;
+	background: #D4D0C8;
+	border: 2px solid;
+	border-color: #FFFFFF #404040 #404040 #FFFFFF;
+	box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #E8E6E1;
+	padding: 0 6px;
+	height: 19px;
+	line-height: 13px;
+	cursor: pointer;
+	vertical-align: middle;
+}
+.btn:active {
+	border-color: #404040 #FFFFFF #FFFFFF #404040;
+	box-shadow: inset 1px 1px 0 #808080;
+}
+.btn-navy {
+	color: #FFFFFF;
+	background: #1F3D7A;
+	border-color: #7B95C9 #0A1A3A #0A1A3A #7B95C9;
+	box-shadow: inset -1px -1px 0 #142A57, inset 1px 1px 0 #4A68A6;
+	padding: 0 8px;
+}
+.btn-navy:active {
+	border-color: #0A1A3A #7B95C9 #7B95C9 #0A1A3A;
+	box-shadow: inset 1px 1px 0 #142A57;
+}
+
+/* ---------- Top micro-bar ---------- */
+.micro { height: 18px; }
+.micro td { font-size: 10px; color: #555555; }
+.micro b { color: #333333; }
+.micro .dot { color: #999999; padding: 0 4px; }
+
+/* ---------- Masthead ---------- */
+.tagline {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	color: #666666;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	padding-left: 49px;
+}
+.regionbox { background: #0F7FE0; }
+.regionbox td { color: #FFFFFF; }
+.regionbox .lbl {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	color: #FFFFFF;
+}
+
+/* ---------- Banner ---------- */
+.banner-home { width: 780px; height: 220px; }
+.banner-page { width: 780px; height: 110px; }
+/* Home banner: drawn as the cell background so it always matches the
+   height of the Our Services list beside it and ends flush with the nav. */
+td.banner-side {
+	background: #9DC3E6 url(../images/main_page_banner.jpg) left center / cover no-repeat;
+	box-shadow: inset 0 0 0 1px #666666;
+}
+
+/* ---------- Red navigation ---------- */
+.subnav { background: #CC0000; height: 22px; }
+.subnav td { padding: 0 10px; white-space: nowrap; }
+.subnav a:link, .subnav a:visited {
+	color: #FFFFFF;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-weight: bold;
+	text-decoration: none;
+}
+.subnav a:hover { text-decoration: underline; }
+.subnav img { vertical-align: middle; margin-right: 6px; }
+
+.navgap { background: #FFFFFF; height: 1px; font-size: 1px; line-height: 1px; }
+
+.mainnav { background: #B50000; height: 30px; }
+.mainnav td.tab {
+	border-right: 1px solid #E07070;
+	padding: 0 14px;
+	white-space: nowrap;
+	text-align: center;
+}
+.mainnav td.on { background: #7A0000; }
+.mainnav a:link, .mainnav a:visited {
+	color: #FFFFFF;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	letter-spacing: 0.3px;
+	text-decoration: none;
+}
+.mainnav a:hover { text-decoration: underline; }
+.mainnav td.search { white-space: nowrap; padding: 0 6px 0 8px; text-align: right; }
+.mainnav input.txt { width: 104px; border: 1px solid #7A0000; color: #555555; }
+.mainnav input.gobtn { vertical-align: middle; margin-left: 3px; }
+
+/* ---------- Left rail ---------- */
+.rail { background: #E5EBF3; vertical-align: top; }
+.rule-v { background: #A9B8CC; }
+.rule-v-grey { background: #C8C8C8; }
+
+.rail-bar {
+	font-family: Tahoma, Arial, Helvetica, sans-serif;
+	font-size: 14px;
+	color: #1A1A1A;
+	padding: 4px 8px;
+	background: #C9D3E0;
+	background: linear-gradient(to right, #C3CEDD 0%, #D9E1EB 60%, #E5EBF3 100%);
+	border-top: 1px solid #A9B8CC;
+	border-bottom: 1px solid #FFFFFF;
+}
+.rail-text { padding: 8px 8px 12px 8px; line-height: 15px; color: #333333; }
+.rail-logo {
+	font-family: 'Arial Black', Arial, sans-serif;
+	font-size: 15px;
+	color: #0B2A5B;
+	letter-spacing: 1px;
+	padding-bottom: 4px;
+}
+
+.findinfo { background: #FFFFFF; }
+.findinfo td.fr {
+	border-bottom: 1px solid #CCCCCC;
+	padding: 4px 6px;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+}
+.findinfo a:link, .findinfo a:visited { color: #000000; text-decoration: none; }
+.findinfo a:hover { color: #CC0000; text-decoration: underline; }
+.findinfo img { vertical-align: middle; margin-right: 6px; }
+
+/* ---------- Center column ---------- */
+.center { vertical-align: top; background: #FFFFFF; }
+
+.secbar {
+	font-family: Tahoma, Arial, Helvetica, sans-serif;
+	font-size: 14px;
+	color: #222222;
+	padding: 4px 10px;
+	background: #DDDDDD;
+	background: linear-gradient(to right, #D4D4D4 0%, #E8E8E8 60%, #F6F6F6 100%);
+	border-top: 1px solid #BDBDBD;
+	border-bottom: 1px solid #BDBDBD;
+}
+.secbar .kick {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	font-weight: bold;
+	color: #CC0000;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	padding-right: 6px;
+}
+.pagetitle {
+	background: #0B2A5B;
+	color: #FFFFFF;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 18px;
+	font-weight: bold;
+	padding: 7px 10px;
+	border-bottom: 3px solid #FFCC00;
+}
+
+.box { padding: 10px 10px 6px 10px; }
+.dh {
+	font-family: Verdana, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: bold;
+	color: #000000;
+	margin: 0 0 4px 0;
+}
+.dl { line-height: 16px; }
+.pipe { color: #777777; padding: 0 3px; }
+.dotdiv { border-top: 1px dotted #AAAAAA; height: 0; font-size: 0; line-height: 0; margin: 8px 0; }
+
+.item { vertical-align: top; padding: 9px 0 8px 0; line-height: 14px; }
+a.hl { font-weight: bold; font-size: 11px; }
+.date { color: #666666; font-size: 10px; white-space: nowrap; }
+
+.caption { font-size: 10px; line-height: 13px; padding: 3px 0 10px 0; }
+.caption b { font-size: 11px; }
+.caption .cat { color: #666666; }
+
+.cta { border: 1px solid #999999; background: #F3F6FA; }
+.cta .redband { background: #B50000; height: 5px; font-size: 0; line-height: 0; }
+.cta .phone {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 20px;
+	font-weight: bold;
+	color: #0B2A5B;
+}
+
+a.learn:link, a.learn:visited {
+	font-family: Verdana, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	color: #333333;
+	text-decoration: none;
+}
+a.learn:hover { color: #CC0000; text-decoration: underline; }
+.learn .raquo { color: #CC0000; }
+
+.form td.lbl {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	text-align: right;
+	white-space: nowrap;
+	padding: 3px 6px 3px 0;
+	vertical-align: top;
+}
+.form td { padding: 3px 0; }
+
+/* ---------- Right column ---------- */
+.right { vertical-align: top; background: #FFFFFF; }
+.hl-item { border-top: 1px dotted #999999; padding: 8px 6px; line-height: 14px; }
+.hl-dbl { border-top: 3px double #BBBBBB; height: 0; font-size: 0; line-height: 0; }
+.hours td { padding: 1px 0; font-size: 10px; vertical-align: top; }
+.quote { font-style: italic; color: #333333; }
+
+/* ---------- Footer ---------- */
+.foot { background: #666666; height: 20px; }
+.foot td {
+	color: #FFFFFF;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	white-space: nowrap;
+}
+.foot a:link, .foot a:visited { color: #FFFFFF; text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+.foot .pipe { color: #FFFFFF; padding: 0 6px; }
+.fine { height: 18px; }

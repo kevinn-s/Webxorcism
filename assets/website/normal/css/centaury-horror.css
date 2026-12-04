@@ -1,0 +1,164 @@
+/* ==========================================================
+   Centaury - "666" skin
+   Loaded after centaury.css; only overrides colours and images,
+   the 780px table layout stays the same.
+   ========================================================== */
+
+body {
+	background: #0a0000 url(../images/666/bg_dark.jpg) repeat;
+	color: #000000;
+}
+
+a:link, a:visited { color: #7a0000; }
+a:hover, a:active { color: #000000; background: #ff2a1a; }
+
+/* ---------- Photo slots ---------- */
+img.ph {
+	background: #000000;
+	border: 2px solid #000000;
+	outline: 1px solid #b00000;
+	filter: contrast(1.25) saturate(1.3);
+}
+
+/* ---------- Form controls ---------- */
+input.txt, textarea.txt {
+	border: 1px solid #000000;
+	background: #f4e6dc;
+	color: #3a0000;
+}
+.btn {
+	color: #ff2a1a;
+	background: #120000;
+	border-color: #5a0000 #000000 #000000 #5a0000;
+	box-shadow: none;
+	letter-spacing: 1px;
+	text-shadow: 0 0 4px #ff0000;
+}
+.btn-navy {
+	color: #ff2a1a;
+	background: #000000;
+	border-color: #7a0000 #000000 #000000 #7a0000;
+	box-shadow: none;
+}
+
+/* ---------- Top micro-bar ---------- */
+.micro { background: #000000; }
+.micro td { color: #b00000; }
+.micro b { color: #ff2a1a; }
+.micro a:link, .micro a:visited { color: #ff2a1a; }
+
+/* ---------- Masthead ---------- */
+.masthead { background: #2a0000 url(../images/666/bg_flesh.jpg) repeat; }
+.tagline {
+	color: #000000;
+	background: #f4e6dc;
+	display: inline-block;
+	padding: 0 4px;
+	margin-left: 45px;
+	letter-spacing: 3px;
+}
+.regionbox {
+	background: #000000;
+	border: 1px solid #5a0000;
+	box-shadow: 0 0 10px #000000;
+}
+.regionbox .lbl {
+	color: #ff2a1a;
+	font-family: 'Arial Black', Arial, sans-serif;
+	font-size: 13px;
+	letter-spacing: 2px;
+	text-shadow: 0 0 5px #ff0000;
+}
+
+/* ---------- Banner ---------- */
+.banner-home { border-left: 0; border-right: 0; outline: 0; }
+
+/* ---------- Navigation ---------- */
+.subnav { background: #000000; }
+.subnav a:link, .subnav a:visited { color: #b00000; letter-spacing: 1px; }
+.navgap { background: #3a0000; }
+
+.mainnav { background: #1a0000 url(../images/666/bg_dark.jpg) repeat; }
+.mainnav td.tab {
+	background: #f4e6dc url(../images/666/bg_flesh.jpg) repeat;
+	border-right: 3px solid #000000;
+}
+.mainnav td.on { background: #b00000; }
+.mainnav a:link, .mainnav a:visited {
+	color: #000000;
+	background: #f4e6dc;
+	padding: 1px 3px;
+	text-decoration: underline;
+}
+.mainnav td.on a:link, .mainnav td.on a:visited { color: #ff2a1a; background: #000000; }
+.mainnav input.txt { border-color: #000000; color: #3a0000; }
+
+/* ---------- Left rail and right column: dark texture, pale text ---------- */
+.rail, .right { background: transparent; }
+.rule-v, .rule-v-grey { background: #000000; }
+
+.rail-bar, .right .secbar {
+	color: #000000;
+	font-weight: bold;
+	background: #f4e6dc url(../images/666/bg_flesh.jpg) repeat;
+	border-top: 1px solid #000000;
+	border-bottom: 2px solid #000000;
+	text-shadow: 0 0 2px #ffffff, 0 0 4px #ffffff;
+}
+.rail-text, .right .hl-item {
+	color: #f4c8bc;
+	background: rgba(0, 0, 0, 0.72);
+}
+.rail-text b, .right .hl-item b { color: #ff2a1a; }
+.right a:link, .right a:visited { color: #ff2a1a; }
+
+.findinfo { background: rgba(0, 0, 0, 0.72); }
+.findinfo td.fr { border-bottom: 1px solid #3a0000; }
+.findinfo a:link, .findinfo a:visited { color: #f4c8bc; }
+.findinfo a:hover { color: #000000; background: #ff2a1a; }
+
+.hl-item { border-top: 1px dotted #5a0000; }
+.hl-dbl { border-top: 3px double #3a0000; }
+.quote { color: #f4c8bc; }
+.right .date { color: #b00000; }
+
+/* ---------- Center column: flesh texture under a pale wash, so text stays readable ---------- */
+.center {
+	background:
+		linear-gradient(rgba(251, 240, 228, 0.74), rgba(251, 240, 228, 0.74)),
+		url(../images/666/bg_flesh.jpg) repeat;
+	color: #000000;
+}
+.center p, .center .item, .center .dh { text-shadow: 0 0 3px #fbf0e4; }
+
+.secbar {
+	color: #ffd8cc;
+	font-weight: bold;
+	background: #8a0000;
+	background: linear-gradient(to right, #000000 0%, #8a0000 55%, #2a0000 100%);
+	border-top: 1px solid #000000;
+	border-bottom: 1px solid #000000;
+	letter-spacing: 1px;
+}
+.secbar .kick { color: #ff2a1a; text-shadow: 0 0 4px #ff0000; }
+
+.dotdiv { border-top: 1px dotted #5a0000; }
+.date { color: #7a0000; }
+.pipe { color: #000000; }
+.caption .cat { color: #7a0000; }
+a.learn:link, a.learn:visited { color: #000000; }
+.learn .raquo { color: #b00000; }
+
+/* The clients strip has inline colours in the markup; override them */
+.clients { background: #000000 !important; border-color: #5a0000 !important; }
+.clients td { padding: 2px; }
+.clients img.ph { border-width: 1px; outline: 0; }
+
+/* ---------- Footer ---------- */
+.foot { background: #000000; }
+.foot td, .foot a:link, .foot a:visited { color: #b00000; }
+.fine { background: transparent; }
+
+/* ---------- Glitch helpers (used by centaury-horror.js) ---------- */
+.tear { position: relative; left: 3px; filter: hue-rotate(-10deg) contrast(1.6); }
+.flicker { visibility: hidden; }

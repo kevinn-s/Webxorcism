@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="360" viewBox="0 0 640 360">
+  <title>video_hand</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="black_frame" data-name="black frame" x="0" y="0" width="640" height="360" fill="#050000"/>
+    <path id="hand_palm" data-name="hand palm" d="M230 330 C218 293 218 250 232 217 C242 192 247 170 250 144 C252 125 265 115 279 123 C291 130 292 147 291 165 L288 205 L300 197 L302 82 C303 61 314 46 329 48 C344 49 350 63 348 84 L344 195 L356 188 L363 57 C364 36 377 22 392 26 C408 30 413 45 409 68 L399 184 L413 180 L427 77 C430 55 444 45 457 52 C471 59 473 75 469 96 L455 184 L472 191 C492 199 510 216 513 237 C517 264 507 288 489 305 C471 321 448 335 422 346 L260 346 C245 344 235 339 230 330 Z" fill="#a5000d" stroke="#220005" stroke-width="5" stroke-miterlimit="10"/>
+    <path id="thumb" d="M236 250 C206 246 182 229 165 210 C153 196 155 180 168 174 C180 169 192 179 205 190 L252 232 Z" fill="#7f000a" stroke="#220005" stroke-width="5" stroke-miterlimit="10"/>
+    <path id="finger_one" data-name="finger one" d="M275 143 C263 114 255 82 263 57 C269 38 283 30 295 37 C307 44 309 60 307 79 L299 157 Z" fill="#bc0715" stroke="#220005" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="finger_highlight" data-name="finger highlight" d="M325 54 C319 32 321 13 333 7 C345 1 357 10 360 27 L357 67 Z" fill="#c60a16" stroke="#220005" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="palm_crease" data-name="palm crease" d="M215 330 C275 294 340 284 421 294 C461 299 486 286 507 260" fill="none" stroke="#e6403b" stroke-width="5" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path id="finger_crease" data-name="finger crease" d="M289 233 C323 224 357 224 391 234" fill="none" stroke="#4f0006" stroke-width="7" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path id="thumb_crease" data-name="thumb crease" d="M170 180 C178 198 195 212 219 221" fill="none" stroke="#e6403b" stroke-width="4" stroke-linecap="round" stroke-miterlimit="10"/>
+  </g>
+</svg>
