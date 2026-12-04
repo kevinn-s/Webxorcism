@@ -6,6 +6,7 @@
  * `SELECT user,host FROM mysql.user`, `SELECT user_login FROM wp_users`, `SHOW DATABASES`, `FLUSH PRIVILEGES`
  * and `source FILE`.
  */
+import { DISCOVERY } from '../discoveries';
 import { PHASE_NAMES, WP_COLUMNS, WP_TABLES, wordpressRows } from '../story';
 import { lower, posixOf, rejectFlag, volumeOf, type CommandCtx, type CommandDef, type CommandEnv } from './types';
 
@@ -94,6 +95,7 @@ export function mysql(env: CommandEnv): CommandDef {
     if (/^select user\s*,\s*host from mysql\.user$/i.test(stmt)) {
       if (!isRoot) return denied('SELECT');
       ctx.out(box(['user', 'host'], [...db.accounts].sort((a, b) => a.user.localeCompare(b.user) || a.host.localeCompare(b.host)).map((a) => [a.user, a.host])));
+      env.discover(DISCOVERY.dbAccounts, 'terminal:mysql');
       return 0;
     }
     if (/^show tables$/i.test(stmt)) {
@@ -138,6 +140,8 @@ export function mysql(env: CommandEnv): CommandDef {
       }
       if (m[12]) rows = rows.slice(0, Number(m[12]));
       if (rows.length) ctx.out(box(picked, rows.map((r) => picked.map((c) => String(r[c])))));
+      if (table === 'wp_users') env.discover(DISCOVERY.dbUsers, 'terminal:mysql');
+      if (table === 'wp_posts') env.discover(DISCOVERY.dbPosts, 'terminal:mysql');
       return 0;
     }
     if (/^show databases$/i.test(stmt)) {

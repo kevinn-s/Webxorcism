@@ -118,7 +118,11 @@ await closeApp();
 check('closing removes the window', (await win.count()) === 0);
 await open();
 await page.waitForTimeout(150);
-check('reopening reads the log again and clears prior flags', (await win.locator('.logv-status-cell').nth(1).innerText()).includes('No flags'));
+check('reopening reads the log again and shows the flags the game kept', (await win.locator('.logv-status-cell').nth(1).innerText()).includes('2 flagged'));
+{
+  const kept = await frame.evaluate(() => Object.keys(window.win98.game.select('logFlags')).length);
+  check('the flags are in the game state, one per row', kept === 2, String(kept));
+}
 await closeApp();
 
 check('no runtime errors across the whole run', errors.length === 0, JSON.stringify(errors));

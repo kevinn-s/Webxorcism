@@ -2,6 +2,8 @@ import backdropUrl from '../assets/background/monitor_light_normal.jpg?url';
 import normalWallpaperUrl from '../assets/sera_os_desktop_background/normal_mode.jpg?url';
 import { applyCheckpointToDesktop, type DesktopLike } from './bridge/checkpoint-desktop';
 import { applyWallpaperFor, type DesktopWithSettings } from './bridge/desktop-wallpaper';
+import { startFsWatch } from './bridge/fs-watch';
+import { startNetpanelBridge, type PanelStore } from './bridge/netpanel';
 import { createGameBridge, installGameBridge } from './bridge/game-bridge';
 import { whenDesktopReady } from './bridge/host';
 import { installTerminalCommands, setTerminalClock } from './bridge/terminal';
@@ -24,7 +26,7 @@ import { STORY_START, storyNow } from './game/stage1/clock';
 import { startHaunting, type HauntingHandle } from './game/stage1/haunting-start';
 import { startBoot, type BootHandle } from './game/boot/boot-start';
 import { startHud } from './game/stage2/hud-start';
-import { OBJECTIVES } from './game/stage2/objectives';
+import { GAME_OBJECTIVES, WATCHED_PATHS } from './game/objectives';
 import { STAGE2_RULES } from './game/stage2/rules';
 import { seedStage2Sim } from './game/stage2/sim-seed';
 import { STORY } from './game/stage2/story';
@@ -66,20 +68,29 @@ async function boot(): Promise<void> {
     showStageError(plan.error, CHECKPOINTS);
     return;
   }
-  const { stage, checkpoint, saveKey, volumeDb } = plan.value;
+  const { stage, saveKey, volumeDb } = plan.value;
+  let checkpoint = plan.value.checkpoint;
   // The title sequence runs before the scene mounts; stage jumps go straight to their checkpoint.
   if (stage) skipIntro();
   else await playIntro({ reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
 
   // The story seed regenerates the sim; a save or checkpoint adds only the actions applied to it (Core Req 14.4, 14.6).
-  // A jump into Stage 1 starts from the machine before the wipe; every other start is the Stage 2 seed.
-  const stageOrder = checkpoint ? (CHECKPOINTS.find((c) => c.id === checkpoint.id)?.order ?? 100) : 100;
-  const baseline = stageOrder > 0 && stageOrder < 100 ? seedStage1Sim() : seedStage2Sim();
+  // A normal run and a jump into Stage 1 start from the machine before the wipe; a jump into Stage 2 starts from its seed.
+  const stageOrder = checkpoint ? (CHECKPOINTS.find((c) => c.id === checkpoint!.id)?.order ?? 100) : 0;
+  const baseline = !checkpoint || (stageOrder > 0 && stageOrder < 100) ? seedStage1Sim() : seedStage2Sim();
   let initial: GameState = { ...defaultGameState(), sim: baseline };
   if (checkpoint) initial = applyCheckpoint(initial, checkpoint, { baseline, rules: STAGE2_RULES });
   else {
     const saved = loadSave(storage, saveKey, log);
     if (saved) initial = hydrateSim(withPersisted(initial, saved.state), baseline, STAGE2_RULES);
+    else {
+      // A new game: the machine as the first objective finds it, with the web root and the intruder's files on disk.
+      const start = resolveCheckpoint(CHECKPOINTS, 's1-start');
+      if (start.ok) {
+        checkpoint = start.value;
+        initial = applyCheckpoint(initial, start.value, { baseline, rules: STAGE2_RULES });
+      }
+    }
   }
 
   // State is always deep-frozen: sys.game hands slices to code in another realm, which must not mutate them.
@@ -96,7 +107,7 @@ async function boot(): Promise<void> {
   const sim = createSimKernel({ store, bus, rules: STAGE2_RULES });
   const bridge = createGameBridge({ store, bus, now: () => Date.now(), examiner: STORY.examiner, sim });
   // Objectives progress from game state alone: after every update the engine latches finished items and moves on.
-  bindObjectives(store, OBJECTIVES, CHECKPOINTS, { onError: (itemId, e) => console.warn(`Objective item ${itemId} failed`, e) });
+  bindObjectives(store, GAME_OBJECTIVES, CHECKPOINTS, { onError: (itemId, e) => console.warn(`Objective item ${itemId} failed`, e) });
 
   // HUD clock. Stage mode can move it forward (`__webxorcism.time.advance`) so checks need not wait out a narration.
   let hudTimeOffset = 0;
@@ -164,6 +175,11 @@ async function boot(): Promise<void> {
       ? (sys.errors as { module?: unknown }[]).map((e) => String(e.module ?? '')).filter(Boolean)
       : [];
     store.update((s) => ({ ...s, host: { ready: true, packagesFailed: failed } }));
+    // Objectives read the disk and the network through the game state; these bridges keep it current.
+    startFsWatch({ vfs: sys.vfs as never, store, paths: WATCHED_PATHS });
+    const netpanel = sys.netpanel as { store?: PanelStore } | undefined;
+    if (netpanel?.store) startNetpanelBridge({ panel: netpanel.store, store, kernel: sim });
+    else console.warn('The Network & Firewall panel is not registered: it will not follow the game.');
     bus.emit('host:ready', { packagesFailed: failed });
     // The HUD starts with the desktop, so the first narration plays when the player can see the machine.
     if (!hud) hud = startHud({ store, barks, now: hudNow });

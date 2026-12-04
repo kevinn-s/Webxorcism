@@ -9,6 +9,12 @@
  * `diskSourceAdded` by the Forensic Viewer (increment 10).
  */
 export const DISCOVERY = {
+  /** Stage 1: a delete of the web folder was refused because the intruder's helper holds it (plot step 20). */
+  folderHeld: 'haunt:folder-held',
+  /** Stage 1: the database client listed the WordPress users, the posts, and the server accounts (plot steps 14 to 16). */
+  dbUsers: 'db:wp-users',
+  dbPosts: 'db:wp-posts',
+  dbAccounts: 'db:mysql-accounts',
   /** `tasklist /svc` ran and showed no rogue process. */
   processesChecked: 'scan:processes',
   /** The Forensic Viewer loaded the server disk as a data source. */

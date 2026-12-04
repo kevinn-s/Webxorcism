@@ -84,6 +84,8 @@ export function createHauntingRuntime(deps: {
         kernel.step({ t: 'damage/apply', systemFiles: [...DAMAGE.systemFiles], diskErrors: DAMAGE.diskErrors, bootSector: DAMAGE.bootSector, lockedDirs: [...DAMAGE.lockedDirs] });
         break;
       case 'power-off':
+        // The machine is off, so its adapter is down, as the Stage 2 seed has it (whatever the player did in step 3).
+        kernel.step({ t: 'net/set-adapter', enabled: false });
         kernel.step({ t: 'power/off' });
         handlers.powerOff();
         break;

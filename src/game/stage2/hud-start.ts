@@ -7,14 +7,17 @@ import type { Store } from '../../core/store';
 import { mountHud, type HudHandle } from '../../hud/hud';
 import { createHudModel } from '../../hud/hud-model';
 import type { BarkController } from './bark-runtime';
-import { OBJECTIVES } from './objectives';
-import { createText } from './text';
+import { GAME_OBJECTIVES } from '../objectives';
+import { STAGE1_OBJECTIVE_TEXT, stage1ObjectiveParams } from '../stage1/objective-text';
+import { TEXT_TABLES, createText } from './text';
 import { HUD_TEXT_KEYS } from './text/keys';
 import { stage2Params } from './text/params';
 
 export function startHud(deps: { store: Store<GameState>; barks: BarkController; now: () => number }): HudHandle {
-  const text = createText(stage2Params());
-  const model = createHudModel({ store: deps.store, defs: OBJECTIVES, text, barks: deps.barks, now: deps.now });
+  // One narrator speaks both stages: the Stage 1 words are added to the English table.
+  const tables = { ...TEXT_TABLES, en: { ...TEXT_TABLES.en, ...STAGE1_OBJECTIVE_TEXT } };
+  const text = createText({ ...stage2Params(), ...stage1ObjectiveParams() }, { tables });
+  const model = createHudModel({ store: deps.store, defs: GAME_OBJECTIVES, text, barks: deps.barks, now: deps.now });
   const labels = {
     trackerLabel: text.get(HUD_TEXT_KEYS.trackerLabel),
     subtitleLabel: text.get(HUD_TEXT_KEYS.subtitleLabel),

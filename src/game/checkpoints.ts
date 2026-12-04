@@ -14,7 +14,7 @@
  */
 import { BINARIES, HOSTS_PATH, SITE, poisonedHostsText } from '../../apps/story/index.js';
 import type { CheckpointDef } from '../core/checkpoint';
-import { webrootFixture, webrootPaths } from './stage1/webroot';
+import { BACKDOOR, GALLERY_TEMPLATE, GALLERY_TEMPLATE_BODY, PLUGIN_DIR, PLUGIN_FILE, WEBSHELL_RECENT, WEBSHELL_STOMPED, webrootFixture, webrootPaths } from './stage1/webroot';
 
 /** Volume path form of a story path: `C:/SERA/Temp/wdog.exe` becomes `/SERA/Temp/wdog.exe`. */
 const posixOf = (volumePath: string) => volumePath.replace(/^C:/i, '');
@@ -52,20 +52,45 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     summary: 'M1 state: default backdrop, no flags, no files, no windows open.',
   },
   {
+    id: 's1-start',
+    order: 5,
+    title: 'A new game',
+    summary: 'Stage 1 start: the machine runs with the malware planted and the site down. The first objective is open.',
+    files: { ...MALWARE_FILES, ...WEB.files },
+    times: WEB.times,
+  },
+  // A checkpoint is the state after its objective (core/objectives/engine.ts), so each Stage 1 objective reaches one.
+  {
     id: 's1-freeze',
     order: 10,
     title: 'The page that hangs',
-    summary: 'Stage 1: the machine runs with the malware planted and the site still up. Opens on the desktop with the Browser available.',
-    files: { ...MALWARE_FILES, ...WEB.files },
-    times: WEB.times,
+    summary: 'Stage 1 objective 1 done: the site was opened. Opens on the desktop with the Browser available.',
     // The Browser opens on the construction company's site, before the turn (plot step 2).
     open: [{ appId: 'internet', args: { url: SITE } }],
   },
   {
+    id: 's1-contain',
+    order: 12,
+    title: 'Cut it off',
+    summary: 'Plot step 3 done: the server is cut off from the network and the web server still runs.',
+  },
+  { id: 's1-logs', order: 14, title: 'Read the access log', summary: 'Plot steps 4 to 8 done: the leak, the commands and the rogue login are flagged.' },
+  {
+    id: 's1-plugin',
+    order: 16,
+    title: 'Close the hole',
+    summary: 'Plot steps 9 to 13 done: the plugin and the backdoor are gone and no page calls the plugin.',
+    files: { [GALLERY_TEMPLATE]: GALLERY_TEMPLATE_BODY.replace(/^<\?php echo do_shortcode.*\n/m, '') },
+    removed: [PLUGIN_FILE, `${PLUGIN_DIR}/readme.txt`, BACKDOOR],
+    flags: { 'stage1:features-disabled': true },
+  },
+  { id: 's1-database', order: 18, title: 'Look at the database', summary: 'Plot steps 14 to 16 done: users, posts and accounts were read.' },
+  {
     id: 's1-haunting',
     order: 20,
     title: 'The folder that will not go',
-    summary: 'Plot step 19: the web server can be stopped and the web folder cannot be removed while the helper runs.',
+    summary: 'Plot steps 17 and 18 done, step 19 next: the web server can be stopped and the web folder cannot be removed while the helper runs.',
+    removed: [WEBSHELL_RECENT, WEBSHELL_STOMPED],
   },
   {
     id: 's1-climax',
@@ -80,6 +105,14 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
     title: 'Hold to shut down',
     summary: 'Plot steps 25 and 26: Start and Shutdown are gone, the desktop is wiped and input is dead. Hold the key, or wait 60 seconds.',
     flags: { [HAUNTING]: 'lockout' },
+  },
+  {
+    id: 's1-complete',
+    order: 50,
+    title: 'The power goes out',
+    summary: 'Plot step 26 done: Stage 1 is over, the web root is gone from the disk.',
+    flags: { ...END_OF_STAGE1_FLAGS },
+    removed: webrootPaths(),
   },
   {
     id: 's2-isolate',

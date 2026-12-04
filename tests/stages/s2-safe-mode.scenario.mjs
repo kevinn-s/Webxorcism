@@ -30,7 +30,7 @@ export default {
     check('no judgement has been made yet', Object.keys(game.judgements.tags).length === 0 && Object.keys(game.judgements.pins).length === 0);
     check(
       'Phase 1 is complete and the timeline objective is active, narration not yet shown',
-      game.objectives.active === 's2-timeline' && Object.keys(game.objectives.done).sort().join() === 's2-isolate,s2-safe-mode' && Object.keys(game.objectives.introduced).length === 0,
+      game.objectives.active === 's2-timeline' && Object.keys(game.objectives.done).filter((id) => id.startsWith('s2-')).sort().join() === 's2-isolate,s2-safe-mode' && Object.keys(game.objectives.done).filter((id) => id.startsWith('s1-')).length === 8 && Object.keys(game.objectives.introduced).length === 0,
       JSON.stringify(game.objectives),
     );
 

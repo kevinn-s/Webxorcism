@@ -13,6 +13,11 @@ import { seedStage2Sim } from '../stage2/sim-seed';
 
 export function seedStage1Sim(seed?: number): SimState {
   const end = seedStage2Sim(seed);
-  const healthy: SimState = { ...end, damage: { systemFiles: [], diskErrors: 0, bootSector: false, lockedDirs: [], ownedDirs: [] } };
+  // The server is online while the player works on it (plot step 3 cuts it off); the Stage 2 seed has the adapter down.
+  const healthy: SimState = {
+    ...end,
+    damage: { systemFiles: [], diskErrors: 0, bootSector: false, lockedDirs: [], ownedDirs: [] },
+    network: { ...end.network, adapter: { ...end.network.adapter, enabled: true } },
+  };
   return replaySim(healthy, [{ t: 'power/on' }, { t: 'boot', mode: 'normal' }], STAGE2_RULES);
 }

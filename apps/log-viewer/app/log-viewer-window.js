@@ -29,6 +29,12 @@ export function createLogViewerWindow({ sys, args = {}, onClosed }) {
 
   /** Line numbers the responder has flagged as suspicious (step 7). */
   const flagged = new Set();
+  /** The id a flag has in the game state (one flag per action, stage2 Req 3.5). */
+  const rowIdOf = (line) => `line-${line}`;
+  // Flags made earlier (a save, an earlier window) are shown again; later ones are recorded as they are made.
+  const recorded = sys.game?.select?.('logFlags') ?? {};
+  for (const row of entries) if (recorded[rowIdOf(row.line)]) flagged.add(row.line);
+  const record = (line, on) => sys.game?.dispatch?.({ t: on ? 'log/flag' : 'log/unflag', rowId: rowIdOf(line) });
 
   // Current filter state.
   const filters = { search: '', status: 'all', ip: 'all' };
@@ -144,6 +150,7 @@ export function createLogViewerWindow({ sys, args = {}, onClosed }) {
     if (!row) return;
     if (flagged.has(row.line)) flagged.delete(row.line);
     else flagged.add(row.line);
+    record(row.line, flagged.has(row.line));
     table.refreshFlags();
     // A row can drop out of the "Flagged only" view the moment it is unflagged.
     if (filters.status === 'flagged') apply();
@@ -279,6 +286,7 @@ export function createLogViewerWindow({ sys, args = {}, onClosed }) {
   }
 
   function clearFlags() {
+    for (const line of flagged) record(line, false);
     flagged.clear();
     table.refreshFlags();
     if (filters.status === 'flagged') apply();

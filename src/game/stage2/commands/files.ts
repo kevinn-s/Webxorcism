@@ -7,6 +7,7 @@
  * is announced on the bus like any other. Everything else is the plain volume.
  */
 import type { SimBinary } from '../../../core/sim/model';
+import { DISCOVERY } from '../discoveries';
 import { PHASE_NAMES } from '../story';
 import { stage1Text } from '../../stage1/text';
 import { HELPER_IMAGE } from './sim-queries';
@@ -75,7 +76,10 @@ export function removeGuarded(env: CommandEnv, fs: PosixFs, posix: string): Remo
   syncSamples(env, fs);
   const vol = volumeOf(posix);
   if (!vol) return { ok: true };
-  if (heldDirFor(env, vol)) return { ok: false, message: stage1Text('held.windows'), held: true };
+  if (heldDirFor(env, vol)) {
+    env.discover(DISCOVERY.folderHeld, 'terminal:remove');
+    return { ok: false, message: stage1Text('held.windows'), held: true };
+  }
   if (lockedAround(env, vol)) return { ok: false, message: 'Access is denied.' };
   const bins = binariesUnder(env, vol);
   for (const b of bins) {

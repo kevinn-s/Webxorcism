@@ -17,6 +17,7 @@ export const SELECTORS = {
   objectives: (s: GameState) => s.game.objectives,
   watch: (s: GameState) => s.game.watch,
   viewMode: (s: GameState) => s.settings.viewMode,
+  flags: (s: GameState) => s.flags,
   // Sim slices (Core Req 14.7). Apps and predicates read the sim only through these and src/core/sim/select.ts.
   power: (s: GameState) => s.sim.power,
   bootMode: (s: GameState) => s.sim.bootMode,
